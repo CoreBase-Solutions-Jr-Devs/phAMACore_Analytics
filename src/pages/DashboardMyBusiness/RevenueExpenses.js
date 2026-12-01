@@ -24,23 +24,38 @@ const RevenueExpenses = () => {
     branchProfitability = [],
     loadingBranchProfitability,
     errorBranchProfitability,
+    vatBreakdown = { summary: [], monthly: [], byTaxCode: [], byBranch: []},
+    loadingVATBreakdown,
     appliedFilters = {},
   } = useSelector((state) => state.DashboardMyBusiness || state.MyBusiness || {});
 
   const trend = useMemo(() => {
     const round = (value) => Number((value || 0).toFixed(2));
-    const total = (field) => monthlyTrend.reduce((sum, m) => sum + (m[field] || 0), 0);
+    const vatByMonth = new Map(
+      (vatBreakdown?.monthly || []).map((v) => [String(pick(v, "month_key") || ""), v])
+    );
+
+    const enrichedMonths = monthlyTrend.map((m) => {
+      const vatRow = vatByMonth.get(String(m.key || ""));
+      const salesIncl = vatRow
+        ? num(pick(vatRow, "net_sales_incl_vat")) || m.salesIncl || m.revenue
+        : m.salesIncl || m.revenue;
+      return { ...m, salesIncl };
+    });
+
+    const total = (field) => enrichedMonths.reduce((sum, m) => sum + (m[field] || 0), 0);
     const salesIncl = total("salesIncl");
     const revenue = total("revenue");
     const cost = total("cost");
     const grossProfit = total("grossProfit");
 
     return {
-      categories: monthlyTrend.map((m) => m.label),
+      months: enrichedMonths,
+      categories: enrichedMonths.map((m) => m.label),
       series: [
-        { name: "Sales (incl. VAT)", data: monthlyTrend.map((m) => round(m.salesIncl || m.revenue)) },
-        { name: "Cost of Sales", data: monthlyTrend.map((m) => round(m.cost)) },
-        { name: "Gross Profit", data: monthlyTrend.map((m) => round(m.grossProfit)) },
+        { name: "Sales (incl. VAT)", data: enrichedMonths.map((m) => round(m.salesIncl)) },
+        { name: "Cost of Sales", data: enrichedMonths.map((m) => round(m.cost)) },
+        { name: "Gross Profit", data: enrichedMonths.map((m) => round(m.grossProfit)) },
       ],
       salesIncl,
       revenue,
@@ -48,16 +63,40 @@ const RevenueExpenses = () => {
       grossProfit,
       margin: revenue ? (grossProfit / revenue) * 100 : 0,
     };
-  }, [monthlyTrend]);
+  }, [monthlyTrend, vatBreakdown?.monthly]);
+
+  const vatByBranch = useMemo(() => {
+    const byId = new Map();
+    const byName = new Map();
+    (vatBreakdown?.byBranch || []).forEach((v) => {
+      const id = pick(v, "branch_id", "bcode");
+      if(id != null && id !== "") byId.set(String(id), v);
+
+      const name = cleanBranchName(pick(v, "branch_name") || "").toLowerCase();
+      if (name) byName.set(name, v);
+    });
+
+    return { byId, byName };
+  }, [vatBreakdown?.byBranch]);
 
   const branchRows = useMemo(() => {
     const rows = (branchProfitability || [])
       .map((r) => {
         const branchCode = pick(r, "BranchCode", "branch_id", "bcode");
         const rawName = pick(r, "BranchName", "branch_name") || (branchCode != null ? `Branch ${branchCode}` : "Unknown");
+        const branchName = cleanBranchName(rawName);
+        // Corresponding OutputVATAnalysis row 
+        const vatRow = (branchCode != null ? 
+            vatByBranch.byId.get(String(branchCode)) : 
+            null) || vatByBranch.byName.get(branchName.toLowerCase()) || null;
+
         const salesExcl = num(pick(r, "SalesValueExcl"));
-        const taxAmount = num(pick(r, "TaxAmount"));
-        const salesIncl = num(pick(r, "SalesValueIncl")) || salesExcl + taxAmount;
+        const taxAmount = vatRow ? 
+          num(pick(vatRow, "net_output_vat")) :
+          num(pick(r, "TaxAmount"));
+        const salesIncl = vatRow ? 
+          num(pick(vatRow, "net_sales_incl_vat")) || salesExcl + taxAmount :
+          num(pick(r, "SalesValueIncl")) || salesExcl + taxAmount;
         const cost = num(pick(r, "CostValue"));
         const grossProfit = num(pick(r, "GrossProfit")) || salesExcl - cost;
         const marginPct =
@@ -69,7 +108,7 @@ const RevenueExpenses = () => {
 
         return {
           branchCode,
-          branchName: cleanBranchName(rawName),
+          branchName,
           salesIncl,
           salesExcl,
           taxAmount,
@@ -95,7 +134,7 @@ const RevenueExpenses = () => {
       groupTotals.salesExcl > 0 ? (groupTotals.grossProfit / groupTotals.salesExcl) * 100 : 0;
 
     return { rows, groupTotals };
-  }, [branchProfitability]);
+  }, [branchProfitability, vatByBranch]);
 
   const summarySalesIncl = branchRows.rows.length ? branchRows.groupTotals.salesIncl : trend.salesIncl;
   const summaryGrossProfit = branchRows.rows.length ? branchRows.groupTotals.grossProfit : trend.grossProfit;
@@ -135,7 +174,7 @@ const RevenueExpenses = () => {
       return;
     }
 
-    const rows = monthlyTrend.map((m) => ({
+    const rows = trend.months.map((m) => ({
       Month: m.label,
       From: m.startDate,
       To: m.endDate,
@@ -243,7 +282,7 @@ const RevenueExpenses = () => {
                 </tr>
               </thead>
               <tbody>
-                {loadingBranchProfitability ? (
+                {loadingBranchProfitability || (loadingVATBreakdown && !(vatBreakdown?.byBranch?.length)) ? (
                   <tr>
                     <td colSpan={6} className="text-center py-5">
                       <Spinner size="sm" color="primary" className="me-2" />
