@@ -24,38 +24,23 @@ const RevenueExpenses = () => {
     branchProfitability = [],
     loadingBranchProfitability,
     errorBranchProfitability,
-    vatBreakdown = { summary: [], monthly: [], byTaxCode: [], byBranch: []},
-    loadingVATBreakdown,
     appliedFilters = {},
   } = useSelector((state) => state.DashboardMyBusiness || state.MyBusiness || {});
 
   const trend = useMemo(() => {
     const round = (value) => Number((value || 0).toFixed(2));
-    const vatByMonth = new Map(
-      (vatBreakdown?.monthly || []).map((v) => [String(pick(v, "month_key") || ""), v])
-    );
-
-    const enrichedMonths = monthlyTrend.map((m) => {
-      const vatRow = vatByMonth.get(String(m.key || ""));
-      const salesIncl = vatRow
-        ? num(pick(vatRow, "net_sales_incl_vat")) || m.salesIncl || m.revenue
-        : m.salesIncl || m.revenue;
-      return { ...m, salesIncl };
-    });
-
-    const total = (field) => enrichedMonths.reduce((sum, m) => sum + (m[field] || 0), 0);
+    const total = (field) => monthlyTrend.reduce((sum, m) => sum + (m[field] || 0), 0);
     const salesIncl = total("salesIncl");
     const revenue = total("revenue");
     const cost = total("cost");
     const grossProfit = total("grossProfit");
 
     return {
-      months: enrichedMonths,
-      categories: enrichedMonths.map((m) => m.label),
+      categories: monthlyTrend.map((m) => m.label),
       series: [
-        { name: "Sales (incl. VAT)", data: enrichedMonths.map((m) => round(m.salesIncl)) },
-        { name: "Cost of Sales", data: enrichedMonths.map((m) => round(m.cost)) },
-        { name: "Gross Profit", data: enrichedMonths.map((m) => round(m.grossProfit)) },
+        { name: "Sales (excl. VAT)", data: monthlyTrend.map((m) => round(m.revenue)) },
+        { name: "Cost of Sales", data: monthlyTrend.map((m) => round(m.cost)) },
+        { name: "Gross Profit", data: monthlyTrend.map((m) => round(m.grossProfit)) },
       ],
       salesIncl,
       revenue,
@@ -63,40 +48,16 @@ const RevenueExpenses = () => {
       grossProfit,
       margin: revenue ? (grossProfit / revenue) * 100 : 0,
     };
-  }, [monthlyTrend, vatBreakdown?.monthly]);
-
-  const vatByBranch = useMemo(() => {
-    const byId = new Map();
-    const byName = new Map();
-    (vatBreakdown?.byBranch || []).forEach((v) => {
-      const id = pick(v, "branch_id", "bcode");
-      if(id != null && id !== "") byId.set(String(id), v);
-
-      const name = cleanBranchName(pick(v, "branch_name") || "").toLowerCase();
-      if (name) byName.set(name, v);
-    });
-
-    return { byId, byName };
-  }, [vatBreakdown?.byBranch]);
+  }, [monthlyTrend]);
 
   const branchRows = useMemo(() => {
     const rows = (branchProfitability || [])
       .map((r) => {
         const branchCode = pick(r, "BranchCode", "branch_id", "bcode");
         const rawName = pick(r, "BranchName", "branch_name") || (branchCode != null ? `Branch ${branchCode}` : "Unknown");
-        const branchName = cleanBranchName(rawName);
-        // Corresponding OutputVATAnalysis row 
-        const vatRow = (branchCode != null ? 
-            vatByBranch.byId.get(String(branchCode)) : 
-            null) || vatByBranch.byName.get(branchName.toLowerCase()) || null;
-
         const salesExcl = num(pick(r, "SalesValueExcl"));
-        const taxAmount = vatRow ? 
-          num(pick(vatRow, "net_output_vat")) :
-          num(pick(r, "TaxAmount"));
-        const salesIncl = vatRow ? 
-          num(pick(vatRow, "net_sales_incl_vat")) || salesExcl + taxAmount :
-          num(pick(r, "SalesValueIncl")) || salesExcl + taxAmount;
+        const taxAmount = num(pick(r, "TaxAmount"));
+        const salesIncl = num(pick(r, "SalesValueIncl")) || salesExcl + taxAmount;
         const cost = num(pick(r, "CostValue"));
         const grossProfit = num(pick(r, "GrossProfit")) || salesExcl - cost;
         const marginPct =
@@ -108,7 +69,7 @@ const RevenueExpenses = () => {
 
         return {
           branchCode,
-          branchName,
+          branchName: cleanBranchName(rawName),
           salesIncl,
           salesExcl,
           taxAmount,
@@ -118,7 +79,7 @@ const RevenueExpenses = () => {
           transactions: num(pick(r, "TransactionCount")),
         };
       })
-      .sort((a, b) => b.salesIncl - a.salesIncl);
+      .sort((a, b) => b.salesExcl - a.salesExcl);
 
     const groupTotals = rows.reduce(
       (acc, r) => ({
@@ -134,9 +95,9 @@ const RevenueExpenses = () => {
       groupTotals.salesExcl > 0 ? (groupTotals.grossProfit / groupTotals.salesExcl) * 100 : 0;
 
     return { rows, groupTotals };
-  }, [branchProfitability, vatByBranch]);
+  }, [branchProfitability]);
 
-  const summarySalesIncl = branchRows.rows.length ? branchRows.groupTotals.salesIncl : trend.salesIncl;
+  const summarySalesExcl = branchRows.rows.length ? branchRows.groupTotals.salesExcl : trend.revenue;
   const summaryGrossProfit = branchRows.rows.length ? branchRows.groupTotals.grossProfit : trend.grossProfit;
   const summaryMargin = branchRows.rows.length ? branchRows.groupTotals.marginPct : trend.margin;
 
@@ -150,9 +111,7 @@ const RevenueExpenses = () => {
     if (activeTab === "branch") {
       const rows = branchRows.rows.map((r) => ({
         Branch: r.branchName,
-        "Sales Incl. VAT (KES)": money(r.salesIncl),
-        "Net Sales Excl. VAT (KES)": money(r.salesExcl),
-        "Output VAT (KES)": money(r.taxAmount),
+        "Sales Excl. VAT (KES)": money(r.salesExcl),
         "Cost of Sales (KES)": money(r.cost),
         "Gross Profit (KES)": money(r.grossProfit),
         "Gross Margin %": r.marginPct.toFixed(2),
@@ -161,9 +120,7 @@ const RevenueExpenses = () => {
       }));
       rows.push({
         Branch: "GROUP TOTAL",
-        "Sales Incl. VAT (KES)": money(branchRows.groupTotals.salesIncl),
-        "Net Sales Excl. VAT (KES)": money(branchRows.groupTotals.salesExcl),
-        "Output VAT (KES)": money(branchRows.groupTotals.taxAmount),
+        "Sales Excl. VAT (KES)": money(branchRows.groupTotals.salesExcl),
         "Cost of Sales (KES)": money(branchRows.groupTotals.cost),
         "Gross Profit (KES)": money(branchRows.groupTotals.grossProfit),
         "Gross Margin %": branchRows.groupTotals.marginPct.toFixed(2),
@@ -174,12 +131,11 @@ const RevenueExpenses = () => {
       return;
     }
 
-    const rows = trend.months.map((m) => ({
+    const rows = monthlyTrend.map((m) => ({
       Month: m.label,
       From: m.startDate,
       To: m.endDate,
-      "Sales Incl. VAT (KES)": money(m.salesIncl || m.revenue),
-      "Net Sales Excl. VAT (KES)": money(m.revenue),
+      "Sales Excl. VAT (KES)": money(m.revenue),
       "Cost of Sales (KES)": money(m.cost),
       "Gross Profit (KES)": money(m.grossProfit),
       "Gross Margin %": m.revenue ? ((m.grossProfit / m.revenue) * 100).toFixed(2) : "0.00",
@@ -193,8 +149,8 @@ const RevenueExpenses = () => {
         <div>
           <h4 className="card-title mb-0">Group &amp; Branch Profitability</h4>
           <small className="text-muted">
-            Sales (incl. VAT):{" "}
-            <strong className="text-primary me-2">{formatCurrency(summarySalesIncl, "KES", 0)}</strong>
+            Sales (excl. VAT):{" "}
+            <strong className="text-primary me-2">{formatCurrency(summarySalesExcl, "KES", 0)}</strong>
             GP:{" "}
             <strong className="text-success">
               {formatCurrency(summaryGrossProfit, "KES", 0)} ({summaryMargin.toFixed(1)}%)
@@ -264,8 +220,8 @@ const RevenueExpenses = () => {
                   <th className="ps-3 text-truncate" {...getCellTooltipHandlers("Column", "Branch")}>
                     Branch
                   </th>
-                  <th className="text-end text-truncate" {...getCellTooltipHandlers("Column", "Sales (incl. VAT)")}>
-                    Sales (incl. VAT)
+                  <th className="text-end text-truncate" {...getCellTooltipHandlers("Column", "Sales (excl. VAT)")}>
+                    Sales (excl. VAT)
                   </th>
                   <th className="text-end text-truncate" {...getCellTooltipHandlers("Column", "GP (KES)")}>
                     GP (KES)
@@ -282,7 +238,7 @@ const RevenueExpenses = () => {
                 </tr>
               </thead>
               <tbody>
-                {loadingBranchProfitability || (loadingVATBreakdown && !(vatBreakdown?.byBranch?.length)) ? (
+                {loadingBranchProfitability ? (
                   <tr>
                     <td colSpan={6} className="text-center py-5">
                       <Spinner size="sm" color="primary" className="me-2" />
@@ -304,7 +260,7 @@ const RevenueExpenses = () => {
                 ) : (
                   <>
                     {branchRows.rows.map((row) => {
-                      const salesText = formatCompact(row.salesIncl);
+                      const salesText = formatCompact(row.salesExcl);
                       const gpText = formatCompact(row.grossProfit);
                       const gpPctText = `${row.marginPct.toFixed(1)}%`;
                       return (
@@ -324,7 +280,7 @@ const RevenueExpenses = () => {
                           <td
                             className="text-end fw-semibold text-truncate"
                             tabIndex={0}
-                            {...getCellTooltipHandlers("Sales (incl. VAT)", salesText)}
+                            {...getCellTooltipHandlers("Sales (excl. VAT)", salesText)}
                           >
                             {salesText}
                           </td>
@@ -371,9 +327,9 @@ const RevenueExpenses = () => {
                     <td
                       className="text-end text-truncate"
                       tabIndex={0}
-                      {...getCellTooltipHandlers("Sales (incl. VAT)", formatCompact(branchRows.groupTotals.salesIncl))}
+                      {...getCellTooltipHandlers("Sales (excl. VAT)", formatCompact(branchRows.groupTotals.salesExcl))}
                     >
-                      {formatCompact(branchRows.groupTotals.salesIncl)}
+                      {formatCompact(branchRows.groupTotals.salesExcl)}
                     </td>
                     <td
                       className="text-end text-success text-truncate"
