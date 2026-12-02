@@ -4,20 +4,34 @@ import { saveCachedBranches, cleanBranchName, getActiveBranch } from "../../help
 import { DEFAULT_DATE_RANGE } from "../../pages/utils/dateHelper";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-const monthStart = () => new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-const yesterday = () => {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  return d;
+const getMonthToYesterdayBounds = () => {
+  const today = new Date();
+  // On the 1st of the month, yesterday is the last day of the previous month:
+  // use the full previous month instead of an inverted startDate > endDate range.
+  if (today.getDate() === 1) {
+    return {
+      start: new Date(today.getFullYear(), today.getMonth() - 1, 1),
+      end: new Date(today.getFullYear(), today.getMonth(), 0),
+    };
+  }
+  const end = new Date(today);
+  end.setDate(end.getDate() - 1);
+  return {
+    start: new Date(today.getFullYear(), today.getMonth(), 1),
+    end,
+  };
 };
 
-const defaultFilters = (branch = 0) => ({
-  branch: branch ?? 0,
-  // Month to Yesterday by default: a one-day window made the cover and velocity figures meaningless
-  dateRange: DEFAULT_DATE_RANGE,
-  startDate: formatDMY(monthStart()),
-  endDate: formatDMY(yesterday()),
-});
+const defaultFilters = (branch = 0) => {
+  const { start, end } = getMonthToYesterdayBounds();
+  return {
+    branch: branch ?? 0,
+    // Month to Yesterday by default: a one-day window made the cover and velocity figures meaningless
+    dateRange: DEFAULT_DATE_RANGE,
+    startDate: formatDMY(start),
+    endDate: formatDMY(end),
+  };
+};
 
 const persistedBranch = getActiveBranch("stock") ?? 0;
 
@@ -174,10 +188,7 @@ const StockInventorySlice = createSlice({
 
         case "Month To Yesterday":
         case "Month to Yesterday": {
-          const today = new Date();
-          const start = new Date(today.getFullYear(), today.getMonth(), 1);
-          const end = new Date(today);
-          end.setDate(end.getDate() - 1);
+          const { start, end } = getMonthToYesterdayBounds();
 
           state.filters.startDate = formatDMY(start);
           state.filters.endDate = formatDMY(end);

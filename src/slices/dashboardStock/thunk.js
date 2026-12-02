@@ -531,7 +531,7 @@ export const fetchKPISellThroughAnalysis = createAsyncThunk(
       const normalizeApiDate = (d) => {
         if (!d || typeof d !== "string") return d;
         const match = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        return match ? `${match[2]}/${match[3]}/${match[1]}` : d;
+        return match ? `${match[3]}/${match[2]}/${match[1]}` : d;
       };
 
       if (startDate) payload.StartDate = normalizeApiDate(startDate);
@@ -581,7 +581,7 @@ export const fetchKPIBranchOrderFillRate = createAsyncThunk(
       const normalizeApiDate = (d) => {
         if (!d || typeof d !== "string") return d;
         const match = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        return match ? `${match[2]}/${match[3]}/${match[1]}` : d;
+        return match ? `${match[3]}/${match[2]}/${match[1]}` : d;
       };
 
       if (startDate) payload.StartDate = normalizeApiDate(startDate);
@@ -632,7 +632,7 @@ export const fetchKPIBranchTransfers = createAsyncThunk(
       const normalizeApiDate = (d) => {
         if (!d || typeof d !== "string") return d;
         const match = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        return match ? `${match[2]}/${match[3]}/${match[1]}` : d;
+        return match ? `${match[3]}/${match[2]}/${match[1]}` : d;
       };
 
       if (startDate) payload.StartDate = normalizeApiDate(startDate);

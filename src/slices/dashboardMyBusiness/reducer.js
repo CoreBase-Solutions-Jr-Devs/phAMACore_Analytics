@@ -65,12 +65,19 @@ export const computeDateRangeValues = (type, currentStart = "", currentEnd = "")
     }
 
     case "Month To Yesterday":
-    case "Month to Yesterday":{
+    case "Month to Yesterday": {
       const now = new Date();
+      // On the 1st of the month, yesterday is the last day of the previous month:
+      // use the full previous month instead of an inverted startDate > endDate range.
+      if (now.getDate() === 1) {
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+        return { startDate: formatDMY(prevStart), endDate: formatDMY(prevEnd) };
+      }
       const start = new Date(now.getFullYear(), now.getMonth(), 1);
-      const yesterday = new Date();
+      const yesterday = new Date(now);
       yesterday.setDate(now.getDate() - 1);
-      return { startDate: formatDMY(start), endDate: formatDMY(yesterday)};      
+      return { startDate: formatDMY(start), endDate: formatDMY(yesterday) };
     }
 
     case "Last Month": {
@@ -115,16 +122,13 @@ export const computeDateRangeValues = (type, currentStart = "", currentEnd = "")
 };
 
 const defaultFilters = () => {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
-  const yesterday = new Date();
-  yesterday.setDate(now.getDate() - 1);
+  const { startDate, endDate } = computeDateRangeValues(DEFAULT_DATE_RANGE);
 
   return {
     branch: null,
     dateRange: DEFAULT_DATE_RANGE,
-    startDate: formatDMY(start),
-    endDate: formatDMY(yesterday),
+    startDate,
+    endDate,
     groupBy: "SUMMARY",
   };
 };

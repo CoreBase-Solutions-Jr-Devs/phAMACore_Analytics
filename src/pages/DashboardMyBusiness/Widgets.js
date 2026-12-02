@@ -130,6 +130,29 @@ const parseMetricValue = (val) => {
 
 
 /**
+ * Locate the Total Cash Collections metric item from Cashbook Summary.
+ */
+const findCashCollectionsItem = (data) => {
+    if (!data) return null;
+
+    const items = Array.isArray(data) ? data : (data.result || []);
+    if (!Array.isArray(items) || items.length === 0) return null;
+
+    return (
+        items.find((item) => {
+            const rawName = item.metric_name || item.metricName || item.MetricName || item.name || "";
+            const normalized = rawName.toLowerCase().replace(/[^a-z0-9]/g, "");
+            return normalized === "totalcashcollections" || normalized === "totalcashcollection";
+        }) ||
+        items.find((item) => {
+            const rawName = (item.metric_name || item.metricName || item.MetricName || item.name || "").toLowerCase();
+            return rawName.includes("total cash collections");
+        }) ||
+        null
+    );
+};
+
+/**
  * Calculate available cash from the Cashbook Summary response.
  */
 const calculateCashAvailable = (data) => {
@@ -151,31 +174,7 @@ const calculateCashAvailable = (data) => {
         return 0;
     }
 
-    // Find Total Cash Collections
-    const totalCashCollectionsItem =
-        items.find((item) => {
-            const rawName = item.metric_name || item.metricName || item.MetricName || item.name || "";
-
-            const normalized = rawName
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, "");
-
-            return (
-                normalized === "totalcashcollections" || normalized === "totalcashcollection"
-            );
-        }) ||
-        items.find((item) => {
-            const rawName = (item.metric_name || item.metricName || item.MetricName || item.name || "").toLowerCase();
-
-            return rawName.includes("total cash collections");
-        }) ||
-        items.find((item) => {
-            const rawName = (item.metric_name || item.metricName || item.MetricName || item.name || "").toLowerCase();
-
-            return (
-                rawName.includes("cash collections") ||  rawName.includes("total collections")
-            );
-        });
+    const totalCashCollectionsItem = findCashCollectionsItem(items);
 
     if (totalCashCollectionsItem) {
         const rawVal =
@@ -214,11 +213,12 @@ const calculateCollections = (data) => {
 
     const totalCollectionsItem =
         items.find((item) => {
+            const name = (item.metric_name || item.metricName || item.MetricName || item.name || "").trim().toLowerCase();
+            return name === "total collections";
+        }) ||
+        items.find((item) => {
             const name = (item.metric_name || item.metricName || item.MetricName || item.name || "").toLowerCase();
-
-            return (
-                name.includes("total cash collections") || name.includes("total collections") || name.includes("collections")
-            );
+            return name.includes("total collections") || name.includes("total cash collections") || name.includes("collections");
         }) ||
         items.find((item) => item.metric_order === 1);
 
@@ -231,6 +231,19 @@ const calculateCollections = (data) => {
     }
 
     return 0;
+};
+
+const collectionsInsight = (data) => {
+    if (!data) return "";
+
+    const matchedItem = findCashCollectionsItem(data);
+    const insight = matchedItem
+        ? pick(matchedItem, "action_insight", "actionInsight")
+        : typeof data === "object" && !Array.isArray(data)
+        ? pick(data, "action_insight", "actionInsight")
+        : "";
+
+    return insight ? String(insight).trim() : "";
 };
 
 
@@ -411,6 +424,15 @@ function Widgets({ onKpiComputed }) {
         return calculateCashAvailable(data);
     }, [cashbookSummary, cashbookSummaryMetrics]);
 
+    const cashAvailableSubtitle = useMemo(() => {
+        const data =
+            cashbookSummary && cashbookSummary.length > 0
+                ? cashbookSummary
+                : cashbookSummaryMetrics;
+
+        return collectionsInsight(data) || "Till cash collected in period";
+    }, [cashbookSummary, cashbookSummaryMetrics]);
+
 
     const collectionsValue = useMemo(() => {
         const data =
@@ -491,7 +513,7 @@ function Widgets({ onKpiComputed }) {
             suffix: "",
             icon: "dollar-sign",
             color: "danger",
-            subtitle: "Cash collected in the period",
+            subtitle: cashAvailableSubtitle,
             loading: loadingCashbookSummary,
             decimals: 2,
         },

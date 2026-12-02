@@ -187,14 +187,14 @@ const BranchOfrSection = ({ activeTab = "BRANCH_OFR", searchTerm = "", onFiltere
                                         <th className="text-end">Order Fill Rate %</th>
                                         <th className="text-end">Line Fill Rate %</th>
                                         <th className="text-end">Qty Fill Rate %</th>
-                                        <th className="text-end">Units Ordered</th>
+                                        <th className="text-end">Ordered Units</th>
                                         <th className="text-end">Ordered Value Cost (KES)</th>
                                         <th className="text-end">Unfulfilled Units</th>
                                         <th className="text-end">Unfulfilled Value Cost (KES)</th>
-                                        <th className="text-end">Dispatched Value Cost (KES)</th>
                                         <th className="text-end">Dispatched Units</th>
-                                        <th className="text-end">Received Value Cost (KES)</th>
+                                        <th className="text-end">Dispatched Value Cost (KES)</th>
                                         <th className="text-end">Received Units</th>
+                                        <th className="text-end">Received Value Cost (KES)</th>
                                         <th className="text-end">Backorder Value (KES)</th>
                                         <th>Operational Insight</th>
                                     </tr>
@@ -217,7 +217,7 @@ const BranchOfrSection = ({ activeTab = "BRANCH_OFR", searchTerm = "", onFiltere
                                         const unFulfilledUnits = num(pick(row, "unfulfilled_units"));
                                         const unFulfilledValueCost = num(pick(row, "unfulfilled_value_cost"));
                                         const backorderVal = num(
-                                            pick(row, "backorder_exposure_kes", "backorder_value_kes", "backorder_value", "unfulfilled_value")
+                                            pick(row, "backorder_exposure_kes", "backorder_value_kes", "backorder_value", "unfulfilled_value", "unfulfilled_value_cost")
                                         );
                                         const insight = pick(row, "action_insight") || "-";
                                         const tone = ofr >= 80 ? "success" : ofr >= 50 ? "warning" : "danger";

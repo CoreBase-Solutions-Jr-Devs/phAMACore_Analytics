@@ -17,14 +17,17 @@ const formatDMY = (date) => {
 };
 
 const getStatusBadge = (status) => {
-  switch (status?.toUpperCase()) {
+  const normalized = String(status || "").toUpperCase();
+  switch (normalized) {
     case "STOCKED_OUT":
       return { label: "Stocked Out", color: "danger" };
     case "CRITICAL":
-      return { label: "Critical", color: "danger" };
+    case "CRITICAL_RISK_<=7D":
+      return { label: "Critical (≤7d)", color: "danger" };
     case "LOW_STOCK":
     case "UNDER_MINIMUM":
-      return { label: "Low Stock", color: "warning" };
+    case "MIN_BREACH":
+      return { label: "Below Minimum", color: "warning" };
     case "OVERSTOCK":
       return { label: "Overstock", color: "info" };
     case "OPTIMAL":
@@ -158,7 +161,7 @@ const StockMovements = () => {
           {!loading && !error && (
             <small className="text-muted">
               {search.trim()
-                ? `Showing ${filterekAlerts.length.toLocaleString()} of ${stockAlerts.length.toLocaleString()} alerts`
+                ? `Showing ${filteredStockAlerts.length.toLocaleString()} of ${stockAlerts.length.toLocaleString()} alerts`
                 : `${stockAlerts.length.toLocaleString()} stock alerts`}
             </small>
           )}
