@@ -3,7 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { Card, CardBody, CardHeader, Nav, NavItem, NavLink, Spinner } from "reactstrap";
 import { StockPurchasesCharts } from "./DashboardMyBusinessCharts";
 import { exportToExcel } from "../../helpers/export_helper";
-import { cleanBranchName, getCachedBranchName } from "../../helpers/branch_helper";
+import { cleanBranchName, getCachedBranchName, getCachedBranchesMap, saveCachedBranches } from "../../helpers/branch_helper";
+import { getBranches } from "../../helpers/fakebackend_helper";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
 import FloatingTooltip from "../../Components/Common/FloatingTooltip";
 import TrendCardBody, { exportStamp, money } from "./TrendCardBody";
@@ -15,7 +16,8 @@ import { pick, num } from "../utils/apiRow";
 const StockPurchases = () => {
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState("monthly");
-  const [drillBranch, setDrillBranch] = useState(null); // { code, name } for inline branch drill-down
+  const [chartType, setChartType] = useState("bar");
+  const [branchesList, setBranchesList] = useState([]);
   const { hoverInfo, getCellTooltipHandlers, clearTooltip } = useTableCellTooltip();
 
   const {
@@ -28,70 +30,50 @@ const StockPurchases = () => {
     appliedFilters = {},
   } = useSelector((state) => state.DashboardMyBusiness || state.MyBusiness || {});
 
-  // Clear inline drill-down if the global branch filter changes
+  // Local branch selection scoped strictly to this dashboard card
+  const [selectedBranch, setSelectedBranch] = useState(appliedFilters.branch ?? null);
+
+  // Sync local branch selection whenever the global branch filter or date range changes
   useEffect(() => {
-    setDrillBranch(null);
+    setSelectedBranch(appliedFilters.branch ?? null);
   }, [appliedFilters.branch, appliedFilters.startDate, appliedFilters.endDate]);
 
-  // Refetch monthly trend when inline branch drill-down changes
+  // Load branches list for this dashboard's branch dropdown
   useEffect(() => {
-    if (drillBranch === null && appliedFilters.branch == null) return;
-    const effectiveBranch = drillBranch?.code ?? appliedFilters.branch ?? null;
-    dispatch(
-      fetchStockConversionTrend({
-        StartDate: appliedFilters.startDate,
-        EndDate: appliedFilters.endDate,
-        branchcode: effectiveBranch,
-        GroupBy: "MONTHLY",
-        whichcost: 1,
-        IncludeBlocked: true,
+    let isMounted = true;
+
+    const cached = getCachedBranchesMap();
+    if (cached && Object.keys(cached).length > 0) {
+      setBranchesList(
+        Object.entries(cached).map(([code, name]) => ({
+          branchCode: Number(code),
+          branchName: cleanBranchName(name),
+        }))
+      );
+    }
+
+    getBranches({ clientid: 1 })
+      .then((res) => {
+        const list = res?.data?.result || res?.data || res?.result || res || [];
+        if (Array.isArray(list) && list.length > 0 && isMounted) {
+          const formatted = list
+            .map((b) => ({
+              branchCode: Number(b.bcode ?? b.branchCode ?? b.branch_ID),
+              branchName: cleanBranchName(b.brancH_NAME ?? b.branchName ?? b.branch_name),
+            }))
+            .filter((b) => !Number.isNaN(b.branchCode) && b.branchName);
+          setBranchesList(formatted);
+          saveCachedBranches(formatted);
+        }
       })
-    );
-  }, [dispatch, drillBranch, appliedFilters.startDate, appliedFilters.endDate, appliedFilters.branch]);
+      .catch((err) => {
+        console.error("Error fetching branches for StockPurchases:", err);
+      });
 
-  const isBranchDrill = Boolean(drillBranch?.code || appliedFilters.branch);
-  const activeBranchLabel = drillBranch?.name
-    ? drillBranch.name
-    : appliedFilters.branch
-    ? cleanBranchName(getCachedBranchName(appliedFilters.branch) || `Branch ${appliedFilters.branch}`)
-    : null;
-
-  const monthlyData = useMemo(() => {
-    const sorted = [...(stockConversionTrend || [])].sort(
-      (a, b) => num(pick(a, "month_seq")) - num(pick(b, "month_seq"))
-    );
-    const bar1Label =
-      pick(sorted[0], "bar1_inflow_label") ||
-      (isBranchDrill ? "Transfers Received (In)" : "Purchases Received (Net)");
-
-    const categories = sorted.map((r) => pick(r, "month_label", "month_key") || "-");
-    const series = [
-      { name: bar1Label, data: sorted.map((r) => Math.round(num(pick(r, "bar1_inflow_value")))) },
-      { name: "Cost of Sales", data: sorted.map((r) => Math.round(num(pick(r, "cost_of_sales")))) },
-      { name: "Closing Stock Value", data: sorted.map((r) => Math.round(num(pick(r, "closing_stock_value")))) },
-    ];
-
-    const totalInflow = sorted.reduce((s, r) => s + num(pick(r, "bar1_inflow_value")), 0);
-    const totalCogs = sorted.reduce((s, r) => s + num(pick(r, "cost_of_sales")), 0);
-    const latestClosing = sorted.length ? num(pick(sorted[sorted.length - 1], "closing_stock_value")) : 0;
-    const netAccum = totalInflow - totalCogs;
-    const conversionPct = totalInflow > 0 ? (totalCogs / totalInflow) * 100 : 0;
-    const avgMonthlyCogs = sorted.length ? totalCogs / sorted.length : 0;
-    const stockCover = avgMonthlyCogs > 0 ? latestClosing / avgMonthlyCogs : 0;
-
-    return {
-      rows: sorted,
-      bar1Label,
-      categories,
-      series,
-      totalInflow,
-      totalCogs,
-      latestClosing,
-      netAccum,
-      conversionPct,
-      stockCover,
+    return () => {
+      isMounted = false;
     };
-  }, [stockConversionTrend, isBranchDrill]);
+  }, []);
 
   const branchRows = useMemo(() => {
     return (stockConversionByBranch || [])
@@ -132,19 +114,83 @@ const StockPurchases = () => {
       .sort((a, b) => b.closing - a.closing);
   }, [stockConversionByBranch]);
 
-  const handleDrillIntoBranch = (row) => {
-    if (row.branchId == null) return;
-    setDrillBranch({ code: row.branchId, name: row.branchName });
-    setActiveTab("monthly");
-  };
+  // Merge API/cached branches with any branches present in stockConversionByBranch
+  const branchOptions = useMemo(() => {
+    const map = new Map();
+    branchesList.forEach((b) => {
+      if (b?.branchCode != null && b.branchName) {
+        map.set(Number(b.branchCode), b.branchName);
+      }
+    });
+    branchRows.forEach((r) => {
+      if (r.branchId != null && !map.has(Number(r.branchId))) {
+        map.set(Number(r.branchId), r.branchName);
+      }
+    });
+    return Array.from(map.entries())
+      .map(([branchCode, branchName]) => ({ branchCode, branchName }))
+      .sort((a, b) => a.branchName.localeCompare(b.branchName));
+  }, [branchesList, branchRows]);
 
-  const handleResetDrill = () => {
-    setDrillBranch(null);
+  const displayedBranchRows = useMemo(() => {
+    if (selectedBranch == null) return branchRows;
+    return branchRows.filter((r) => Number(r.branchId) === Number(selectedBranch));
+  }, [branchRows, selectedBranch]);
+
+  const isBranchDrill = selectedBranch != null;
+  const activeBranchLabel = useMemo(() => {
+    if (selectedBranch == null) return null;
+    const match = branchOptions.find((b) => Number(b.branchCode) === Number(selectedBranch));
+    if (match?.branchName) return match.branchName;
+    return cleanBranchName(getCachedBranchName(selectedBranch) || `Branch ${selectedBranch}`);
+  }, [selectedBranch, branchOptions]);
+
+  const monthlyData = useMemo(() => {
+    const sorted = [...(stockConversionTrend || [])].sort(
+      (a, b) => num(pick(a, "month_seq")) - num(pick(b, "month_seq"))
+    );
+    const bar1Label =
+      pick(sorted[0], "bar1_inflow_label") ||
+      (isBranchDrill ? "Transfers Received (In)" : "Purchases Received (Net)");
+
+    const categories = sorted.map((r) => pick(r, "month_label", "month_key") || "-");
+    const series = [
+      { name: bar1Label, data: sorted.map((r) => Math.round(num(pick(r, "bar1_inflow_value")))) },
+      { name: "Cost of Sales", data: sorted.map((r) => Math.round(num(pick(r, "cost_of_sales")))) },
+      { name: "Closing Stock Value", data: sorted.map((r) => Math.round(num(pick(r, "closing_stock_value")))) },
+    ];
+
+    const totalInflow = sorted.reduce((s, r) => s + num(pick(r, "bar1_inflow_value")), 0);
+    const totalCogs = sorted.reduce((s, r) => s + num(pick(r, "cost_of_sales")), 0);
+    const latestClosing = sorted.length ? num(pick(sorted[sorted.length - 1], "closing_stock_value")) : 0;
+    const netAccum = totalInflow - totalCogs;
+    const conversionPct = totalInflow > 0 ? (totalCogs / totalInflow) * 100 : 0;
+    const avgMonthlyCogs = sorted.length ? totalCogs / sorted.length : 0;
+    const stockCover = avgMonthlyCogs > 0 ? latestClosing / avgMonthlyCogs : 0;
+
+    return {
+      rows: sorted,
+      bar1Label,
+      categories,
+      series,
+      totalInflow,
+      totalCogs,
+      latestClosing,
+      netAccum,
+      conversionPct,
+      stockCover,
+    };
+  }, [stockConversionTrend, isBranchDrill]);
+
+  const handleSelectBranch = (nextBranchCode) => {
+    const normalized =
+      nextBranchCode === "" || nextBranchCode == null ? null : Number(nextBranchCode);
+    setSelectedBranch(normalized);
     dispatch(
       fetchStockConversionTrend({
         StartDate: appliedFilters.startDate,
         EndDate: appliedFilters.endDate,
-        branchcode: appliedFilters.branch ?? null,
+        branchcode: normalized,
         GroupBy: "MONTHLY",
         whichcost: 1,
         IncludeBlocked: true,
@@ -152,9 +198,15 @@ const StockPurchases = () => {
     );
   };
 
+  const handleDrillIntoBranch = (row) => {
+    if (row.branchId == null) return;
+    handleSelectBranch(row.branchId);
+    setActiveTab("monthly");
+  };
+
   const handleExportExcel = () => {
     if (activeTab === "branch") {
-      const rows = branchRows.map((r) => ({
+      const rows = displayedBranchRows.map((r) => ({
         Branch: r.branchName,
         "Inflow Basis": r.inflowLabel,
         "Inflow Value (KES)": money(r.inflow),
@@ -210,17 +262,59 @@ const StockPurchases = () => {
         </div>
 
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          {drillBranch && (
-            <button
-              type="button"
-              className="btn btn-soft-info btn-sm py-1 px-2"
-              onClick={handleResetDrill}
-              title="Return to group view"
+          <select
+            className="form-select form-select-sm"
+            aria-label="Filter Purchases, Cost of Sales & Stock by branch"
+            value={selectedBranch ?? ""}
+            onChange={(e) => handleSelectBranch(e.target.value)}
+            style={{ width: "auto", maxWidth: "180px", fontSize: "12px" }}
+          >
+            <option value="">All Branches</option>
+            {branchOptions.map((b) => (
+              <option key={b.branchCode} value={b.branchCode}>
+                {b.branchName}
+              </option>
+            ))}
+          </select>
+
+          {activeTab === "monthly" && (
+            <Nav
+              pills
+              className="nav-pills-custom bg-light rounded p-1"
+              style={{ fontSize: "12px" }}
+              aria-label="Chart display type"
             >
-              <i className="ri-arrow-left-line me-1" />
-              {drillBranch.name}
-            </button>
+              <NavItem>
+                <NavLink
+                  href="#"
+                  className={`py-1 px-2 ${chartType === "bar" ? "active" : "text-muted"}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setChartType("bar");
+                  }}
+                  title="Bar chart view"
+                >
+                  <i className="ri-bar-chart-2-line me-1" />
+                  Bar
+                </NavLink>
+              </NavItem>
+              <NavItem>
+                <NavLink
+                  href="#"
+                  className={`py-1 px-2 ${chartType === "line" ? "active" : "text-muted"}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setChartType("line");
+                  }}
+                  title="Line chart view"
+                >
+                  <i className="ri-line-chart-line me-1" />
+                  Line
+                </NavLink>
+              </NavItem>
+            </Nav>
           )}
+
           <Nav pills className="nav-pills-custom bg-light rounded p-1" style={{ fontSize: "12px" }}>
             <NavItem>
               <NavLink
@@ -267,6 +361,7 @@ const StockPurchases = () => {
               <StockPurchasesCharts
                 categories={monthlyData.categories}
                 series={monthlyData.series}
+                chartType={chartType}
                 dataColors='["--vz-success", "--vz-danger", "--vz-primary"]'
               />
             </TrendCardBody>
@@ -321,14 +416,14 @@ const StockPurchases = () => {
                       {errorStockConversionByBranch}
                     </td>
                   </tr>
-                ) : !branchRows.length ? (
+                ) : !displayedBranchRows.length ? (
                   <tr>
                     <td colSpan={6} className="text-center py-5 text-muted">
                       No branch stock conversion records available.
                     </td>
                   </tr>
                 ) : (
-                  branchRows.map((row) => {
+                  displayedBranchRows.map((row) => {
                     const inflowText = formatCompact(row.inflow);
                     const cogsText = formatCompact(row.cogs);
                     const closingText = formatCompact(row.closing);
@@ -403,8 +498,12 @@ const StockPurchases = () => {
         <div className="border-top px-3 pt-2 mt-2">
           <small className="text-muted">
             {isBranchDrill
-              ? `Branch view (${activeBranchLabel}): Bar 1 shows inter-branch Transfers Received (In) against Cost of Sales and Closing Stock Value.`
-              : "Group view: Bar 1 shows net Supplier Purchases Received. Switch to 'By Branch' and click any branch to view Transfers Received (In)."}
+              ? `Branch view (${activeBranchLabel}): ${
+                  chartType === "line" ? "The first series" : "Bar 1"
+                } shows inter-branch Transfers Received (In) against Cost of Sales and Closing Stock Value.`
+              : `Group view: ${
+                  chartType === "line" ? "The first series" : "Bar 1"
+                } shows net Supplier Purchases Received. Select a branch from the dropdown or switch to 'By Branch' to view Transfers Received (In).`}
           </small>
         </div>
 

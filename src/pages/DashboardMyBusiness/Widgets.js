@@ -483,41 +483,6 @@ function Widgets({ onKpiComputed }) {
 
     const kpis = [
         {
-            title: "Receivables",
-            value: receivablesValue,
-            prefix: "KES",
-            suffix: "",
-            icon: "credit-card",
-            color: "success",
-            subtitle: "Customer balances",
-            loading: loadingAccountBalance &&
-                customerAccountBalances.length === 0,
-            decimals: 2,
-        },
-        {
-            title: "Payables",
-            value: payablesValue,
-            prefix: "KES",
-            suffix: "",
-            icon: "shopping-bag",
-            color: "success",
-            subtitle: "Supplier balances",
-            loading: loadingAccountBalance &&
-                supplierAccountBalances.length === 0,
-            decimals: 2,
-        },
-        {
-            title: "Cash Available",
-            value: cashAvailableValue,
-            prefix: "KES",
-            suffix: "",
-            icon: "dollar-sign",
-            color: "danger",
-            subtitle: cashAvailableSubtitle,
-            loading: loadingCashbookSummary,
-            decimals: 2,
-        },
-        {
             title: "Sales (Incl. VAT)",
             value: salesValue,
             prefix: "KES",
@@ -548,6 +513,41 @@ function Widgets({ onKpiComputed }) {
             color: "success",
             subtitle: "Customer payments received",
             loading: loadingCashbookSummary,
+            decimals: 2,
+        },
+        {
+            title: "Cash Available",
+            value: cashAvailableValue,
+            prefix: "KES",
+            suffix: "",
+            icon: "dollar-sign",
+            color: "danger",
+            subtitle: cashAvailableSubtitle,
+            loading: loadingCashbookSummary,
+            decimals: 2,
+        },
+        {
+            title: "Receivables",
+            value: receivablesValue,
+            prefix: "KES",
+            suffix: "",
+            icon: "credit-card",
+            color: "success",
+            subtitle: "Customer balances",
+            loading: loadingAccountBalance &&
+                customerAccountBalances.length === 0,
+            decimals: 2,
+        },
+        {
+            title: "Payables",
+            value: payablesValue,
+            prefix: "KES",
+            suffix: "",
+            icon: "shopping-bag",
+            color: "success",
+            subtitle: "Supplier balances",
+            loading: loadingAccountBalance &&
+                supplierAccountBalances.length === 0,
             decimals: 2,
         },
     ];

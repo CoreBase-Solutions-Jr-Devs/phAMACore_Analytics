@@ -704,8 +704,10 @@ const StockPurchasesCharts = ({
   dataColors,
   series,
   categories = [],
+  chartType = "bar",
 }) => {
   const chartColors = getChartColorsArray(dataColors);
+  const type = chartType === "line" ? "line" : "bar";
 
   // Fallback to series' category count if categories is missing
   const safeCategories =
@@ -716,9 +718,12 @@ const StockPurchasesCharts = ({
   const options = {
     chart: {
       height: 370,
-      type: "bar",
+      type,
       toolbar: {
         show: false,
+      },
+      zoom: {
+        enabled: false,
       },
     },
     plotOptions: {
@@ -731,10 +736,20 @@ const StockPurchasesCharts = ({
     dataLabels: {
       enabled: false,
     },
-    stroke: {
-      show: true,
-      width: 2,
-      colors: ["transparent"],
+    stroke:
+      type === "line"
+        ? {
+            show: true,
+            curve: "smooth",
+            width: 3,
+          }
+        : {
+            show: true,
+            width: 2,
+            colors: ["transparent"],
+          },
+    markers: {
+      size: type === "line" ? 4 : 0,
     },
     colors: chartColors,
     xaxis: {
@@ -790,10 +805,11 @@ const StockPurchasesCharts = ({
 
   return (
     <ReactApexChart
+      key={type}
       dir="ltr"
       options={options}
       series={series}
-      type="bar"
+      type={type}
       height={370}
       className="apex-charts"
     />
