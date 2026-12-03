@@ -307,19 +307,19 @@ const Navdata = () => {
         updateIconSidebar(e);
       }
     },
-    {
-      id: "riskMonitor",
-      label: "Risk Monitor",
-      icon: "ri-shield-cross-line",
-      link: "/dashboard-risk-monitor",
-      stateVariables: isRiskMonitor,
-      click: function (e) {
-        e.preventDefault();
-        setIsRiskMonitor(!isRiskMonitor);
-        setIscurrentState("RiskMonitor");
-        updateIconSidebar(e);
-      }
-    },
+    // {
+    //   id: "riskMonitor",
+    //   label: "Risk Monitor",
+    //   icon: "ri-shield-cross-line",
+    //   link: "/dashboard-risk-monitor",
+    //   stateVariables: isRiskMonitor,
+    //   click: function (e) {
+    //     e.preventDefault();
+    //     setIsRiskMonitor(!isRiskMonitor);
+    //     setIscurrentState("RiskMonitor");
+    //     updateIconSidebar(e);
+    //   }
+    // },
   ];
 
   return <React.Fragment>{menuItems}</React.Fragment>;
