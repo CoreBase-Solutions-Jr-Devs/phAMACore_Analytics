@@ -9,7 +9,6 @@ import Widgets from "./Widgets";
 import RevenueExpenses from "./RevenueExpenses";
 import StockPurchases from "./StockPurchases";
 import SalesComposition from "./SalesComposition";
-import VATBreakdown from "../DashboardVATBreakdown/VATBreakdown";
 import ReceivablesAgeing from "./ReceivablesAgeing";
 import StockMovements from "./StockMovements";
 import SalesCollection from "./SalesCollection";

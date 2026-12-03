@@ -20,7 +20,7 @@ const formatDate = (val) => {
   return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleDateString("en-GB");
 };
 
-const VATBreakdown = ({ stateSlice = "DashboardMyBusiness" }) => {
+const VATBreakdown = () => {
   const [activeTab, setActiveTab] = useState("monthly");
   const [drilldownRows, setDrilldownRows] = useState([]);
   const [loadingDrilldown, setLoadingDrilldown] = useState(false);

@@ -118,7 +118,7 @@ export default function DashboardVATBreakdown() {
 
         <Row className="mb-3">
           <Col>
-            <VATBreakdown stateSlice="DashboardVATBreakdown" />
+            <VATBreakdown />
           </Col>
         </Row>
 
