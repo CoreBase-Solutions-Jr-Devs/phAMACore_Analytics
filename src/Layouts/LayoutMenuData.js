@@ -23,6 +23,7 @@ const Navdata = () => {
   const [isBranchAnalysis, setIsBranchAnalysis] = useState(false);
   const [isPurchases, setIsPurchases] = useState(false);
   const [isMyBusiness, setIsMyBusiness] = useState(false);
+  const [isVatBreakdown, setIsVatBreakdown] = useState(false);
   const [iscurrentState, setIscurrentState] = useState("Dashboard");
 
   // Fixed DOM manipulation safety checks
@@ -53,6 +54,7 @@ const Navdata = () => {
     if (iscurrentState !== "Stock") setIsStock(false);
     if (iscurrentState !== "Branch-Analysis") setIsBranchAnalysis(false);
     if (iscurrentState !== "MyBusiness") setIsMyBusiness(false);
+    if (iscurrentState !== "VatBreakdown") setIsVatBreakdown(false);
   }, [iscurrentState]);
 
   const menuItems = [
@@ -253,7 +255,7 @@ const Navdata = () => {
           link: `/dashboard-purchases/Supplier-Ageing`,
           parentId: "purchases",
         },
-          {
+        {
           id: "Category-Spend",
           label: "Category Spend",
           icon: "ri-wallet-3-line",
@@ -267,7 +269,7 @@ const Navdata = () => {
           link: `/dashboard-purchases/Supplier-Order-Fill-Rate`,
           parentId: "purchases",
         },
-            {
+        {
           id: "Supplier-Returns",
           label: "Supplier Returns",
           icon: "ri-arrow-go-back-line",
@@ -281,14 +283,27 @@ const Navdata = () => {
           link: `/dashboard-purchases/Consolidated-LPO-Review`,
           parentId: "purchases",
         },
-             {
+        {
           id: "Best-Price-Per-Supplier",
           label: "Best Price Supplier",
-           icon: "ri-price-tag-3-line",
+          icon: "ri-price-tag-3-line",
           link: `/dashboard-purchases/Best-Price-Supplier`,
           parentId: "purchases",
         },
       ],
+    },
+    {
+      id: "vatBreakdown",
+      label: "VAT Breakdown",
+      icon: "ri-file-list-3-line",
+      link: "/dashboard-vat-breakdown",
+      stateVariables: isVatBreakdown,
+      click: function (e) {
+        e.preventDefault();
+        setIsVatBreakdown(!isVatBreakdown);
+        setIscurrentState("VatBreakdown");
+        updateIconSidebar(e);
+      }
     },
   ];
 

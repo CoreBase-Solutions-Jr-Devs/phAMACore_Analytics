@@ -142,11 +142,11 @@ export default function DashboardMyBusiness() {
           </Col>
         </Row>
 
-        <Row className="mb-3">
+        {/* <Row className="mb-3">
           <Col>
             <VATBreakdown />
           </Col>
-        </Row>
+        </Row> */}
 
         <Row className="mb-3">
           <Col>

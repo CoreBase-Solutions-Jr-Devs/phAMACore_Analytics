@@ -1,12 +1,23 @@
-import React from 'react'
-import { Spinner } from 'reactstrap'
+import React from "react";
+import { Container, Card, CardBody, Spinner } from "reactstrap";
+import BreadCrumb from "../../Components/Common/BreadCrumb";
+import VATBreakdown from "../DashboardMyBusiness/VATBreakdown";
 
-export default function VATBreakdown() {
+export default function DashboardVATBreakdown() {
+  document.title = "VAT Breakdown | phAMACore Analytics";
+
   return (
-    <div className="justify-content-center align-items-center d-flex h-100">
-        <Spinner color="primary" animation="border" role="status" />
-        <div>VAT Breakdown Page</div>
-        <p>Note: This page is under development and will be available soon.</p>
+    <div className="page-content">
+      <Container fluid>
+        <BreadCrumb title="VAT Breakdown" pageTitle="Dashboards" />
+        <Card>
+          <CardBody
+            style={{ minHeight: "60vh" }}
+          >
+            <VATBreakdown />
+          </CardBody>
+        </Card>
+      </Container>
     </div>
-  )
+  );
 }

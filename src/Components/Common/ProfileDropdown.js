@@ -84,28 +84,16 @@ const { user } = useSelector((state) => state.Profile || {});
                     </span>
                 </DropdownToggle>
                 <DropdownMenu className="dropdown-menu-end p-2">
-                    <DropdownItem className="px-2">
-                        <Link to="/profile" className="dropdown-item">
-                            <i
-                                className="mdi mdi-account-circle text-caramel fs-16 align-middle me-1"
-
-                            ></i>
-                            <span className="align-middle p-2">Profile</span>
-
-                        </Link>
+                    <DropdownItem tag={Link} to="/profile" className="px-2">
+                        <i className="mdi mdi-account-circle text-caramel fs-16 align-middle me-1"></i>
+                        <span className="align-middle p-2">Profile</span>
                     </DropdownItem>
 
                     <div className="dropdown-divider"></div>
 
-                    <DropdownItem className="px-2">
-                        <button
-                            type="button"
-                            className="dropdown-item border-0 bg-transparent"
-                            onClick={handleLogoutClick}
-                        >
-                            <i className="mdi mdi-logout text-caramel fs-16 align-middle me-1"></i>
-                            <span className="align-middle p-2">Logout</span>
-                        </button>
+                    <DropdownItem onClick={handleLogoutClick} className="px-2">
+                        <i className="mdi mdi-logout text-caramel fs-16 align-middle me-1"></i>
+                        <span className="align-middle p-2">Logout</span>
                     </DropdownItem>
                 </DropdownMenu>
             </Dropdown>

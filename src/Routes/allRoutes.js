@@ -13,6 +13,7 @@ import BranchOrderFillRate from "../pages/DashboardBranchAnalysis/BranchOrderFil
 import BranchTransfers from "../pages/DashboardBranchAnalysis/BranchTransfers";
 import DashboardPurchases from "../pages/DashboardPurchases";
 import DashboardMyBusiness from "../pages/DashboardMyBusiness";
+import DashboardVATBreakdown from "../pages/DashboardVATBreakdown";
 import MarginAnalysis from "../pages/DashboardSales/MarginAnalysis";
 import CustomerMemberAnalysis from "../pages/DashboardSales/CustomerMemberAnalysis";
 // import SalesTarget from "../pages/DashboardSales/SalesTarget";
@@ -177,6 +178,9 @@ const authProtectedRoutes = [
   {
     path: "/dashboard-purchases/branch/:branchId",
     component: <DashboardPurchases />,
+  },
+  {
+    path: "/dashboard-vat-breakdown", component: <DashboardVATBreakdown />,
   },
 
   { path: "/charts-apex-line", component: <LineCharts /> },
