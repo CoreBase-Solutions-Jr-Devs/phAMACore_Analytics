@@ -5,10 +5,11 @@ import { Card, CardBody, CardHeader, Nav, NavItem, NavLink, Spinner } from "reac
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
 import FloatingTooltip from "../../Components/Common/FloatingTooltip";
-import useTableCellTooltip from "./useTableCellTooltip";
-import TrendCardBody, { exportStamp, money } from "./TrendCardBody";
+import useTableCellTooltip from "../DashboardMyBusiness/useTableCellTooltip";
+import TrendCardBody, { exportStamp, money } from "../DashboardMyBusiness/TrendCardBody";
 import { exportToExcel } from "../../helpers/export_helper";
 import { cleanBranchName } from "../../helpers/branch_helper";
+import { getClientId } from "../../helpers/api_helper";
 import { getOutputVATAnalysis } from "../../helpers/fakebackend_helper";
 import { formatAmount, formatCompact, formatCurrency } from "../utils/formatHelper";
 import { toList, pick, num } from "../utils/apiRow";
@@ -19,7 +20,7 @@ const formatDate = (val) => {
   return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleDateString("en-GB");
 };
 
-const VATBreakdown = () => {
+const VATBreakdown = ({ stateSlice = "DashboardMyBusiness" }) => {
   const [activeTab, setActiveTab] = useState("monthly");
   const [drilldownRows, setDrilldownRows] = useState([]);
   const [loadingDrilldown, setLoadingDrilldown] = useState(false);
@@ -31,24 +32,33 @@ const VATBreakdown = () => {
     loadingVATBreakdown,
     errorVATBreakdown,
     appliedFilters = {},
-  } = useSelector((state) => state.DashboardMyBusiness || state.MyBusiness || {});
+  } = useSelector(
+    (state) => state.DashboardVATBreakdown || {}
+  );
 
   // Load document-level drill-down on demand when the user selects the Documents tab
   useEffect(() => {
     if (activeTab !== "drilldown") return;
+    if (!appliedFilters.startDate || !appliedFilters.endDate) return;
     let mounted = true;
     const loadDrilldown = async () => {
       setLoadingDrilldown(true);
       setErrorDrilldown(null);
       try {
         const params = {
-          clientid: 1,
+          clientid: getClientId(),
           StartDate: appliedFilters.startDate,
           EndDate: appliedFilters.endDate,
           GroupBy: "DRILLDOWN",
           TopN: 100,
         };
-        if (appliedFilters.branch) params.branchcode = appliedFilters.branch;
+        if (
+          appliedFilters.branch != null &&
+          appliedFilters.branch !== "" &&
+          appliedFilters.branch !== "All Branches"
+        ) {
+          params.branchcode = Number(appliedFilters.branch);
+        }
         const rows = toList(await getOutputVATAnalysis(params));
         if (mounted) setDrilldownRows(rows);
       } catch (err) {

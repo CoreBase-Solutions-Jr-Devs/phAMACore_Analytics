@@ -180,7 +180,12 @@ const authProtectedRoutes = [
     component: <DashboardPurchases />,
   },
   {
-    path: "/dashboard-vat-breakdown", component: <DashboardVATBreakdown />,
+    path: "/dashboard-vat-breakdown",
+    component: <DashboardVATBreakdown />,
+  },
+  {
+    path: "/dashboard-vat-breakdown/branch/:branchId",
+    component: <DashboardVATBreakdown />,
   },
 
   { path: "/charts-apex-line", component: <LineCharts /> },

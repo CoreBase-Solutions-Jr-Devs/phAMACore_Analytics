@@ -29,6 +29,7 @@ import StockInventoryReducer from "./dashboardStock/reducer";
 
 // Dashboard My Business
 import DashboardMyBusinessReducer from "./dashboardMyBusiness/reducer";
+import DashboardVATBreakdownReducer from "./dashboardVATBreakdown/reducer";
 import SalesBreakdownReducer from "./dashboardSales/SalesBreakdown/reducer";
 import CategoryPerformanceReducer from "./dashboardSales/CategoryPerformance/reducer";
 import SupplierAgeingReducer from "./dashboardPurchase/SupplierAgeing/reducer";
@@ -54,10 +55,11 @@ const rootReducer = combineReducers({
     StockInventory: StockInventoryReducer,
     DashboardMyBusiness: DashboardMyBusinessReducer,
     MyBusiness: DashboardMyBusinessReducer,
+    DashboardVATBreakdown: DashboardVATBreakdownReducer,
     salesTarget:SalesTargetReducer,
     marginAnalysis:MarginAnalysisReducer,
     customerMemberAnalysis:CustomerMemberAnalysisReducer,
-     salesBreakdown:SalesBreakdownReducer,
+    salesBreakdown:SalesBreakdownReducer,
     categoryPerformance:CategoryPerformanceReducer,
     supplierAgeing:SupplierAgeingReducer,
     categorySpend: CategorySpendReducer,
