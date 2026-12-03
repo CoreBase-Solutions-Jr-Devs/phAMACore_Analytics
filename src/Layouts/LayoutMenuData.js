@@ -24,6 +24,7 @@ const Navdata = () => {
   const [isPurchases, setIsPurchases] = useState(false);
   const [isMyBusiness, setIsMyBusiness] = useState(false);
   const [isVatBreakdown, setIsVatBreakdown] = useState(false);
+  const [isRiskMonitor, setIsRiskMonitor] = useState(false);
   const [iscurrentState, setIscurrentState] = useState("Dashboard");
 
   // Fixed DOM manipulation safety checks
@@ -55,6 +56,7 @@ const Navdata = () => {
     if (iscurrentState !== "Branch-Analysis") setIsBranchAnalysis(false);
     if (iscurrentState !== "MyBusiness") setIsMyBusiness(false);
     if (iscurrentState !== "VatBreakdown") setIsVatBreakdown(false);
+    if (iscurrentState !== "RiskMonitor") setIsRiskMonitor(false);
   }, [iscurrentState]);
 
   const menuItems = [
@@ -302,6 +304,19 @@ const Navdata = () => {
         e.preventDefault();
         setIsVatBreakdown(!isVatBreakdown);
         setIscurrentState("VatBreakdown");
+        updateIconSidebar(e);
+      }
+    },
+    {
+      id: "riskMonitor",
+      label: "Risk Monitor",
+      icon: "ri-shield-cross-line",
+      link: "/dashboard-risk-monitor",
+      stateVariables: isRiskMonitor,
+      click: function (e) {
+        e.preventDefault();
+        setIsRiskMonitor(!isRiskMonitor);
+        setIscurrentState("RiskMonitor");
         updateIconSidebar(e);
       }
     },
