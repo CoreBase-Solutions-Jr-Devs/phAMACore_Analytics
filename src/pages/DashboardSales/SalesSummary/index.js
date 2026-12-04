@@ -44,7 +44,9 @@ const SalesSummary = () => {
     bestMonthSales,
   } = useSalesAnalytics(
     [], // sales
-    [], // kpiOverdueAccounts
+        [], // kpiOverdueAccountsSummary,
+     [], // kpiOverdueAccountsDetail,
+  [], // kpiOverdueAccountsAging,
     [], // salesType
     [], // salesBranch
     [], // salesBranch_Type
@@ -203,7 +205,7 @@ const SalesSummary = () => {
               selectedBranchName={selectedBranchName}
               rightClickBtn={toggleRightColumn}
               loading={loading.kpiSalesTransactions}
-              error={error}
+              error={error.kpiSalesTransactions}
             />
           </Col>
           <FilterActions

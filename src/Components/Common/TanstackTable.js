@@ -5,6 +5,7 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
+   getExpandedRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
@@ -64,6 +65,7 @@ const TanstackTable = ({
   customHeader = null,
   isGlobalFilter = true,
   isColumnFilter = false,
+  renderSubComponent = null,
   customPageSize = 10,
   pageSizeOptions = [5, 10, 20, 30, 50],
   tableClass = "table align-middle table-hover",
@@ -90,7 +92,7 @@ const TanstackTable = ({
 }) => {
   const [columnFilters, setColumnFilters] = useState([]);
   const [internalGlobalFilter, setInternalGlobalFilter] = useState("");
-
+const [expanded, setExpanded] = useState({});
   // Use external search if provided; otherwise use internal search
   const globalFilter = externalGlobalFilter ?? internalGlobalFilter;
 
@@ -104,23 +106,27 @@ const TanstackTable = ({
   };
 
   const table = useReactTable({
-    columns,
-    data,
-    filterFns: {
-      fuzzy: fuzzyFilter,
-    },
-    state: {
-      columnFilters,
-      globalFilter,
-    },
-    onColumnFiltersChange: setColumnFilters,
-    onGlobalFilterChange: setGlobalFilter,
-    globalFilterFn: fuzzyFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  });
+  columns,
+  data,
+  filterFns: {
+    fuzzy: fuzzyFilter,
+  },
+  state: {
+    columnFilters,
+    globalFilter,
+    expanded,
+  },
+  onExpandedChange: setExpanded,
+  onColumnFiltersChange: setColumnFilters,
+  onGlobalFilterChange: setGlobalFilter,
+  globalFilterFn: fuzzyFilter,
+  getCoreRowModel: getCoreRowModel(),
+  getExpandedRowModel: getExpandedRowModel(),
+  getFilteredRowModel: getFilteredRowModel(),
+  getPaginationRowModel: getPaginationRowModel(),
+  getSortedRowModel: getSortedRowModel(),
+  getRowCanExpand: () => Boolean(renderSubComponent),
+});
 
   const {
     getHeaderGroups,
@@ -323,63 +329,75 @@ const TanstackTable = ({
                 </td>
               </tr>
             ) : getRowModel().rows.length > 0 ? (
-              getRowModel().rows.map((row) => {
-                const isYTD = row.original?.period_type === "YTD";
+             getRowModel().rows.map((row) => {
+  const isYTD = row.original?.period_type === "YTD";
 
-                return (
-                  <tr
-                    key={row.id}
-                    className={isYTD ? "fw-bold" : ""}
-                    style={
-                      isYTD
-                        ? { backgroundColor: "#f3f6f9" }
-                        : undefined
-                    }
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td
-                        key={cell.id}
-                        className={
-                          cell.column.columnDef.meta?.tdClassName ?? ""
-                        }
-                        style={{
-                          fontSize: "12px",
-                          ...(isYTD
-                            ? {
-                                backgroundColor: "#f3f6f9",
-                                fontWeight: 700,
-                              }
-                            : {}),
-                          ...cell.column.columnDef.meta?.tdStyle,
-                          ...(cell.column.columnDef.meta?.sticky
-                            ? {
-                                position: "sticky",
-                                left:
-                                  cell.column.columnDef.meta.sticky ===
-                                    "period" ||
-                                  cell.column.columnDef.meta.sticky ===
-                                    "group"
-                                    ? 0
-                                    : "140px",
-                                zIndex: 2,
-                                backgroundColor: isYTD
-                                  ? "#f3f6f9"
-                                  : "var(--vz-card-bg, #fff)",
-                                boxShadow:
-                                  "2px 0 3px -3px rgba(0,0,0,0.35)",
-                              }
-                            : {}),
-                        }}
-                      >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })
+  return (
+    <Fragment key={row.id}>
+      <tr
+        className={isYTD ? "fw-bold" : ""}
+        style={
+          isYTD
+            ? { backgroundColor: "#f3f6f9" }
+            : undefined
+        }
+      >
+        {row.getVisibleCells().map((cell) => (
+          <td
+            key={cell.id}
+            className={
+              cell.column.columnDef.meta?.tdClassName ?? ""
+            }
+            style={{
+              fontSize: "12px",
+              ...(isYTD
+                ? {
+                    backgroundColor: "#f3f6f9",
+                    fontWeight: 700,
+                  }
+                : {}),
+              ...cell.column.columnDef.meta?.tdStyle,
+              ...(cell.column.columnDef.meta?.sticky
+                ? {
+                    position: "sticky",
+                    left:
+                      cell.column.columnDef.meta.sticky ===
+                        "period" ||
+                      cell.column.columnDef.meta.sticky ===
+                        "group"
+                        ? 0
+                        : "140px",
+                    zIndex: 2,
+                    backgroundColor: isYTD
+                      ? "#f3f6f9"
+                      : "var(--vz-card-bg, #fff)",
+                    boxShadow:
+                      "2px 0 3px -3px rgba(0,0,0,0.35)",
+                  }
+                : {}),
+            }}
+          >
+            {flexRender(
+              cell.column.columnDef.cell,
+              cell.getContext()
+            )}
+          </td>
+        ))}
+      </tr>
+
+      {row.getIsExpanded() && renderSubComponent && (
+        <tr>
+          <td
+            colSpan={row.getVisibleCells().length}
+            className="p-0"
+          >
+            {renderSubComponent({ row })}
+          </td>
+        </tr>
+      )}
+    </Fragment>
+  );
+})
             ) : (
               <tr>
                 <td

@@ -2,7 +2,14 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPIConsolidatedLPOReview } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   KPIConsolidatedLPOReview: [],
  KPIConsolidatedLPOReviewConsolidatedList: [],
@@ -10,11 +17,12 @@ const initialState = {
  KPIConsolidatedLPOReviewSupplier: [],
  KPIConsolidatedLPOReviewBranch: [],
   KPIConsolidatedLPOReviewDrilldown: [],
-
      loading: {
   kpiConsolidatedLPOReview: false,
 },
-  error: null,
+      error:  {
+kpiConsolidatedLPOReview: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -22,8 +30,6 @@ const initialState = {
       new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     ),
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-    // groupBy: "SUMMARY",
-    // topN: 0,
   },
 };
 const ConsolidatedLPOReviewSlice = createSlice({
@@ -233,17 +239,17 @@ const ConsolidatedLPOReviewSlice = createSlice({
   extraReducers: (builder) => {
     builder 
       // ------------------------------------------
-      // KPI PURCHASES
+      // KPI CONSOLIDATED LPO REVIEW
       // ------------------------------------------
 
       .addCase(getKPIConsolidatedLPOReview.pending, (state) => {
         state.loading.kpiConsolidatedLPOReview = true;
-        state.error = null;
+        state.error.kpiConsolidatedLPOReview = null;
       })
 
       .addCase(getKPIConsolidatedLPOReview.fulfilled, (state, action) => {
         state.loading.kpiConsolidatedLPOReview = false;
-        state.error = null;
+        state.error.kpiConsolidatedLPOReview = null;
 
         const groupBy = action.meta.arg?.groupBy;
 
@@ -274,11 +280,10 @@ const ConsolidatedLPOReviewSlice = createSlice({
 
       .addCase(getKPIConsolidatedLPOReview.rejected, (state, action) => {
         state.loading.kpiConsolidatedLPOReview = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI purchases";
+        state.error.kpiConsolidatedLPOReview = getErrorMessage(
+    action,
+    "Error loading KPI Consolidated LPO Review"
+  );
       })
 
 ;

@@ -6,7 +6,7 @@ import {
   getLastYearMonthToDateSales as getLastYearMonthToDateSalesApi,
   getLastYearMonthlySales as getLastYearMonthlySalesApi,
   getKPISalesTransactions as getKPISalesTransactionsApi,
-  getKPIOverdueAccounts as getKPIOverdueAccountsApi,
+  // getKPIOverdueAccounts as getKPIOverdueAccountsApi,
    getMarginAnalysis as getMarginAnalysisApi,
    getCustomerMemberAnalysis as getCustomerMemberAnalysisApi,
    getBranches as getBranchesApi,
@@ -55,17 +55,17 @@ export const getKPISalesTransactions = createAsyncThunk(
   },
 );
 
-export const getKPIOverdueAccounts = createAsyncThunk(
-  "powerbi/getKPIOverdueAccounts",
-  async (params, { rejectWithValue }) => {
-    try {
-      const response = await getKPIOverdueAccountsApi(params);
-      return response.data || response;
-    } catch (error) {
-      return rejectWithValue(error.message);
-    }
-  },
-);
+// export const getKPIOverdueAccounts = createAsyncThunk(
+//   "powerbi/getKPIOverdueAccounts",
+//   async (params, { rejectWithValue }) => {
+//     try {
+//       const response = await getKPIOverdueAccountsApi(params);
+//       return response.data || response;
+//     } catch (error) {
+//       return rejectWithValue(error.message);
+//     }
+//   },
+// );
 
 export const getMonthlySales = createAsyncThunk(
   "powerbi/getMonthlySales",

@@ -81,7 +81,9 @@ const BestPriceSupplier = () => {
 
     [], // LastYearActualSpend
 
-    [], // kpiOverdueAccounts
+   [], //kpiOverdueAccountsSummary,
+   [], //kpiOverdueAccountsDetail,
+   [], //kpiOverdueAccountsAging,
 
     [], // KPISupplierOrderFillRateSummary
     [], // KPISupplierOrderFillRateSupplierOFR
@@ -271,7 +273,7 @@ const BestPriceSupplier = () => {
                 BestPricePerSupplierSupplierScorecardData={
                   BestPricePerSupplierSupplierScorecardData
                 }
-                error={error}
+                error={error.kpiBestPricePerSupplier}
                 loading={loading.kpiBestPricePerSupplier}
               />
             </Col>
@@ -292,7 +294,7 @@ const BestPriceSupplier = () => {
                   BestPricePerSupplierProposedHistoricalData
                 }
                 // SupplierReturnsReason={SupplierReturnsReasonData}
-                error={error}
+                error={error.kpiBestPricePerSupplier}
                 loading={loading.kpiBestPricePerSupplier}
               />
             </Col>

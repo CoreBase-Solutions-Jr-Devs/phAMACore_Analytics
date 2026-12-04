@@ -2,19 +2,28 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPISupplierReturns } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   KPISupplierReturns: [],
- KPISupplierReturnsSummary: [],
+  KPISupplierReturnsSummary: [],
   KPISupplierReturnsSupplier: [],
- KPISupplierReturnsDrilldown: [],
- KPISupplierReturnsBranch: [],
-KPISupplierReturnsSKU: [],
-KPISupplierReturnsReason: [],
-      loading: {
-  kpiSupplierReturns: false,
-},
-  error: null,
+  KPISupplierReturnsDrilldown: [],
+  KPISupplierReturnsBranch: [],
+  KPISupplierReturnsSKU: [],
+  KPISupplierReturnsReason: [],
+  loading: {
+    kpiSupplierReturns: false,
+  },
+   error:  {
+kpiSupplierReturns: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -22,8 +31,6 @@ KPISupplierReturnsReason: [],
       new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     ),
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-    // groupBy: "SUMMARY",
-    // topN: 0,
   },
 };
 const SupplierReturnsSlice = createSlice({
@@ -231,19 +238,19 @@ const SupplierReturnsSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-    builder 
+    builder
       // ------------------------------------------
-      // KPI PURCHASES
+      // KPI SUPPLIER RETURNS
       // ------------------------------------------
 
       .addCase(getKPISupplierReturns.pending, (state) => {
         state.loading.kpiSupplierReturns = true;
-        state.error = null;
+        state.error.kpiSupplierReturns = null;
       })
 
       .addCase(getKPISupplierReturns.fulfilled, (state, action) => {
         state.loading.kpiSupplierReturns = false;
-        state.error = null;
+        state.error.kpiSupplierReturns = null;
 
         const groupBy = action.meta.arg?.groupBy;
 
@@ -252,24 +259,24 @@ const SupplierReturnsSlice = createSlice({
         state.KPISupplierReturns = result;
 
         switch (groupBy) {
-                 case "SUMMARY":
+          case "SUMMARY":
             state.KPISupplierReturnsSummary = result;
             break;
-             case "SUPPLIER":
+          case "SUPPLIER":
             state.KPISupplierReturnsSupplier = result;
             break;
-                         case "DRILLDOWN":
+          case "DRILLDOWN":
             state.KPISupplierReturnsDrilldown = result;
             break;
-                         case "BRANCH":
+          case "BRANCH":
             state.KPISupplierReturnsBranch = result;
             break;
-                         case "REASON":
+          case "REASON":
             state.KPISupplierReturnsReason = result;
             break;
-             case "SKU":
+          case "SKU":
             state.KPISupplierReturnsSKU = result;
-            break;            
+            break;
           default:
             break;
         }
@@ -277,14 +284,11 @@ const SupplierReturnsSlice = createSlice({
 
       .addCase(getKPISupplierReturns.rejected, (state, action) => {
         state.loading.kpiSupplierReturns = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI Returns";
-      })
-
-;
+        state.error.kpiSupplierReturns = getErrorMessage(
+          action,
+          "Error loading kpi supplier returns"
+        );
+      });
   },
 });
 

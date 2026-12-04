@@ -2,7 +2,7 @@ import React from "react";
 import ReactApexChart from "react-apexcharts";
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
-const RevenueCharts = ({ dataColors, series, categories = [] }) => {
+const RevenueCharts = ({ dataColors, series, categories = [], grossPurchases, purchaseReturns, returnRate }) => {
   const colors = getChartColorsArray(dataColors);
 const currentMonth = new Date().toLocaleString("en-US", {
   month: "short",
@@ -69,21 +69,131 @@ const currentMonthExists = categories.includes(currentMonth);
       },
     },
 
-    tooltip: {
-      y: {
-        formatter: (val) => Number(val).toLocaleString(),
-      },
-    },
-    tooltip: {
-  x: {
-    formatter: (value, { dataPointIndex }) => {
-      return categories[dataPointIndex];
-    },
-  },
-  y: {
-    formatter: (val) => Number(val || 0).toLocaleString("en-KE"),
+  tooltip: {
+  shared: true,
+  intersect: false,
+
+  custom: function ({ dataPointIndex }) {
+    const currentNet = series[0]?.data?.[dataPointIndex] ?? 0;
+    const priorNet = series[1]?.data?.[dataPointIndex] ?? 0;
+
+    const currentGross = grossPurchases?.[0]?.[dataPointIndex] ?? 0;
+    const priorGross = grossPurchases?.[1]?.[dataPointIndex] ?? 0;
+
+    const currentReturns = purchaseReturns?.[0]?.[dataPointIndex] ?? 0;
+    const priorReturns = purchaseReturns?.[1]?.[dataPointIndex] ?? 0;
+
+    const currentReturnRate = returnRate?.[0]?.[dataPointIndex] ?? 0;
+    const priorReturnRate = returnRate?.[1]?.[dataPointIndex] ?? 0;
+
+    const currentYear = series[0]?.name?.split(" ")[0];
+    const priorYear = series[1]?.name?.split(" ")[0];
+
+    const formatKES = (value) =>
+      `KES ${Number(value).toLocaleString("en-KE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+
+    const formatPercentage = (value) =>
+      `${Number(value).toFixed(2)}%`;
+
+    return `
+      <div style="padding: 10px; font-size: 11px; min-width: 230px; background: #fff; color: #333; border-radius: 6px;">
+
+        <div style="font-weight: 600; font-size: 12px; margin-bottom: 10px;">
+          ${categories[dataPointIndex]}
+        </div>
+
+        <div style="font-weight: 600; margin-bottom: 5px;">
+          Net Purchases
+        </div>
+
+        <div style="margin-bottom: 4px;">
+          ${currentYear}:
+          <strong>${formatKES(currentNet)}</strong>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          ${priorYear}:
+          <strong>${formatKES(priorNet)}</strong>
+        </div>
+
+        <hr style="margin: 8px 0;" />
+
+        <div style="font-weight: 600; margin-bottom: 5px;">
+          Gross Purchases
+        </div>
+
+        <div style="margin-bottom: 4px;">
+          ${currentYear}:
+          <strong style="color: #198754;">
+            ${formatKES(currentGross)}
+          </strong>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          ${priorYear}:
+          <strong style="color: #198754;">
+            ${formatKES(priorGross)}
+          </strong>
+        </div>
+
+        <hr style="margin: 8px 0;" />
+
+        <div style="font-weight: 600; margin-bottom: 5px;">
+          Purchase Returns
+        </div>
+
+        <div style="margin-bottom: 4px;">
+          ${currentYear}:
+          <strong style="color: #dc3545;">
+            ${formatKES(currentReturns)}
+          </strong>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          ${priorYear}:
+          <strong style="color: #dc3545;">
+            ${formatKES(priorReturns)}
+          </strong>
+        </div>
+
+        <hr style="margin: 8px 0;" />
+
+        <div style="font-weight: 600; margin-bottom: 5px;">
+          Return Rate
+        </div>
+
+        <div style="margin-bottom: 4px;">
+          ${currentYear}:
+          <strong style="color: #ffc107;">
+            ${formatPercentage(currentReturnRate)}
+          </strong>
+        </div>
+
+        <div>
+          ${priorYear}:
+          <strong style="color: #ffc107;">
+            ${formatPercentage(priorReturnRate)}
+          </strong>
+        </div>
+
+      </div>
+    `;
   },
 },
+  };
+//     tooltip: {
+//   x: {
+//     formatter: (value, { dataPointIndex }) => {
+//       return categories[dataPointIndex];
+//     },
+//   },
+//   y: {
+//     formatter: (val) => Number(val || 0).toLocaleString("en-KE"),
+//   },
+// },
 
 // annotations: {
 //   xaxis: currentMonthExists
@@ -110,7 +220,7 @@ const currentMonthExists = categories.includes(currentMonth);
 //       ]
 //     : [],
 // },
-  };
+  // };
 
   return (
     <ReactApexChart

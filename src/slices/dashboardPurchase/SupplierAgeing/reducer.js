@@ -1,14 +1,26 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { getKPIOverdueAccounts } from "../../dashboardSales/thunk";
+import { getKPIOverdueAccounts } from "../../dashboardSales/SalesAgeing/thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
  kpiOverdueAccounts: [],
+   kpiOverdueAccountsSummary: [],
+  kpiOverdueAccountsDetail: [],
+  kpiOverdueAccountsAging: [],
   loading: {
   kpiOverdueAccounts: false,
 },
-  error: null,
+     error:  {
+kpiOverdueAccounts: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -228,24 +240,45 @@ const SupplierAgeingSlice = createSlice({
 
  .addCase(getKPIOverdueAccounts.pending, (state) => {
         state.loading.kpiOverdueAccounts = true;
-        state.error = null;
+        state.error.kpiOverdueAccounts = null;
       })
 
       .addCase(getKPIOverdueAccounts.fulfilled, (state, action) => {
         state.loading.kpiOverdueAccounts = false;
-        state.error = null;
+        state.error.kpiOverdueAccounts = null;
 
-        state.kpiOverdueAccounts =
-          action.payload?.result || action.payload || [];
-      })
+       const mode =
+    action.meta.arg?.mode ?? action.meta.arg?.Mode;
+
+  const result = action.payload?.result ?? action.payload ?? [];
+
+  state.kpiOverdueAccounts = result;
+
+ switch (mode) {
+  case "SUMMARY":
+    state.kpiOverdueAccountsSummary = result;
+    break;
+
+  case "DETAIL":
+    state.kpiOverdueAccountsDetail = result;
+    break;
+
+  case "AGING":
+    state.kpiOverdueAccountsAging = result;
+    break;
+
+  default:
+    break;
+}
+})
+      
 
       .addCase(getKPIOverdueAccounts.rejected, (state, action) => {
         state.loading.kpiOverdueAccounts = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading overdue accounts";
+        state.error.kpiOverdueAccounts = getErrorMessage(
+          action,
+          "Error loading overdue accounts"
+        );
       })
 ;
   },

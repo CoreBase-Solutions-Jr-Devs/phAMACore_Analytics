@@ -2,7 +2,9 @@ import { useMemo } from "react";
 
 const useSalesAnalytics = (
   sales = [],
-  kpiOverdueAccounts = [],
+ kpiOverdueAccountsSummary = [],
+  kpiOverdueAccountsDetail = [],
+  kpiOverdueAccountsAging = [],
   salesType = [],
   salesBranch = [],
   salesBranch_Type = [],
@@ -160,38 +162,47 @@ const useSalesAnalytics = (
     group: item.group,
     sub_Group: item.sub_Group,
   }));
-  const overdue = Array.isArray(kpiOverdueAccounts) ? kpiOverdueAccounts : [];
+  // const overdue = Array.isArray(kpiOverdueAccounts) ? kpiOverdueAccounts : [];
+ const overdueDetailAccounts = kpiOverdueAccountsDetail || [];
+   const overdueSummaryAccounts = kpiOverdueAccountsSummary || [];
+ const overdueAgeingAccounts = kpiOverdueAccountsAging || [];
+// console.log("OVERDUE DETAIL ACCOUNTS:", overdueDetailAccounts);
+// console.log("OVERDUE SUMMARY ACCOUNTS:", overdueSummaryAccounts);
+// console.log("OVERDUE AGEING ACCOUNTS:", overdueAgeingAccounts);
 
-  const currentReceivables = overdue.reduce(
+// console.log("DETAIL FIRST ROW:", overdueDetailAccounts[0]);
+// console.log("SUMMARY FIRST ROW:", overdueSummaryAccounts[0]);
+// console.log("AGEING FIRST ROW:", overdueAgeingAccounts[0]);
+  const currentReceivables = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.current_0_30 || 0),
     0,
   );
 
-  const overdue31To60 = overdue.reduce(
+  const overdue31To60 = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.days_31_60 || 0),
     0,
   );
 
-  const overdue61To90 = overdue.reduce(
+  const overdue61To90 = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.days_61_90 || 0),
     0,
   );
 
-  const overdue91To120 = overdue.reduce(
+  const overdue91To120 = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.days_91_120 || 0),
     0,
   );
 
-  const overdue120Plus = overdue.reduce(
+  const overdue120Plus = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.over_120 || 0),
     0,
   );
 
-  const overdueDebtorsCount = overdue.filter(
+  const overdueDebtorsCount = overdueAgeingAccounts.filter(
     (item) => Number(item.total_balance || 0) > 0,
   ).length;
 
-  const topDebtors = (kpiOverdueAccounts || [])
+  const topDebtors = (kpiOverdueAccountsAging || [])
     .slice()
     .sort((a, b) => Number(b.total_balance ?? 0) - Number(a.total_balance ?? 0))
     .slice(0, 10)
@@ -577,11 +588,15 @@ const useSalesAnalytics = (
     cashInvoices,
     ordersReceived,
     branchData,
+    overdueAgeingAccounts,
+     overdueSummaryAccounts,
+    overdueDetailAccounts,
     currentReceivables,
     overdue31To60,
     overdue61To90,
     overdue91To120,
     overdue120Plus,
+   
     topDebtors,
     creditNotes,
     overdueDebtorsCount,

@@ -25,6 +25,7 @@ import CategorySpend from "../pages/DashboardPurchases/CategorySpend";
 import SupplierReturns from "../pages/DashboardPurchases/SupplierReturns";
 import SupplierOrderFill from "../pages/DashboardPurchases/SupplierOrderFillRate";
 import ConsolidatedLPOReview from "../pages/DashboardPurchases/ConsolidatedLPOReview";
+import ReceivablesAgeing from "../pages/DashboardSales/ReceivablesAgeing";
 
 //login
 import Login from "../pages/Authentication/Login";
@@ -92,6 +93,10 @@ const authProtectedRoutes = [
   {
     path: "/dashboard-sales/Sales-Summary",
     component: <SalesSummary />,
+  },
+  {
+    path: "/dashboard-sales/Receivables-Ageing",
+    component:<ReceivablesAgeing />,
   },
   { path: "/dashboard-sales/branch/:branchId", component: <DashboardSales /> },
   { path: "/dashboard-stock", component: <DashboardStock /> },

@@ -16,58 +16,59 @@ import { createColumnHelper } from "@tanstack/react-table";
 import TanstackTable from "../../../Components/Common/TanstackTable";
 import { exportToExcel } from "../../../helpers/export_helper";
 import CardExportButtons from "../../../Components/Common/CardExportButtons";
+import SupplierLedgerDetails from "./SupplierLedgerDetails";
 
 const columnHelper = createColumnHelper();
 
 const ReceivablesTabs = [
-  {
-    label: "All",
-    value: "ALL",
-    field: null,
-    className: "bg-primary-subtle text-primary",
-    activeClass: "bg-primary text-white",
-    badgeClass: "bg-primary",
-  },
-  {
-    label: "Current",
-    value: "CURRENT",
-    field: "current_0_30",
-    className: "bg-success-subtle text-success",
-    activeClass: "bg-success text-white",
-    badgeClass: "bg-success",
-  },
-  {
-    label: "31–60 Days",
-    value: "31-60",
-    field: "days_31_60",
-    className: "bg-info-subtle text-info",
-    activeClass: "bg-info text-white",
-    badgeClass: "bg-info",
-  },
-  {
-    label: "61–90 Days",
-    value: "61-90",
-    field: "days_61_90",
-    className: "bg-warning-subtle text-warning",
-    activeClass: "bg-warning text-dark",
-    badgeClass: "bg-warning",
-  },
-  {
-    label: "91–120 Days",
-    value: "91-120",
-    field: "days_91_120",
-    className: "bg-danger-subtle text-danger",
-    activeClass: "bg-danger text-white",
-    badgeClass: "bg-danger",
-  },
-  {
-    label: "120+ Days",
-    value: "120+",
-    field: "over_120",
-    className: "bg-danger-subtle text-danger",
-    activeClass: "bg-danger text-white",
-    badgeClass: "bg-danger",
-  },
+  // {
+  //   label: "All",
+  //   value: "ALL",
+  //   field: null,
+  //   className: "bg-primary-subtle text-primary",
+  //   activeClass: "bg-primary text-white",
+  //   badgeClass: "bg-primary",
+  // },
+  // {
+  //   label: "Current",
+  //   value: "CURRENT",
+  //   field: "current_0_30",
+  //   className: "bg-success-subtle text-success",
+  //   activeClass: "bg-success text-white",
+  //   badgeClass: "bg-success",
+  // },
+  // {
+  //   label: "31–60 Days",
+  //   value: "31-60",
+  //   field: "days_31_60",
+  //   className: "bg-info-subtle text-info",
+  //   activeClass: "bg-info text-white",
+  //   badgeClass: "bg-info",
+  // },
+  // {
+  //   label: "61–90 Days",
+  //   value: "61-90",
+  //   field: "days_61_90",
+  //   className: "bg-warning-subtle text-warning",
+  //   activeClass: "bg-warning text-dark",
+  //   badgeClass: "bg-warning",
+  // },
+  // {
+  //   label: "91–120 Days",
+  //   value: "91-120",
+  //   field: "days_91_120",
+  //   className: "bg-danger-subtle text-danger",
+  //   activeClass: "bg-danger text-white",
+  //   badgeClass: "bg-danger",
+  // },
+  // {
+  //   label: "120+ Days",
+  //   value: "120+",
+  //   field: "over_120",
+  //   className: "bg-danger-subtle text-danger",
+  //   activeClass: "bg-danger text-white",
+  //   badgeClass: "bg-danger",
+  // },
 ];
 
   const formatAmount = (value) => Number(value ?? 0).toLocaleString("en-KE");
@@ -118,19 +119,67 @@ const getCustomerRisk = (customer) => {
   };
 };
 
-const InsightCell = ({ insight, id, children }) => {
+const InsightCell = ({
+  insight,
+  id,
+  supplierName,
+  supplierCode,
+  balance,
+  children,
+}) => {
   return (
     <>
-      <div
-        id={id}
-        style={{ minHeight: "100%", cursor: insight ? "help" : "default" }}
-      >
+      <div id={id} className="h-100">
         {children}
       </div>
 
       {insight && (
-        <UncontrolledTooltip placement="top" target={id}>
-          {insight}
+        <UncontrolledTooltip
+          placement="top"
+          target={id}
+          innerClassName="text-start p-3 bg-dark text-white border border-secondary rounded-3"
+        >
+          <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <span className="fw-bold text-white">Supplier Overview</span>
+
+            <Badge className="bg-caramel-subtle text-caramel" pill>
+              Insight
+            </Badge>
+          </div>
+
+          <div className="mb-2">
+            <div className="text-white-50 small">Supplier Name</div>
+            <div className="fw-semibold text-white">
+              {supplierName || "-"}
+            </div>
+          </div>
+
+          <div className="mb-2">
+            <div className="text-white-50 small">Supplier Code</div>
+            <div className="fw-semibold text-white">
+              {supplierCode || "-"}
+            </div>
+          </div>
+
+          <div className="mb-3">
+            <div className="text-white-50 small">Total Balance</div>
+            <div className="fw-bold text-caramel">
+              KES {formatAmount(balance)}
+            </div>
+          </div>
+
+          <div
+            className="rounded p-2"
+            style={{
+              backgroundColor: "rgba(197, 140, 79, 0.12)",
+              borderLeft: "4px solid #c58c4f",
+            }}
+          >
+            <div className="text-caramel fw-semibold small mb-1">
+              Action Insight
+            </div>
+            <div className="text-white">{insight}</div>
+          </div>
         </UncontrolledTooltip>
       )}
     </>
@@ -138,109 +187,71 @@ const InsightCell = ({ insight, id, children }) => {
 };
 
 const SupplierAgeingTable = ({
-  data = [],
+  ageing = [],
+  summary = [],
+  detail = [],
   loading = false,
   error = null,
 }) => {
-const [activeTab, setActiveTab] = useState("ALL");
+// const [activeTab, setActiveTab] = useState("ALL");
 const [globalFilter, setGlobalFilter] = useState("");
+  const [selectedSupplier, setSelectedSupplier] = useState(null);
 
-const filteredData = useMemo(() => {
-  let result = data;
+ const selectedSupplierSummary = useMemo(() => {
+    if (!selectedSupplier) return null;
 
-  // First apply the selected ageing tab
-  if (activeTab !== "ALL") {
-    const selectedTab = ReceivablesTabs.find(
-      (tab) => tab.value === activeTab
-    );
+    return summary.find((item) => item.cuscode === selectedSupplier.cuscode);
+  }, [summary, selectedSupplier]);
 
-    if (selectedTab?.field) {
-      result = result.filter(
-        (item) => Number(item[selectedTab.field] ?? 0) !== 0
-      );
-    }
-  }
+  const selectedSupplierTransactions = useMemo(() => {
+    if (!selectedSupplier) return [];
 
-  // Then apply the search
-  const search = globalFilter.trim().toLowerCase();
-
-  if (search) {
-    result = result.filter((item) =>
-      Object.values(item).some((value) =>
-        String(value ?? "").toLowerCase().includes(search)
-      )
-    );
-  }
-
-  return result;
-}, [data, activeTab, globalFilter]);
-
-const tabCounts = useMemo(() => {
-  const counts = { ALL: data.length };
-
-  ReceivablesTabs.forEach((tab) => {
-    if (tab.field) {
-      counts[tab.value] = data.filter(
-        (item) => Number(item[tab.field] ?? 0) !== 0
-      ).length;
-    }
-  });
-
-  console.table(counts);
-
-  return counts;
-}, [data]);
-
-// const filteredData = useMemo(() => {
-//   console.log("=== RECEIVABLES AGEING DEBUG ===");
-//   console.log("Active Tab:", activeTab);
-
-//   if (activeTab === "ALL") {
-//     console.log("Showing ALL customers:", data.length);
-//     return data;
-//   }
-
-//   const selectedTab = ReceivablesTabs.find(
-//     (tab) => tab.value === activeTab
-//   );
-
-//   console.log("Selected Tab:", selectedTab);
-//   console.log("Selected Ageing Field:", selectedTab?.field);
-
-//   if (!selectedTab?.field) return data;
-
-//   const filtered = data.filter(
-//     (item) =>
-//       item[selectedTab.field] !== null &&
-//       item[selectedTab.field] !== undefined
-//   );
-
-//   console.log("Filtered Customers:", filtered);
-//   console.log("Filtered Customer Count:", filtered.length);
-
-//   return filtered;
-// }, [data, activeTab]);
-
+    return detail.filter((item) => item.cuscode === selectedSupplier.cuscode);
+  }, [detail, selectedSupplier]);
   const columns = useMemo(
     () => [
-   columnHelper.accessor(
+columnHelper.accessor(
   (row) => `${row.cusname ?? ""} ${row.cuscode ?? ""}`,
   {
     id: "supplier",
     header: "Supplier",
     cell: ({ row }) => (
       <InsightCell
-        id={`insight-customer-${row.index}`}
+        id={`insight-supplier-${row.index}`}
         insight={row.original.action_insight}
+        supplierName={row.original.cusname}
+        supplierCode={row.original.cuscode}
+        balance={row.original.total_balance}
       >
-        <div style={{ minWidth: "170px" }}>
-          <div className="fw-semibold">
-            {row.original.cusname || "-"}
-          </div>
-          <small className="text-muted">
-            {row.original.cuscode || "-"}
-          </small>
-        </div>
+          <div className="d-flex align-items-center gap-2">
+             <button
+              type="button"
+              className="btn btn-sm p-0 border-0"
+              onClick={row.getToggleExpandedHandler()}
+              aria-label={
+                row.getIsExpanded()
+                  ? "Collapse customer ledger"
+                  : "Expand customer ledger"
+              }
+            >
+              <i
+                className={
+                  row.getIsExpanded()
+                    ? "ri-arrow-down-s-line"
+                    : "ri-arrow-right-s-line"
+                }
+                style={{ fontSize: "18px" }}
+              />
+            </button>
+             <div>
+              <div className="fw-semibold">
+                {row.original.cusname || "-"}
+              </div>
+              <small className="text-muted">
+                {row.original.cuscode || "-"}
+              </small>
+            </div>
+           </div> 
       </InsightCell>
     ),
   }
@@ -251,7 +262,10 @@ const tabCounts = useMemo(() => {
         cell: (info) => (
           <InsightCell
             id={`insight-account-${info.row.index}`}
-            insight={info.row.original.action_insight}
+             insight={info.row.original.action_insight}
+      supplierName={info.row.original.cusname}
+      supplierCode={info.row.original.cuscode}
+      balance={info.row.original.total_balance}
           >
             {info.getValue() || "-"}
           </InsightCell>
@@ -264,6 +278,9 @@ const tabCounts = useMemo(() => {
     <InsightCell
       id={`insight-balance-${info.row.index}`}
       insight={info.row.original.action_insight}
+        supplierName={info.row.original.cusname}
+      supplierCode={info.row.original.cuscode}
+      balance={info.row.original.total_balance}
     >
       <span className="fw-bold text-caramel">
         {formatAmount(info.getValue())}
@@ -272,53 +289,61 @@ const tabCounts = useMemo(() => {
   ),
 }),
 
-      columnHelper.accessor("last_invoice_date", {
-        header: "LastInvDate",
-        cell: (info) => (
-          <InsightCell
-            id={`insight-invoice-${info.row.index}`}
-            insight={info.row.original.action_insight}
-          >
-            <span className="text-muted small">
-              {formatDate(info.getValue())}
-            </span>
-          </InsightCell>
-        ),
-      }),
-
-      columnHelper.accessor("last_payment_date", {
-        header: "LastPaymentDate",
-        cell: (info) => (
-          <InsightCell
-            id={`insight-payment-${info.row.index}`}
-            insight={info.row.original.action_insight}
-          >
-            <span className="text-muted small">
-             {formatDate(info.getValue())}
-            </span>
-          </InsightCell>
-        ),
-      }),
-
-      columnHelper.accessor((row) => getCustomerRisk(row).label, {
-        id: "risk",
-        header: "Risk",
-        cell: ({ row }) => {
-          const risk = getCustomerRisk(row.original);
-
-          return (
-            <Badge className={risk.className}  pill>
-            {risk.label}
-            </Badge>
-          );
-        },
-      }),
+ columnHelper.accessor("last_invoice_date", {
+         header: () => (
+           <div className="d-flex align-items-center gap-2">
+             <span>LastInvDate</span>
+             <Badge className="bg-caramel-subtle text-caramel" pill>
+               Soon
+             </Badge>
+           </div>
+         ),
+         cell: () => (
+           <div className="bg-light text-muted rounded px-2 py-1 ">
+             <span className="small">Coming Soon</span>
+           </div>
+         ),
+       }),
+ 
+       columnHelper.accessor("last_payment_date", {
+         header: () => (
+           <div className="d-flex align-items-center gap-2">
+             <span>LastPaymentDate</span>
+             <Badge className="bg-caramel-subtle text-caramel" pill>
+               Soon
+             </Badge>
+           </div>
+         ),
+         cell: () => (
+           <div className="bg-light text-muted rounded px-2 py-1 ">
+             <span className="small">Coming Soon</span>
+           </div>
+         ),
+       }),
+ 
+       columnHelper.accessor("risk", {
+         header: () => (
+           <div className="d-flex align-items-center gap-2">
+             <span>Risk</span>
+             <Badge className="bg-caramel-subtle text-caramel" pill>
+               Soon
+             </Badge>
+           </div>
+         ),
+         cell: () => (
+           <div className="bg-light text-muted rounded px-2 py-1">
+             <Badge className="bg-caramel-subtle text-caramel" pill>
+               Under Development
+             </Badge>
+           </div>
+         ),
+       }),
     ],
     [],
   );
 
 const handleExportExcel = () => {
-  const exportData = filteredData.map((item) => ({
+  const exportData = ageing.map((item) => ({
     "Customer Name": item.cusname || "-",
     "Customer Code": item.cuscode || "-",
     "Account Type": item.account_type || "-",
@@ -375,7 +400,7 @@ onExport={handleExportExcel}        />
 
         <TanstackTable
           columns={columns}
-          data={filteredData}
+          data={ageing}
           loading={loading}
           error={null}
         isGlobalFilter={true}
@@ -383,57 +408,82 @@ onExport={handleExportExcel}        />
   globalFilter={globalFilter}
   onGlobalFilterChange={setGlobalFilter}
           customPageSize={10}
-          // searchInputWidth="450px"
+          searchInputWidth="450px"
           pageSizeOptions={[5, 10, 20, 30, 50]}
           SearchPlaceholder="Search customers..."
           showPagination={true}
           showPageSize={true}
           emptyMessage="No receivables ageing records available."
-          tableTabs={
-           <Nav
-  pills
-  className="nav-tabs-custom flex-wrap gap-1 w-100"
-  role="tablist"
->
-  {ReceivablesTabs.map((tab) => {
-    const isActive = activeTab === tab.value;
+      renderSubComponent={({ row }) => {
+    const supplier = row.original;
+
+    const supplierSummary = summary.find(
+      (item) => item.cuscode === supplier.cuscode
+    );
+
+    const supplierTransactions = detail.filter(
+      (item) => item.cuscode === supplier.cuscode
+    );
 
     return (
-      <NavItem key={tab.value}>
-        <NavLink
-          href="#"
-          active={isActive}
-          onClick={(event) => {
-            event.preventDefault();
-            setActiveTab(tab.value);
-          }}
-          className={`px-2 py-1 ${
-            isActive ? tab.activeClass : tab.className
-          }`}
-          style={{
-            whiteSpace: "nowrap",
-            cursor: "pointer",
-            fontSize: "11px",
-            borderRadius: "6px",
-          }}
-        >
-          {tab.label}
-
-          <Badge
-            className={`ms-1 ${
-              isActive
-                ? "bg-white text-dark"
-                : `${tab.badgeClass} text-white`
-            }`}
-          >
-            {tabCounts[tab.value] ?? 0}
-          </Badge>
-        </NavLink>
-      </NavItem>
+      <div className="p-3 border-start border-3 border-primary">
+        {supplierSummary ? (
+          <SupplierLedgerDetails
+            summary={supplierSummary}
+            transactions={supplierTransactions}
+            loading={loading}
+            error={error}
+          />
+        ) : (
+          <div className="text-muted small py-3">
+            No ledger summary available for this supplier.
+          </div>
+        )}
+      </div>
     );
-  })}
-</Nav>
-          }
+  }}
+  toolbarContent={
+    <Nav
+      pills
+      className="nav-tabs-custom flex-wrap gap-1"
+      role="tablist"
+    >
+      {ReceivablesTabs.map((tab) => {
+        const isActive = activeTab === tab.value;
+
+        return (
+          <NavItem key={tab.value}>
+            <NavLink
+              href="#"
+              active={isActive}
+              onClick={(event) => {
+                event.preventDefault();
+                setActiveTab(tab.value);
+              }}
+              className={`px-2 py-1 ${
+                isActive ? tab.activeClass : tab.className
+              }`}
+              style={{
+                whiteSpace: "nowrap",
+                cursor: "pointer",
+                fontSize: "11px",
+                borderRadius: "6px",
+              }}
+            >
+              {tab.label}
+              {" "}
+              ({tab.field
+                ? ageing.filter(
+                    (item) =>
+                      Number(item[tab.field] ?? 0) !== 0
+                  ).length
+                : ageing.length})
+            </NavLink>
+          </NavItem>
+        );
+      })}
+    </Nav>
+  }
           tableClass="table align-middle table-hover table-bordered table-striped"
           theadClass="table-light"
         />

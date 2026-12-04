@@ -25,6 +25,7 @@ export * from "./dashboardSales/thunk";
 export * from "./dashboardSales/CustomerMemberAnalysis/thunk";
 export * from "./dashboardSales/MarginAnalysis/thunk";
 export * from "./dashboardSales/SalesTarget/thunk";
+export * from "./dashboardSales/SalesAgeing/thunk";
 // Purchases Dashboard
 export * from "./dashboardPurchase/thunk";
 export * from "./dashboardPurchase/SupplierOrderFillRate/thunk";

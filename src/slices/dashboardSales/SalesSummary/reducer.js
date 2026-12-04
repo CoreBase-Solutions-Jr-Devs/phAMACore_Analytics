@@ -10,13 +10,12 @@ const formatDMY = (date) => date.toLocaleDateString("en-GB");
 const initialState = {
 
   salesPeriodicBreakdown: [],
-
-
     loading:  {
     kpiSalesTransactions: false,  
   },
-  error: null,
-
+  error: {
+    kpiSalesTransactions: null,
+  },
   filters: {
     branchcode: "",
      dateRange: "Month To Yesterday",
@@ -225,12 +224,12 @@ const salesSummarySlice = createSlice({
 
       .addCase(getKPISalesTransactions.pending, (state) => {
         state.loading.kpiSalesTransactions = true;
-        state.error = null;
+        state.error.kpiSalesTransactions = null;
       })
 
       .addCase(getKPISalesTransactions.fulfilled, (state, action) => {
         state.loading.kpiSalesTransactions = false;
-        state.error = null;
+        state.error.kpiSalesTransactions = null;
 
         const GroupBy = action.meta.arg?.GroupBy;
         const result = action.payload?.result || action.payload || [];
@@ -250,13 +249,11 @@ const salesSummarySlice = createSlice({
 
       .addCase(getKPISalesTransactions.rejected, (state, action) => {
         state.loading.kpiSalesTransactions = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI sales transactions";
+        state.error.kpiSalesTransactions = getErrorMessage(
+          action,
+          "Error loading KPI sales transactions"
+        );
       })
-
       ;
   },
 });

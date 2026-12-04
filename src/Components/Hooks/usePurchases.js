@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 
 const usePurchases = (
-
   KPIPurchases = [],
   KPISummary = [],
   KPICategory = [],
@@ -32,10 +31,12 @@ const usePurchases = (
   LastYearGoodsReceived = [],
 
   ActualSpend = [],
- 
-  LastYearActualSpend= [],
 
-  kpiOverdueAccounts = [],
+  LastYearActualSpend = [],
+
+ kpiOverdueAccountsSummary = [],
+  kpiOverdueAccountsDetail = [],
+  kpiOverdueAccountsAging = [],
 
   KPISupplierOrderFillRateSummary = [],
   KPISupplierOrderFillRateSupplierOFR = [],
@@ -55,11 +56,10 @@ const usePurchases = (
   KPIConsolidatedLPOReviewBranch = [],
   KPIConsolidatedLPOReviewDrilldown = [],
 
-   KPIBestPricePerSupplierItemMatrix = [],
+  KPIBestPricePerSupplierItemMatrix = [],
   KPIBestPricePerSupplierSupplierScorecard = [],
- KPIBestPricePerSupplierBestPriceCatalog = [],
- KPIBestPricePerSupplierProposedHistorical = [],
-
+  KPIBestPricePerSupplierBestPriceCatalog = [],
+  KPIBestPricePerSupplierProposedHistorical = [],
 
   filters = {},
 ) => {
@@ -83,8 +83,8 @@ const usePurchases = (
     return value % 1 === 0 ? value.toFixed(0) : value.toFixed(2);
   };
 
-const purchaseSummary = KPISummary?.[0] || {};
-const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
+  const purchaseSummary = KPISummary?.[0] || {};
+  const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
   // ============================================================
   // AVERAGE LEAD TIME
   // ============================================================
@@ -96,9 +96,10 @@ const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
 
   const maverickSpend = Number(maverickSpendSummary.maverick_off_po_spend || 0);
 
-  const maverickSpendPercentage =
-  Number(maverickSpendSummary.maverick_spend_perc || 0);
-    
+  const maverickSpendPercentage = Number(
+    maverickSpendSummary.maverick_spend_perc || 0,
+  );
+
   const leadTimeSummary = KPILeadTimeSummary?.[0] || {};
 
   const avgLeadTime = Number(leadTimeSummary.avg_lead_time_days || 0);
@@ -124,12 +125,10 @@ const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
     return {
       categories: Object.keys(grouped),
 
-      // Percentage of total spend
       series: amounts.map((spend) =>
         totalSpend > 0 ? (spend / totalSpend) * 100 : 0,
       ),
 
-      // Actual spend values
       amounts: amounts,
     };
   }, [KPIBranch, totalSpend]);
@@ -213,14 +212,12 @@ const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
   // YEAR-TO-DATE ACTUAL SPEND CHART
 
   // ============================================================
-
- const actualSpendChart = useMemo(() => {
+  const actualSpendChart = useMemo(() => {
     const now = new Date();
 
     const currentYear = now.getFullYear();
     const lastYear = currentYear - 1;
 
-    // Use selected end date if available
     let endDate = now;
 
     if (filters?.endDate) {
@@ -228,63 +225,50 @@ const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
       endDate = new Date(year, month - 1, day);
     }
 
-    // const endMonth = endDate.getMonth() + 1;
-
-    // January → selected month
     const months = Array.from({ length: 12 }, (_, i) =>
       new Date(2000, i, 1).toLocaleString("en-US", {
         month: "short",
       }),
     );
 
-    const currentYearMap = Object.fromEntries(
-      months.map((month) => [month, 0]),
-    );
+    const createMonthlyMap = () =>
+      Object.fromEntries(months.map((month) => [month, 0]));
 
-    const lastYearMap = Object.fromEntries(months.map((month) => [month, 0]));
+    const currentYearGrossMap = createMonthlyMap();
+    const currentYearNetMap = createMonthlyMap();
+    const currentYearReturnsMap = createMonthlyMap();
 
-    // =========================
+    const lastYearGrossMap = createMonthlyMap();
+    const lastYearNetMap = createMonthlyMap();
+    const lastYearReturnsMap = createMonthlyMap();
+    const currentYearReturnRateMap = createMonthlyMap();
+    const lastYearReturnRateMap = createMonthlyMap();
     // CURRENT YEAR
-    // =========================
-
     (ActualSpend || []).forEach((item) => {
       if (!item?.year || !item?.month) return;
-
       if (Number(item.year) !== currentYear) return;
 
-      const monthIndex = Number(item.month) - 1;
+      const month = months[Number(item.month) - 1];
 
-      const month = new Date(2000, monthIndex, 1).toLocaleString("en-US", {
-        month: "short",
-      });
-
-      const spend = Number(item.net_purchases_incl || 0);
-
-      if (currentYearMap[month] !== undefined) {
-        currentYearMap[month] += spend;
-      }
+      if (!month) return;
+      currentYearReturnRateMap[month] = Number(item.return_rate_perc || 0);
+      currentYearGrossMap[month] += Number(item.gross_purchases_excl || 0);
+      currentYearNetMap[month] += Number(item.net_purchases_excl || 0);
+      currentYearReturnsMap[month] += Number(item.purchase_returns_excl || 0);
     });
 
-    // =========================
     // LAST YEAR
-    // =========================
-
     (LastYearActualSpend || []).forEach((item) => {
       if (!item?.year || !item?.month) return;
-
       if (Number(item.year) !== lastYear) return;
 
-      const monthIndex = Number(item.month) - 1;
+      const month = months[Number(item.month) - 1];
 
-      const month = new Date(2000, monthIndex, 1).toLocaleString("en-US", {
-        month: "short",
-      });
-
-      const spend = Number(item.net_purchases_incl || 0);
-
-      if (lastYearMap[month] !== undefined) {
-        lastYearMap[month] += spend;
-      }
+      if (!month) return;
+      lastYearReturnRateMap[month] = Number(item.return_rate_perc || 0);
+      lastYearGrossMap[month] += Number(item.gross_purchases_excl || 0);
+      lastYearNetMap[month] += Number(item.net_purchases_excl || 0);
+      lastYearReturnsMap[month] += Number(item.purchase_returns_excl || 0);
     });
 
     return {
@@ -292,14 +276,28 @@ const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
 
       series: [
         {
-          name: `${currentYear}`,
-          data: months.map((month) => Number(currentYearMap[month] || 0)),
+          name: `${currentYear} Net Purchases`,
+          data: months.map((month) => currentYearNetMap[month]),
         },
         {
-          name: `${lastYear}`,
-          data: months.map((month) => Number(lastYearMap[month] || 0)),
+          name: `${lastYear} Net Purchases`,
+          data: months.map((month) => lastYearNetMap[month]),
         },
       ],
+      grossPurchases: [
+      months.map((month) => currentYearGrossMap[month]),
+      months.map((month) => lastYearGrossMap[month]),
+    ],
+
+    purchaseReturns: [
+      months.map((month) => currentYearReturnsMap[month]),
+      months.map((month) => lastYearReturnsMap[month]),
+    ],
+
+    returnRate: [
+      months.map((month) => currentYearReturnRateMap[month]),
+      months.map((month) => lastYearReturnRateMap[month]),
+    ],
     };
   }, [ActualSpend, LastYearActualSpend, filters]);
 
@@ -374,16 +372,15 @@ const totalSpend = Number(purchaseSummary.gross_purchases_excl || 0);
         lastYearMap[day] += Number(item?.total_grn_value || 0);
       }
     });
-// Calculate totals
-const currentYearTotal = Object.values(currentYearMap).reduce(
-  (sum, value) => sum + value,
-  0
-);
+    const currentYearTotal = Object.values(currentYearMap).reduce(
+      (sum, value) => sum + value,
+      0,
+    );
 
-const lastYearTotal = Object.values(lastYearMap).reduce(
-  (sum, value) => sum + value,
-  0
-);
+    const lastYearTotal = Object.values(lastYearMap).reduce(
+      (sum, value) => sum + value,
+      0,
+    );
 
     return {
       categories: DAYS.map(String),
@@ -399,7 +396,6 @@ const lastYearTotal = Object.values(lastYearMap).reduce(
         },
       ],
     };
-    
   }, [GoodsReceived, LastYearGoodsReceived]);
 
   // ============================================================
@@ -410,35 +406,37 @@ const lastYearTotal = Object.values(lastYearMap).reduce(
   // - Earliest due date
   // - Worst overdue value
   // ============================================================
-  const overdueSupplierAccounts = kpiOverdueAccounts || [];
-
+  const overdueAgeingAccounts = kpiOverdueAccountsAging || [];
+ const overdueDetailAccounts = kpiOverdueAccountsDetail || [];
+   const overdueSummaryAccounts = kpiOverdueAccountsSummary || [];
+//  const overdueAgeingAccounts = kpiOverdueAccountsAging || [];
   // Ageing totals
-  const currentReceivables = overdueSupplierAccounts.reduce(
+  const currentReceivables = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.current_0_30 || 0),
     0,
   );
 
-  const overdue31To60 = overdueSupplierAccounts.reduce(
+  const overdue31To60 = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.days_31_60 || 0),
     0,
   );
 
-  const overdue61To90 = overdueSupplierAccounts.reduce(
+  const overdue61To90 = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.days_61_90 || 0),
     0,
   );
 
-  const overdue91To120 = overdueSupplierAccounts.reduce(
+  const overdue91To120 = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.days_91_120 || 0),
     0,
   );
 
-  const overdue120Plus = overdueSupplierAccounts.reduce(
+  const overdue120Plus = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.over_120 || 0),
     0,
   );
 
-  const totalPayables = overdueSupplierAccounts.reduce(
+  const totalPayables = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.total_balance || 0),
     0,
   );
@@ -537,25 +535,24 @@ const lastYearTotal = Object.values(lastYearMap).reduce(
   const ConsolidatedLPOReviewDrilldownData =
     KPIConsolidatedLPOReviewDrilldown || [];
 
-     // ============================================================
+  // ============================================================
   // BEST PRICE PER SUPPLIER
   // ============================================================
 
-    const BestPricePerSupplierItemMatrixData =
-  KPIBestPricePerSupplierItemMatrix || [];
+  const BestPricePerSupplierItemMatrixData =
+    KPIBestPricePerSupplierItemMatrix || [];
 
-const BestPricePerSupplierSupplierScorecardData =
-  KPIBestPricePerSupplierSupplierScorecard || [];
+  const BestPricePerSupplierSupplierScorecardData =
+    KPIBestPricePerSupplierSupplierScorecard || [];
 
-const BestPricePerSupplierBestPriceCatalogData =
-  KPIBestPricePerSupplierBestPriceCatalog || [];
+  const BestPricePerSupplierBestPriceCatalogData =
+    KPIBestPricePerSupplierBestPriceCatalog || [];
 
-const BestPricePerSupplierProposedHistoricalData =
-  KPIBestPricePerSupplierProposedHistorical || [];
-
+  const BestPricePerSupplierProposedHistoricalData =
+    KPIBestPricePerSupplierProposedHistorical || [];
 
   return {
- purchaseSummary,
+    purchaseSummary,
     leadTimeSummary,
     spendBySupplier,
     branchData,
@@ -563,7 +560,10 @@ const BestPricePerSupplierProposedHistoricalData =
     maverickSpendPercentage,
     maverickSpendSummary,
     actualSpendChart,
-    overdueSupplierAccounts,
+    // overdueAgeingAccounts,
+    overdueAgeingAccounts,
+     overdueSummaryAccounts,
+    overdueDetailAccounts,
     monthToDateChart,
     currentReceivables,
     overdue31To60,

@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, CardBody, Row, Col, CardHeader, } from "reactstrap";
+import { Card, CardBody, Row, Col, CardHeader, Badge, } from "reactstrap";
 
 const AgeingCards = ({
   // overdueSupplierAccounts = [],
@@ -34,85 +34,100 @@ const AgeingCards = ({
             </div>
           )  : (
             <>
-       <Row
-  className="g-2 mb-2 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5"
-  id="receivables-ageing-widgets"
->
-  {/* Current */}
-  <Col className="d-flex">
-    <Card className="card-animate h-80 w-100">
-      <CardBody className="p-2 d-flex flex-column">
-        <div>
-          <p className="font-medium mb-0">Current</p>
-          <h5 className="mt-2 ff-secondary fw-semibold text-success">
-            KES {formatAmount(currentReceivables)}
-          </h5>
-        </div>
-        <p className="text-muted mb-0 mt-auto">0–30 days</p>
-      </CardBody>
-    </Card>
-  </Col>
+      <Row
+            className="g-2 mb-2 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5"
+            id="receivables-ageing-widgets"
+          >
+            <Col className="d-flex">
+              <Card className="card-animate h-80 w-100">
+                <CardBody className="p-2 d-flex flex-column">
+                  <div>
+                    <p className="font-medium mb-0">Current</p>
+                    <h6 className="mt-2 ff-secondary fw-medium text-muted">
+                      Coming Soon
+                    </h6>
+                  </div>
+                  <div className="mt-auto">
+                    <Badge className="bg-caramel-subtle text-caramel" pill>
+                      Under Development
+                    </Badge>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
 
-  {/* 31–60 Days */}
-  <Col className="d-flex">
-    <Card className="card-animate h-80 w-100">
-      <CardBody className="p-2 d-flex flex-column">
-        <div>
-          <p className="font-medium mb-0">31–60 Days</p>
-          <h5 className="mt-2 ff-secondary fw-semibold text-warning">
-           KES {formatAmount(overdue31To60)}
-          </h5>
-        </div>
-        <p className="text-muted mb-0 mt-auto">Overdue invoices</p>
-      </CardBody>
-    </Card>
-  </Col>
+            <Col className="d-flex">
+              <Card className="card-animate h-80 w-100">
+                <CardBody className="p-2 d-flex flex-column">
+                  <div>
+                    <p className="font-medium mb-0">31–60 Days</p>
+                    <h6 className="mt-2 ff-secondary fw-medium text-muted">
+                      Coming Soon
+                    </h6>
+                  </div>
+                  <div className="mt-auto">
+                    <Badge className="bg-caramel-subtle text-caramel" pill>
+                      Under Development
+                    </Badge>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
 
-  {/* 61–90 Days */}
-  <Col className="d-flex">
-    <Card className="card-animate h-80 w-100">
-      <CardBody className="p-2 d-flex flex-column">
-        <div>
-          <p className="font-medium mb-0">61–90 Days</p>
-          <h5 className="mt-2 ff-secondary fw-semibold text-danger">
-            KES {formatAmount(overdue61To90)}
-          </h5>
-        </div>
-        <p className="text-muted mb-0 mt-auto">Overdue invoices</p>
-      </CardBody>
-    </Card>
-  </Col>
+            <Col className="d-flex">
+              <Card className="card-animate h-80 w-100">
+                <CardBody className="p-2 d-flex flex-column">
+                  <div>
+                    <p className="font-medium mb-0">61–90 Days</p>
+                    <h6 className="mt-2 ff-secondary fw-medium text-muted">
+                      Coming Soon
+                    </h6>
+                  </div>
+                  <div className="mt-auto">
+                    <Badge className="bg-caramel-subtle text-caramel" pill>
+                      Under Development
+                    </Badge>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
 
-  {/* 91–120 Days */}
-  <Col className="d-flex">
-    <Card className="card-animate h-80 w-100">
-      <CardBody className="p-2 d-flex flex-column">
-        <div>
-          <p className="font-medium mb-0">91–120 Days</p>
-          <h5 className="mt-2 ff-secondary fw-semibold text-info">
-             KES {formatAmount(overdue91To120)}
-          </h5>
-        </div>
-        <p className="text-muted mb-0 mt-auto">Overdue invoices</p>
-      </CardBody>
-    </Card>
-  </Col>
+            <Col className="d-flex">
+              <Card className="card-animate h-80 w-100">
+                <CardBody className="p-2 d-flex flex-column">
+                  <div>
+                    <p className="font-medium mb-0">91–120 Days</p>
+                    <h6 className="mt-2 ff-secondary fw-medium text-muted">
+                      Coming Soon
+                    </h6>
+                  </div>
+                  <div className="mt-auto">
+                    <Badge className="bg-caramel-subtle text-caramel" pill>
+                      Under Development
+                    </Badge>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
 
-  {/* 120+ Days */}
-  <Col className="d-flex">
-    <Card className="card-animate h-80 w-100">
-      <CardBody className="p-2 d-flex flex-column">
-        <div>
-          <p className="font-medium mb-0">120+ Days</p>
-          <h5 className="mt-2 ff-secondary fw-semibold text-danger">
-             KES {formatAmount(overdue120Plus)}
-          </h5>
-        </div>
-        <p className="text-muted mb-0 mt-auto">Long overdue invoices</p>
-      </CardBody>
-    </Card>
-  </Col>
-</Row>
+            <Col className="d-flex">
+              <Card className="card-animate h-80 w-100">
+                <CardBody className="p-2 d-flex flex-column">
+                  <div>
+                    <p className="font-medium mb-0 ">120+ Days</p>
+                    <h6 className="mt-2 ff-secondary fw-medium text-muted">
+                      Coming Soon
+                    </h6>
+                  </div>
+                  <div className="mt-auto">
+                    <Badge className="bg-caramel-subtle text-caramel" pill>
+                      Under Development
+                    </Badge>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
+          </Row>
          
                    
                      </>

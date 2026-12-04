@@ -79,7 +79,10 @@ const [isSticky, setIsSticky] = useState(false);
 
     [], // LastYearActualSpend
 
-    [], //kpiOverdueAccounts,
+    [], //kpiOverdueAccountsSummary,
+   [], //kpiOverdueAccountsDetail,
+   [], //kpiOverdueAccountsAging,
+   
     KPISupplierOrderFillRateSummary,
     KPISupplierOrderFillRateSupplierOFR,
     KPISupplierOrderFillRateOrderDrilldown,
@@ -243,7 +246,7 @@ const [isSticky, setIsSticky] = useState(false);
                 SupplierOrderFillRateSummaryData={
                   SupplierOrderFillRateSummaryData
                 }
-                error={error}
+                error={error.kpiSupplierOrderFillRate}
                 loading={loading.kpiSupplierOrderFillRate}
               />
             </Col>
@@ -258,7 +261,7 @@ const [isSticky, setIsSticky] = useState(false);
                   SupplierOrderFillRateOrderDrilldownData
                 }
                 SupplierOrderFillRateBranch={SupplierOrderFillRateBranchData}
-                error={error}
+                error={error.kpiSupplierOrderFillRate}
                 loading={loading.kpiSupplierOrderFillRate}
               />
             </Col>

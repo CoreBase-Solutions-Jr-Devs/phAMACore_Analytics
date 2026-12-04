@@ -2,13 +2,23 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPIPurchases } from "../thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
  KPICategory: [],
-
-  loading: false,
-  error: null,
-
+  // loading: false,
+         loading:  {
+kpiPurchases: false,
+  },
+       error:  {
+kpiPurchases: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -227,20 +237,18 @@ const CategorySpendSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-
-  
       // ------------------------------------------
       // KPI PURCHASES
       // ------------------------------------------
 
       .addCase(getKPIPurchases.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+        state.loading.kpiPurchases = true;
+        state.error.kpiPurchases = null;
       })
 
       .addCase(getKPIPurchases.fulfilled, (state, action) => {
-        state.loading = false;
-        state.error = null;
+        state.loading.kpiPurchases = false;
+        state.error.kpiPurchases = null;
 
         const groupBy = action.meta.arg?.groupBy;
 
@@ -255,24 +263,17 @@ const CategorySpendSlice = createSlice({
             state.KPICategory = result;
             break;
 
-
-       
-
-        
-
-
           default:
             break;
         }
       })
 
       .addCase(getKPIPurchases.rejected, (state, action) => {
-        state.loading = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI purchases";
+        state.loading.kpiPurchases = false;
+        state.error.kpiPurchases = getErrorMessage(
+          action,
+          "Error loading KPI Purchases"
+        );
       })
 
 ;

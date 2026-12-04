@@ -2,7 +2,14 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getCustomerMemberAnalysis } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   customerMemberAnalysis: [],
   customerMemberAnalysisSummary: [],
@@ -11,7 +18,9 @@ const initialState = {
   loading: {
     customerMemberAnalysis: false,
   },
-  error: null,
+  error: {
+    customerMemberAnalysis: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -219,12 +228,12 @@ const customerMemberAnalysisSlice = createSlice({
       // ------------------------------------------
       .addCase(getCustomerMemberAnalysis.pending, (state) => {
         state.loading.customerMemberAnalysis = true;
-        state.error = null;
+        state.error.customerMemberAnalysis = null;
       })
 
       .addCase(getCustomerMemberAnalysis.fulfilled, (state, action) => {
         state.loading.customerMemberAnalysis = false;
-        state.error = null;
+        state.error.customerMemberAnalysis = null;
 
         const groupBy = action.meta.arg?.groupBy;
         const result = action.payload?.result || action.payload || [];
@@ -252,11 +261,10 @@ const customerMemberAnalysisSlice = createSlice({
 
       .addCase(getCustomerMemberAnalysis.rejected, (state, action) => {
         state.loading.customerMemberAnalysis = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading customer member analysis";
+        state.error.customerMemberAnalysis = getErrorMessage(
+          action,
+          "Error loading customer member analysis"
+        );
       });
   },
 });

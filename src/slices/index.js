@@ -37,8 +37,9 @@ import CategorySpendReducer from "./dashboardPurchase/CategorySpend/reducer";
 import SalesSummaryReducer from "./dashboardSales/SalesSummary/reducer";
 import SupplierOrderFillRateReducer from "./dashboardPurchase/SupplierOrderFillRate/reducer";
 import SupplierReturnsReducer from "./dashboardPurchase/SupplierReturns/reducer";
-import ConsolidatedLPOReview from "./dashboardPurchase/ConsolidatedLPOReview/reducer";
-import BestPricePerSupplier from "./dashboardPurchase/BestPriceSupplier/reducer"
+import ConsolidatedLPOReviewReducer from "./dashboardPurchase/ConsolidatedLPOReview/reducer";
+import BestPricePerSupplierReducer from "./dashboardPurchase/BestPriceSupplier/reducer"
+import OverdueAccountsReducer from "./dashboardSales/SalesAgeing/reducer";
 
 const rootReducer = combineReducers({
     Layout: LayoutReducer,
@@ -66,8 +67,9 @@ const rootReducer = combineReducers({
     salesSummary: SalesSummaryReducer,
     supplierOrderFillRate: SupplierOrderFillRateReducer,
     supplierReturns: SupplierReturnsReducer,
-    consolidatedLPOReview: ConsolidatedLPOReview,
-    bestPricePerSupplier: BestPricePerSupplier,
+    consolidatedLPOReview: ConsolidatedLPOReviewReducer,
+    bestPricePerSupplier: BestPricePerSupplierReducer,
+    overdueAccounts: OverdueAccountsReducer,
 });
 
 export default rootReducer;
