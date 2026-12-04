@@ -72,7 +72,9 @@ const CategorySpend = () => {
 
     [], // LastYearActualSpend
 
-    [], // kpiOverdueAccounts
+   [], //kpiOverdueAccountsSummary,
+   [], //kpiOverdueAccountsDetail,
+   [], //kpiOverdueAccountsAging,
 
 [], // KPISupplierOrderFillRateSummary
 [], // KPISupplierOrderFillRateSupplierOFR
@@ -208,7 +210,7 @@ const CategorySpend = () => {
                 rightClickBtn={toggleRightColumn}
                 selectedBranchName={selectedBranchName}
                 categoryTotals={categoryTotals}
-                error={error}
+                error={error.kpiPurchases}
                 loading={loading.kpiPurchases}
               />
             </Col>
@@ -218,7 +220,7 @@ const CategorySpend = () => {
               <SpendTable
                 data={spendByCategory}
                 // totalSpend={totalSpend}
-                error={error}
+                error={error.kpiPurchases}
                 loading={loading.kpiPurchases}
               />
             </Col>

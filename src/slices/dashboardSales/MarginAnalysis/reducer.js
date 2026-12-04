@@ -2,7 +2,14 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getMarginAnalysis } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   marginAnalysis: [],
   marginAnalysisBand: [],
@@ -11,8 +18,9 @@ const initialState = {
   loading: {
     kpiMarginAnalysis: false,
   },
-  error: null,
-
+  error: {
+    kpiMarginAnalysis: null,
+  },
   filters: {
     branchcode: "All Branches",
     dateRange: "Month To Yesterday",
@@ -220,12 +228,12 @@ const marginAnalysisSlice = createSlice({
       // ------------------------------------------
       .addCase(getMarginAnalysis.pending, (state) => {
         state.loading.kpiMarginAnalysis = true;
-        state.error = null;
+        state.error.kpiMarginAnalysis = null;
       })
 
       .addCase(getMarginAnalysis.fulfilled, (state, action) => {
         state.loading.kpiMarginAnalysis = false;
-        state.error = null;
+        state.error.kpiMarginAnalysis = null;
 
         const groupBy = action.meta.arg?.groupBy;
         const result = action.payload?.result || action.payload || [];
@@ -253,11 +261,10 @@ const marginAnalysisSlice = createSlice({
 
       .addCase(getMarginAnalysis.rejected, (state, action) => {
         state.loading.kpiMarginAnalysis = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading margin analysis";
+        state.error.kpiMarginAnalysis = getErrorMessage(
+          action,
+          "Error loading margin analysis"
+        );
       });
   },
 });

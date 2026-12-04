@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import AgeingCards from "../SupplierAgeing/AgeingCards";
 import SupplierAgeingTable from "../SupplierAgeing/SupplierAgeingTable";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
-import { getKPIOverdueAccounts } from "../../../slices/dashboardSales/thunk";
+import { getKPIOverdueAccounts } from "../../../slices/dashboardSales/SalesAgeing/thunk";
 import FilterActions from "../../../Components/Common/FilterActions";
 import {
   setBranch,
@@ -32,7 +32,9 @@ const SupplierAgeing = () => {
   const [selectedBranchName, setSelectedBranchName] = useState("All Branches");
 
   const {
-    kpiOverdueAccounts = [],
+      kpiOverdueAccountsSummary = [],
+  kpiOverdueAccountsDetail = [],
+  kpiOverdueAccountsAging = [],
     loading,
     error,
     filters,
@@ -44,7 +46,9 @@ const SupplierAgeing = () => {
     overdue61To90,
     overdue91To120,
     overdue120Plus,
-    overdueSupplierAccounts,
+  overdueAgeingAccounts,
+     overdueSummaryAccounts,
+    overdueDetailAccounts,
   } = usePurchases(
     [], // KPIPurchases
     [], // KPISummary
@@ -79,24 +83,59 @@ const SupplierAgeing = () => {
 
     [], // LastYearActualSpend
 
-    kpiOverdueAccounts,
+     kpiOverdueAccountsSummary,
+  kpiOverdueAccountsDetail,
+  kpiOverdueAccountsAging,
+  
     filters,
   );
 
   useEffect(() => {
-    dispatch(
-      getKPIOverdueAccounts({
-        clientid: 1,
-        mode: "AGING",
-        accountType: "SUPPLIER",
-        branchcode: filters.branch,
-        dateFrom: filters.startDate,
-        dateTo: filters.endDate,
-        periodFrom: getPeriod(filters.startDate),
-        periodTo: getPeriod(filters.endDate),
-        includeZeroBal: false,
-      }),
-    );
+    // dispatch(
+    //   getKPIOverdueAccounts({
+    //     clientid: 1,
+    //     mode: "AGING",
+    //     accountType: "SUPPLIER",
+    //     branchcode: filters.branch,
+    //     dateFrom: filters.startDate,
+    //     dateTo: filters.endDate,
+    //     periodFrom: getPeriod(filters.startDate),
+    //     periodTo: getPeriod(filters.endDate),
+    //     includeZeroBal: false,
+    //   }),
+    // );
+                 const params = {
+              clientid: 1,
+              //  mode: "AGING",
+               accountType: "SUPPLIER",
+      branchcode: filters.branch,
+               dateFrom: filters.startDate,
+               dateTo: filters.endDate,
+               periodFrom: getPeriod(filters.startDate),
+               periodTo: getPeriod(filters.endDate),
+               includeZeroBal: false,
+      };
+    
+        dispatch(
+        getKPIOverdueAccounts({
+          ...params,
+          mode: "AGING",
+        }),
+      );
+    
+      dispatch(
+        getKPIOverdueAccounts({
+          ...params,
+          mode: "SUMMARY",
+        }),
+      );
+    
+      dispatch(
+        getKPIOverdueAccounts({
+          ...params,
+          mode: "DETAIL",
+        }),
+      );
   }, [dispatch]);
 
   useEffect(() => {
@@ -116,19 +155,38 @@ const SupplierAgeing = () => {
   }, []);
 
   const handleApplyFilters = () => {
-    dispatch(
-      getKPIOverdueAccounts({
-        clientid: 1,
-        mode: "AGING",
-        accountType: "SUPPLIER",
-        branchcode: filters.branch,
-        dateFrom: filters.startDate,
-        dateTo: filters.endDate,
-        periodFrom: getPeriod(filters.startDate),
-        periodTo: getPeriod(filters.endDate),
-        includeZeroBal: false,
-      }),
-    );
+                  const params = {
+              clientid: 1,
+              //  mode: "AGING",
+               accountType: "SUPPLIER",
+      branchcode: filters.branch,
+               dateFrom: filters.startDate,
+               dateTo: filters.endDate,
+               periodFrom: getPeriod(filters.startDate),
+               periodTo: getPeriod(filters.endDate),
+               includeZeroBal: false,
+      };
+    
+        dispatch(
+        getKPIOverdueAccounts({
+          ...params,
+          mode: "AGING",
+        }),
+      );
+    
+      dispatch(
+        getKPIOverdueAccounts({
+          ...params,
+          mode: "SUMMARY",
+        }),
+      );
+    
+      dispatch(
+        getKPIOverdueAccounts({
+          ...params,
+          mode: "DETAIL",
+        }),
+      );
   };
 
   return (
@@ -197,13 +255,13 @@ const SupplierAgeing = () => {
                 rightClickBtn={toggleRightColumn}
                 selectedBranchName={selectedBranchName}
                 // formatAmount={formatAmount}
-                overdueSupplierAccounts={overdueSupplierAccounts}
+                overdueSupplierAccounts={overdueAgeingAccounts}
                 currentReceivables={currentReceivables}
                 overdue31To60={overdue31To60}
                 overdue61To90={overdue61To90}
                 overdue91To120={overdue91To120}
                 overdue120Plus={overdue120Plus}
-                error={error}
+                error={error.kpiOverdueAccounts}
                 loading={loading.kpiOverdueAccounts}
               />
             </Col>
@@ -211,9 +269,11 @@ const SupplierAgeing = () => {
           <Row>
             <Col>
               <SupplierAgeingTable
-                data={overdueSupplierAccounts}
+                 ageing={overdueAgeingAccounts}
+                  summary={overdueSummaryAccounts}
+                  detail={overdueDetailAccounts}
                 loading={loading.kpiOverdueAccounts}
-                error={error}
+                error={error.kpiOverdueAccounts}
               />
             </Col>
             <FilterActions

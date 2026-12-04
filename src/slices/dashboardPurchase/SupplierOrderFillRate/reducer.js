@@ -2,18 +2,26 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPISupplierOrderFillRate } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   KPISupplierOrderFillRate: [],
  KPISupplierOrderFillRateSummary: [],
   KPISupplierOrderFillRateSupplierOFR: [],
  KPISupplierOrderFillRateOrderDrilldown: [],
  KPISupplierOrderFillRateBranch: [],
-
     loading: {
   kpiSupplierOrderFillRate: false,
 },
-  error: null,
+   error:  {
+kpiSupplierOrderFillRate: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -21,8 +29,6 @@ const initialState = {
       new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     ),
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-    // groupBy: "SUMMARY",
-    // topN: 0,
   },
 };
 const SupplierOrderFillRateSlice = createSlice({
@@ -232,17 +238,17 @@ const SupplierOrderFillRateSlice = createSlice({
   extraReducers: (builder) => {
     builder 
       // ------------------------------------------
-      // KPI PURCHASES
+      // KPI SUPPLIER ORDER FILL RATE
       // ------------------------------------------
 
       .addCase(getKPISupplierOrderFillRate.pending, (state) => {
         state.loading.kpiSupplierOrderFillRate = true;
-        state.error = null;
+        state.error.kpiSupplierOrderFillRate = null;
       })
 
       .addCase(getKPISupplierOrderFillRate.fulfilled, (state, action) => {
         state.loading.kpiSupplierOrderFillRate = false;
-        state.error = null;
+        state.error.kpiSupplierOrderFillRate = null;
 
         const groupBy = action.meta.arg?.groupBy;
 
@@ -270,11 +276,10 @@ const SupplierOrderFillRateSlice = createSlice({
 
       .addCase(getKPISupplierOrderFillRate.rejected, (state, action) => {
         state.loading.kpiSupplierOrderFillRate = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI purchases";
+        state.error.kpiSupplierOrderFillRate = getErrorMessage(
+          action,
+          "Error loading supplier order fill rate"
+        );
       })
 ;
   },

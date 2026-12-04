@@ -31,7 +31,7 @@ import {
   setStartDate,
   setEndDate,
 } from "../../slices/dashboardPurchase/reducer";
-import { getKPIOverdueAccounts } from "../../slices/dashboardSales/thunk";
+// import { getKPIOverdueAccounts } from "../../slices/dashboardSales/thunk";
 import { clearPurchasesData } from "../../slices/dashboardPurchase/reducer";
 import usePurchases from "../../Components/Hooks/usePurchases";
 import {
@@ -83,7 +83,6 @@ const DashboardPurchases = () => {
 
   const {
     KPIPurchases = [],
-    kpiOverdueAccounts = [],
 
     KPISummary = [],
     KPISupplier = [],
@@ -144,6 +143,7 @@ const DashboardPurchases = () => {
     branchData,
     actualSpendChart,
     monthToDateChart,
+
     ConsolidatedLPOReviewSummaryData,
   } = usePurchases(
     KPIPurchases,
@@ -179,7 +179,9 @@ const DashboardPurchases = () => {
 
     LastYearActualSpend,
 
-    kpiOverdueAccounts,
+   [], //kpiOverdueAccountsSummary,
+   [], //kpiOverdueAccountsDetail,
+   [], //kpiOverdueAccountsAging,
 
     [], //KPISupplierOrderFillRateSummary,
     [], //KPISupplierOrderFillRateSupplierOFR,
@@ -527,7 +529,17 @@ const DashboardPurchases = () => {
                 maverickSpendSummary={maverickSpendSummary}
                 maverickSpendPercentage={maverickSpendPercentage}
                 selectedBranchName={selectedBranchName}
-                error={error}
+               error={
+  typeof error?.kpiPurchases === "string"
+    ? error.kpiPurchases
+    : typeof error?.leadTime === "string"
+      ? error.leadTime
+      : typeof error?.priceAlerts === "string"
+        ? error.priceAlerts
+        : typeof error?.maverickSpend === "string"
+          ? error.maverickSpend
+          : null
+}
                 loading={{
                   purchases: loading.kpiPurchases,
                   leadTime: loading.leadTime,
@@ -541,7 +553,7 @@ const DashboardPurchases = () => {
             <Col xl={12}>
               <StoreVisits
                 data={branchData}
-                error={error}
+                error={error.kpiPurchases}
                 loading={loading.kpiPurchases}
               />
             </Col>
@@ -551,7 +563,7 @@ const DashboardPurchases = () => {
               <SupplierSpend
                 supplierData={spendBySupplier}
                 loading={loading.kpiPurchases}
-                error={error}
+                error={error.kpiPurchases}
               />
             </Col>
           </Row>
@@ -562,14 +574,19 @@ const DashboardPurchases = () => {
                 series={monthToDateChart.series}
                 formatAmount={formatAmount}
                 loading={loading.goodsReceived}
+                error={error.goodsReceived}
               />
             </Col>
             <Col xl={6}>
               <YearToDatePurchases
                 categories={actualSpendChart.categories}
                 series={actualSpendChart.series}
+                 grossPurchases={actualSpendChart.grossPurchases}
+  purchaseReturns={actualSpendChart.purchaseReturns}
+  returnRate={actualSpendChart.returnRate}
                 formatAmount={formatAmount}
                 loading={loading.actualSpend}
+                error={error.actualSpend}
               />
             </Col>
             <FilterActions

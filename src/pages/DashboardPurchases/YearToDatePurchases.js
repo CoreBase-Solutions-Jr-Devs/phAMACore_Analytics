@@ -8,7 +8,7 @@ import { createSelector } from "reselect";
 import { exportToExcel } from "../../helpers/export_helper";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
 
-const YearToDatePurchases = ({categories, series, formatAmount,error, loading}) => {
+const YearToDatePurchases = ({categories, series, grossPurchases, purchaseReturns, returnRate, formatAmount,error, loading}) => {
   const handleExportExcel = () => {
     const rows = (categories || []).map((cat, idx) => {
       const row = { Period: cat };
@@ -74,7 +74,9 @@ const YearToDatePurchases = ({categories, series, formatAmount,error, loading}) 
   </div>
 </div>
 <div className="mt-0 pt-0">
-              <RevenueCharts categories={categories} series={series} formatAmount={formatAmount} dataColors='["--vz-primary", "--vz-success", "--vz-danger"]' />            
+              <RevenueCharts categories={categories} series={series}  grossPurchases={grossPurchases}
+  purchaseReturns={purchaseReturns}
+  returnRate={returnRate} formatAmount={formatAmount} dataColors='["--vz-primary", "--vz-success", "--vz-danger"]' />            
           </div>
         </CardBody>
           )}

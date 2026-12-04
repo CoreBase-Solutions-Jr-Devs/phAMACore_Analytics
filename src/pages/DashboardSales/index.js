@@ -9,7 +9,7 @@ import BranchPerformance from "./BranchPerfomance";
 import TopProducts from "./TopProducts";
 import BottomProducts from "./BottomProducts";
 import SalesRevenueAnalysis from "./SalesmanRevenue";
-import ReceivablesAgeing from "../DashboardSales/ReceivableAgeing/index";
+// import ReceivablesAgeing from "../DashboardSales/ReceivableAgeing/index";
 import TopCustomers from "./TopCustomers";
 import YearToDateSales from "./YearToDateSales";
 import MonthToDateSales from "./MonthToDateSales";
@@ -23,7 +23,7 @@ import {
 import {
   getSalesTransactions,
   getKPISalesTransactions,
-  getKPIOverdueAccounts,
+  // getKPIOverdueAccounts,
 } from "../../slices/dashboardSales/thunk";
 import { getPeriod } from "../../helpers/date_helper";
 import { clearSalesData } from "../../slices/dashboardSales/reducer";
@@ -94,37 +94,39 @@ const DashboardSales = () => {
     monthlyChart,
     monthToDateChart,
   } = useSalesAnalytics(
-    sales, // 1. sales
-    kpiOverdueAccounts, // 2. kpiOverdueAccounts
-    salesType, // 3. salesType
-    salesBranch, // 4. salesBranch
-    salesBranch_Type, // 5. salesBranch_Type
-    [], // 6. salesChannel
-    salesComparativeYTD, // 7. salesComparativeYTD
-    salesComparativeMTD, // 8. salesComparativeMTD
-    [], // 9. salesMonthly
-    [], // 10. salesDaily
-    [], // 11. salesPeriodicBreakdown
-    [], // 12. salesSubgroup
-    [], // 13. monthlySales
-    [], // 14. monthToDateSales
-    [], // 15. lastYearMonthToDateSales
-    [], // 16. lastYearMonthlySales
-    [], // 17. marginAnalysisBand
-    [], // 18. marginAnalysisDrilldown
-    [], // 19. marginAnalysisSku
-    [], // 20. customerMemberAnalysisSummary
-    [], // 21. customerMemberAnalysisBranch
-    [], // 22. customerMemberAnalysisCohort
-    [], // 23. julySalesTarget
-    [], // 24. augustSalesTarget
-    [], // 25. septemberSalesTarget
-    [], // 26. octoberSalesTarget
-    [], // 27. salesTarget
-    [], // 28. salesTargetSummary
-    [], // 29. salesTargetBranch
-    [], // 30. salesTargetMONTHLY_PIVOT
-    filters, // 31. filters
+    sales, 
+        [], // kpiOverdueAccountsSummary,
+     [], // kpiOverdueAccountsDetail,
+  [], // kpiOverdueAccountsAging,
+    salesType,
+    salesBranch,
+    salesBranch_Type, 
+    [], // salesChannel
+    salesComparativeYTD, 
+    salesComparativeMTD, 
+    [], // salesMonthly
+    [], // salesDaily
+    [], // salesPeriodicBreakdown
+    [], // salesSubgroup
+    [], // monthlySales
+    [], // monthToDateSales
+    [], // lastYearMonthToDateSales
+    [], // lastYearMonthlySales
+    [], // marginAnalysisBand
+    [], // marginAnalysisDrilldown
+    [], // marginAnalysisSku
+    [], // customerMemberAnalysisSummary
+    [], // customerMemberAnalysisBranch
+    [], // customerMemberAnalysisCohort
+    [], // julySalesTarget
+    [], // augustSalesTarget
+    [], // septemberSalesTarget
+    [], //  octoberSalesTarget
+    [], // salesTarget
+    [], // salesTargetSummary
+    [], // salesTargetBranch
+    [], // salesTargetMONTHLY_PIVOT
+    filters, 
   );
 
   useEffect(() => {
@@ -179,19 +181,19 @@ const DashboardSales = () => {
       }),
     );
 
-    dispatch(
-      getKPIOverdueAccounts({
-        clientid: 1,
-        mode: "AGING",
-        accountType: "CUSTOMER",
-        branchcode: filters.branch,
-        dateFrom: filters.startDate,
-        dateTo: filters.endDate,
-        periodFrom: getPeriod(filters.startDate),
-        periodTo: getPeriod(filters.endDate),
-        includeZeroBal: false,
-      }),
-    );
+    // dispatch(
+    //   getKPIOverdueAccounts({
+    //     clientid: 1,
+    //     mode: "AGING",
+    //     accountType: "CUSTOMER",
+    //     branchcode: filters.branch,
+    //     dateFrom: filters.startDate,
+    //     dateTo: filters.endDate,
+    //     periodFrom: getPeriod(filters.startDate),
+    //     periodTo: getPeriod(filters.endDate),
+    //     includeZeroBal: false,
+    //   }),
+    // );
   }, [dispatch]);
 
   useEffect(() => {
@@ -262,19 +264,19 @@ const DashboardSales = () => {
       }),
     );
 
-    dispatch(
-      getKPIOverdueAccounts({
-        clientid: 1,
-        mode: "AGING",
-        accountType: "CUSTOMER",
-        branchcode: filters.branch,
-        dateFrom: filters.startDate,
-        dateTo: filters.endDate,
-        periodFrom: getPeriod(filters.startDate),
-        periodTo: getPeriod(filters.endDate),
-        includeZeroBal: "false",
-      }),
-    );
+    // dispatch(
+    //   getKPIOverdueAccounts({
+    //     clientid: 1,
+    //     mode: "AGING",
+    //     accountType: "CUSTOMER",
+    //     branchcode: filters.branch,
+    //     dateFrom: filters.startDate,
+    //     dateTo: filters.endDate,
+    //     periodFrom: getPeriod(filters.startDate),
+    //     periodTo: getPeriod(filters.endDate),
+    //     includeZeroBal: "false",
+    //   }),
+    // );
   };
 
   document.title = "Sales Dashboard | phAMACore Analytics";
@@ -358,13 +360,17 @@ const DashboardSales = () => {
               // branchMap={branchMap}
               selectedBranchName={selectedBranchName}
               rightClickBtn={toggleRightColumn}
-                   loading={{
-                  kpiSalesTransactions: loading.kpiSalesTransactions,
-                  kpiOverdueAccounts: loading.kpiOverdueAccounts,
-                
-                }}
-              error={error}
-            />
+              loading={{
+                kpiSalesTransactions: loading.kpiSalesTransactions,
+                kpiOverdueAccounts: loading.kpiOverdueAccounts,
+              }}
+error={
+  typeof error?.kpiSalesTransactions === "string"
+    ? error.kpiSalesTransactions
+    : typeof error?.kpiOverdueAccounts === "string"
+      ? error.kpiOverdueAccounts
+      : null
+}            />
           </Col>
         </Row>
 
@@ -377,7 +383,7 @@ const DashboardSales = () => {
               totalRevenue={totalRevenue}
               formatAmount={formatAmount}
               loading={loading.kpiSalesTransactions}
-              error={error}
+              error={error.kpiSalesTransactions}
             />
           </Col>
         </Row>
@@ -389,7 +395,7 @@ const DashboardSales = () => {
               customerData={customerData}
               salesmanData={salesmanData}
               formatAmount={formatAmount}
-              error={error}
+              error={error.salesTransactions}
               loading={loading.salesTransactions}
             />
           </Col>
@@ -405,7 +411,7 @@ const DashboardSales = () => {
               grossProfit={monthToDateChart.grossProfit}
               CostOfGoods={monthToDateChart.CostOfGoods}
               formatAmount={formatAmount}
-              error={error}
+              error={error.kpiSalesTransactions}
               loading={loading.kpiSalesTransactions}
             />
           </Col>
@@ -418,7 +424,7 @@ const DashboardSales = () => {
               grossProfit={monthlyChart.grossProfit}
               CostOfGoods={monthlyChart.CostOfGoods}
               formatAmount={formatAmount}
-              error={error}
+              error={error.kpiSalesTransactions}
               loading={loading.kpiSalesTransactions}
             />
           </Col>

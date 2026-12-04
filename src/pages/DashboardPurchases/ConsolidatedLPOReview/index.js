@@ -83,7 +83,9 @@ const ConsolidatedLPOReview = () => {
 
     [], // LastYearActualSpend
 
-    [], // kpiOverdueAccounts
+    [], //kpiOverdueAccountsSummary,
+   [], //kpiOverdueAccountsDetail,
+   [], //kpiOverdueAccountsAging,
 
     [], // KPISupplierOrderFillRateSummary
     [], // KPISupplierOrderFillRateSupplierOFR
@@ -278,7 +280,7 @@ const ConsolidatedLPOReview = () => {
                 ConsolidatedLPOReviewSummaryData={
                   ConsolidatedLPOReviewSummaryData
                 }
-                error={error}
+                error={error.kpiConsolidatedLPOReview}
                 loading={loading.kpiConsolidatedLPOReview}
               />
             </Col>
@@ -297,7 +299,7 @@ const ConsolidatedLPOReview = () => {
                   ConsolidatedLPOReviewConsolidatedListData
                 }
                 // SupplierReturnsReason={SupplierReturnsReasonData}
-                error={error}
+                error={error.kpiConsolidatedLPOReview}
                 loading={loading.kpiConsolidatedLPOReview}
               />
             </Col>

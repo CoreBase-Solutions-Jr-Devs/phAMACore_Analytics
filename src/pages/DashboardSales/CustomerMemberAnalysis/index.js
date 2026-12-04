@@ -70,7 +70,9 @@ const CustomerMemberAnalysis = () => {
     nonMemberSalesContribution,
   } = useSalesAnalytics(
     [], // sales
-    [], // kpiOverdueAccounts
+   [], // kpiOverdueAccountsSummary,
+     [], // kpiOverdueAccountsDetail,
+  [], // kpiOverdueAccountsAging,
     [], // salesType
     [], // salesBranch
     [], // salesBranch_Type
@@ -257,7 +259,7 @@ const CustomerMemberAnalysis = () => {
               memberActionInsight={memberActionInsight}
               selectedBranchName={selectedBranchName}
               loading={loading.customerMemberAnalysis}
-              error={error}
+              error={error.customerMemberAnalysis}
               rightClickBtn={toggleRightColumn}
             />
           </Col>
@@ -285,7 +287,7 @@ const CustomerMemberAnalysis = () => {
               nonMemberABV={nonMemberABV}
               nonMemberSalesContribution={nonMemberSalesContribution}
               loading={loading.customerMemberAnalysis}
-              error={error}
+              error={error.customerMemberAnalysis}
             />
           </Col>
 

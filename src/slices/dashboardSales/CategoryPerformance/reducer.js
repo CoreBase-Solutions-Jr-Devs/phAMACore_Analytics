@@ -2,13 +2,22 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPISalesTransactions } from "../thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   salesSubgroup: [],
        loading:  {
      kpiSalesTransactions: false,  
    },
-  error: null,
+  error: {
+    kpiSalesTransactions: null,
+  },
   filters: {
     branchcode: "",
   dateRange: "Month To Yesterday",
@@ -215,12 +224,12 @@ const categoryPerformanceSlice = createSlice({
 
       .addCase(getKPISalesTransactions.pending, (state) => {
         state.loading.kpiSalesTransactions = true;
-        state.error = null;
+        state.error.kpiSalesTransactions = null;
       })
 
       .addCase(getKPISalesTransactions.fulfilled, (state, action) => {
         state.loading.kpiSalesTransactions = false;
-        state.error = null;
+        state.error.kpiSalesTransactions = null;
 
         const groupBy = action.meta.arg?.groupBy;
         const result = action.payload?.result || action.payload || [];
@@ -239,11 +248,10 @@ const categoryPerformanceSlice = createSlice({
 
       .addCase(getKPISalesTransactions.rejected, (state, action) => {
         state.loading.kpiSalesTransactions = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI sales transactions";
+        state.error.kpiSalesTransactions = getErrorMessage(
+          action,
+          "Error loading KPI sales transactions"
+        );
       });
   },
 });

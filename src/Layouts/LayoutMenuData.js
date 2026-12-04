@@ -89,6 +89,13 @@ const Navdata = () => {
           link: "/dashboard-sales",
           parentId: "sales",
         },
+               {
+          id: "Customer-invoice-Ageing",
+          label: "Receivables Ageing",
+          icon: "ri-calendar-2-line",
+          link: `/dashboard-sales/Receivables-Ageing`,
+          parentId: "sales",
+        },
         // { id: 'branchview', label: 'BranchView',  link: `/dashboard-sales/branch/${salesBranch}`, parentId: 'sales' },
         {
           id: "Sales-Breakdown",
@@ -138,6 +145,7 @@ const Navdata = () => {
           link: `/dashboard-sales/Sales-Summary`,
           parentId: "sales",
         },
+    
       ],
     },
     {

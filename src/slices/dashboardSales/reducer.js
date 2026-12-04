@@ -6,12 +6,19 @@ import {
   getLastYearMonthToDateSales,
   getLastYearMonthlySales,
   getKPISalesTransactions,
-  getKPIOverdueAccounts,
+ 
   getBranches,
 } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   sales: [],
   monthlySales: [],
@@ -40,9 +47,18 @@ const initialState = {
     lastYearMonthlySales: false,
     branches: false,
     kpiSalesTransactions: false,
-    kpiOverdueAccounts: false,
+
   },
-  error: null,
+ error: {
+  salesTransactions: null,
+  monthlySales: null,
+  monthToDateSales: null,
+  lastYearMonthToDateSales: null,
+  lastYearMonthlySales: null,
+  branches: null,
+  kpiSalesTransactions: null,
+
+},
 
   filters: {
     branchcode: "",
@@ -236,12 +252,12 @@ const salesSlice = createSlice({
 
       .addCase(getSalesTransactions.pending, (state) => {
         state.loading.salesTransactions = true;
-        state.error = null;
+        state.error.salesTransactions = null;
       })
 
       .addCase(getSalesTransactions.fulfilled, (state, action) => {
         state.loading.salesTransactions = false;
-        state.error = null;
+        state.error.salesTransactions = null;
 
         const data = action.payload?.result || action.payload || [];
 
@@ -250,21 +266,20 @@ const salesSlice = createSlice({
 
       .addCase(getSalesTransactions.rejected, (state, action) => {
         state.loading.salesTransactions = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading sales transactions";
+        state.error.salesTransactions = getErrorMessage(
+    action,
+    "Error loading sales Transactions"
+  );
       })
 
       .addCase(getKPISalesTransactions.pending, (state) => {
         state.loading.kpiSalesTransactions = true;
-        state.error = null;
+        state.error.kpiSalesTransactions = null;
       })
 
       .addCase(getKPISalesTransactions.fulfilled, (state, action) => {
         state.loading.kpiSalesTransactions = false;
-        state.error = null;
+        state.error.kpiSalesTransactions = null;
 
         const groupBy = action.meta.arg?.groupBy;
         const result = action.payload?.result || action.payload || [];
@@ -305,42 +320,40 @@ const salesSlice = createSlice({
 
       .addCase(getKPISalesTransactions.rejected, (state, action) => {
         state.loading.kpiSalesTransactions = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI sales transactions";
+            state.error.kpiSalesTransactions = getErrorMessage(
+    action,
+    "Error loading KPI sales Transactions"
+  );
       })
 
       .addCase(getMonthlySales.pending, (state) => {
         state.loading.monthlySales = true;
-        state.error = null;
+        state.error.monthlySales = null;
       })
 
       .addCase(getMonthlySales.fulfilled, (state, action) => {
         state.loading.monthlySales = false;
-        state.error = null;
+        state.error.monthlySales = null;
 
         state.monthlySales = action.payload?.result || action.payload || [];
       })
 
       .addCase(getMonthlySales.rejected, (state, action) => {
         state.loading.monthlySales = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading monthly sales";
+             state.error.monthlySales = getErrorMessage(
+    action,
+    "Error loading monthly Sales"
+  );
       })
 
       .addCase(getLastYearMonthlySales.pending, (state) => {
         state.loading.lastYearMonthlySales = true;
-        state.error = null;
+        state.error.lastYearMonthlySales = null;
       })
 
       .addCase(getLastYearMonthlySales.fulfilled, (state, action) => {
         state.loading.lastYearMonthlySales = false;
-        state.error = null;
+        state.error.lastYearMonthlySales = null;
 
         state.lastYearMonthlySales =
           action.payload?.result || action.payload || [];
@@ -348,42 +361,40 @@ const salesSlice = createSlice({
 
       .addCase(getLastYearMonthlySales.rejected, (state, action) => {
         state.loading.lastYearMonthlySales = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading last year monthly sales";
+            state.error.lastYearMonthlySales = getErrorMessage(
+    action,
+    "Error loading last year monthly sales"
+  );
       })
 
       .addCase(getMonthToDateSales.pending, (state) => {
         state.loading.monthToDateSales = true;
-        state.error = null;
+        state.error.monthToDateSales = null;
       })
 
       .addCase(getMonthToDateSales.fulfilled, (state, action) => {
         state.loading.monthToDateSales = false;
-        state.error = null;
+        state.error.monthToDateSales = null;
 
         state.monthToDateSales = action.payload?.result || action.payload || [];
       })
 
       .addCase(getMonthToDateSales.rejected, (state, action) => {
         state.loading.monthToDateSales = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading month-to-date sales";
+             state.error.monthToDateSales = getErrorMessage(
+    action,
+    "Error loading month-to-date sales"
+  );
       })
 
       .addCase(getLastYearMonthToDateSales.pending, (state) => {
         state.loading.lastYearMonthToDateSales = true;
-        state.error = null;
+        state.error.lastYearMonthToDateSales = null;
       })
 
       .addCase(getLastYearMonthToDateSales.fulfilled, (state, action) => {
         state.loading.lastYearMonthToDateSales = false;
-        state.error = null;
+        state.error.lastYearMonthToDateSales = null;
 
         state.lastYearMonthToDateSales =
           action.payload?.result || action.payload || [];
@@ -391,54 +402,31 @@ const salesSlice = createSlice({
 
       .addCase(getLastYearMonthToDateSales.rejected, (state, action) => {
         state.loading.lastYearMonthToDateSales = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading last year month-to-date sales";
+        state.error.lastYearMonthToDateSales = getErrorMessage(
+          action,
+          "Error loading last year month-to-date sales"
+        );
       })
 
-      .addCase(getKPIOverdueAccounts.pending, (state) => {
-        state.loading.kpiOverdueAccounts = true;
-        state.error = null;
-      })
-
-      .addCase(getKPIOverdueAccounts.fulfilled, (state, action) => {
-        state.loading.kpiOverdueAccounts = false;
-        state.error = null;
-
-        state.kpiOverdueAccounts =
-          action.payload?.result || action.payload || [];
-      })
-
-      .addCase(getKPIOverdueAccounts.rejected, (state, action) => {
-        state.loading.kpiOverdueAccounts = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading overdue accounts";
-      })
 
       .addCase(getBranches.pending, (state) => {
         state.loading.branches = true;
-        state.error = null;
+        state.error.branches = null;
       })
 
       .addCase(getBranches.fulfilled, (state, action) => {
         state.loading.branches = false;
-        state.error = null;
+        state.error.branches = null;
 
         state.branches = action.payload?.result || action.payload || [];
       })
 
       .addCase(getBranches.rejected, (state, action) => {
         state.loading.branches = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading branches";
+             state.error.branches = getErrorMessage(
+    action,
+    "Error loading branches"
+  );
       });
   },
 });

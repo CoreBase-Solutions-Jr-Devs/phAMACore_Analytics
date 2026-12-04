@@ -78,33 +78,35 @@ const PerformanceSummary = () => {
     // targetVariance,
     // targetActionInsight,
   } = useSalesAnalytics(
-    [], // 1. sales
-    [], // 2. kpiOverdueAccounts
-    [], // 3. salesType
-    [], // 4. salesBranch
-    [], // 5. salesBranch_Type
-    [], // 6. salesChannel
-    [], // 7. salesComparativeYTD
-    [], // 8. salesComparativeMTD
-    [], // 9. salesMonthly
-    [], // 10. salesDaily
-    [], // 11. salesPeriodicBreakdown  <-- MISSING
-    [], // 12. salesSubgroup
-    [], // 13. monthlySales
-    [], // 14. monthToDateSales
-    [], // 14. lastYearMonthToDateSales
-    [], // 16. lastYearMonthlySales
-    [], // 17. marginAnalysisBand
-    [], // 18. marginAnalysisDrilldown
-    [], // 19. marginAnalysisSku
-    [], // 20. customerMemberAnalysisSummary
-    [], // 21. customerMemberAnalysisBranch
-    [], // 22. customerMemberAnalysisCohort
-    [], // 23. julySalesTarget
-    [], // 24. augustSalesTarget
-    [], // 25. septemberSalesTarget
-    [], // 26. octoberSalesTarget
-    [], // 27. salesTarget
+    [], // sales
+      [], // kpiOverdueAccountsSummary,
+     [], // kpiOverdueAccountsDetail,
+  [], // kpiOverdueAccountsAging,
+    [], // salesType
+    [], // salesBranch
+    [], // salesBranch_Type
+    [], // salesChannel
+    [], // salesComparativeYTD
+    [], // salesComparativeMTD
+    [], // salesMonthly
+    [], // salesDaily
+    [], // salesPeriodicBreakdown  <-- MISSING
+    [], // salesSubgroup
+    [], // monthlySales
+    [], // monthToDateSales
+    [], // lastYearMonthToDateSales
+    [], // lastYearMonthlySales
+    [], // marginAnalysisBand
+    [], // marginAnalysisDrilldown
+    [], // marginAnalysisSku
+    [], // customerMemberAnalysisSummary
+    [], // customerMemberAnalysisBranch
+    [], // customerMemberAnalysisCohort
+    [], // julySalesTarget
+    [], // augustSalesTarget
+    [], // septemberSalesTarget
+    [], // octoberSalesTarget
+    [], // salesTarget
     salesTargetSummary,
     salesTargetBranch,
     salesTargetMONTHLY_PIVOT,
@@ -263,7 +265,7 @@ const PerformanceSummary = () => {
               performanceSummary={performanceSummary}
               selectedBranchName={selectedBranchName}
               loading={loading.salesTarget}
-              error={error}
+              error={error.salesTarget}
               rightClickBtn={toggleRightColumn}
             />
           </Col>
@@ -272,7 +274,7 @@ const PerformanceSummary = () => {
           <Col xl={12}>
             <BranchTarget data={performanceSummaryMONTHLY} />
             loading={loading.salesTarget}
-            error={error}
+            error={error.salesTarget}
           </Col>
           <FilterActions
             branch={filters.branch}

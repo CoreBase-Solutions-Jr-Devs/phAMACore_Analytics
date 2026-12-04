@@ -356,11 +356,8 @@ $warning:       $yellow;
 $danger:        $red;
 $orange:        $orange;
 $light:         $gray-100;
-$caramel:       $caramel;
+$caramel:     #c58c4f;
 $dark:          $gray-900;
-
-
-
 
 // scss-docs-end theme-color-variables
 
@@ -490,7 +487,9 @@ $position-values: (
   100: 100%
 );
 // scss-docs-end position-map
-
+.bg-caramel-subtle {
+  background-color: $caramel-bg-subtle !important;
+}
 // Body
 //
 // Settings for the `<body>` element.

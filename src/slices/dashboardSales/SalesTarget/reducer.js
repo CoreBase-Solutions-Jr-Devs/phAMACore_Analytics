@@ -8,27 +8,30 @@ import {
 } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
- 
-
 salesTarget: [],
 salesTargetSummary: [],
 salesTargetBranch: [],
 salesTargetMONTHLY_PIVOT: [],
-
    loading:  {
     salesTarget: false,  
   },
-  error: null,
-
+  error: {
+    salesTarget: null,
+  },
   filters: {
     branchcode: "",
      dateRange: "Month To Yesterday",
   startDate: formatDMY(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
-  endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-
-   
+  endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),   
   },
 };
 
@@ -215,12 +218,12 @@ extraReducers: (builder) => {
   builder
     .addCase(getSalesTarget.pending, (state) => {
       state.loading.salesTarget = true;
-      state.error = null;
+      state.error.salesTarget = null;
     })
 
    .addCase(getSalesTarget.fulfilled, (state, action) => {
   state.loading.salesTarget = false;
-  state.error = null;
+  state.error.salesTarget = null;
 
   const groupBy =
     action.meta.arg?.GroupBy ?? action.meta.arg?.groupBy;
@@ -252,11 +255,10 @@ extraReducers: (builder) => {
 
     .addCase(getSalesTarget.rejected, (state, action) => {
       state.loading.salesTarget = false;
-      state.error =
-        action.payload?.message ||
-        action.payload ||
-        action.error.message ||
-        "Error loading sales targets";
+      state.error.salesTarget = getErrorMessage(
+        action,
+        "Error loading sales targets"
+      );
     });
 },
 });

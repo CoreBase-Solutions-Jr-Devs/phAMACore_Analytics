@@ -2,7 +2,14 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPIBestPricePerSupplier } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   KPISupplierPerReturns: [],
  KPIBestPricePerSupplierItemMatrix: [],
@@ -14,7 +21,9 @@ const initialState = {
      loading: {
   kpiBestPricePerSupplier: false,
 },
-  error: null,
+  error: {
+    kpiBestPricePerSupplier: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -22,8 +31,6 @@ const initialState = {
       new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     ),
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-    // groupBy: "SUMMARY",
-    // topN: 0,
   },
 };
 const BestPricePerSupplierSlice = createSlice({
@@ -238,12 +245,12 @@ const BestPricePerSupplierSlice = createSlice({
 
       .addCase(getKPIBestPricePerSupplier.pending, (state) => {
         state.loading.kpiBestPricePerSupplier = true;
-        state.error = null;
+        state.error.kpiBestPricePerSupplier = null;
       })
 
       .addCase(getKPIBestPricePerSupplier.fulfilled, (state, action) => {
         state.loading.kpiBestPricePerSupplier = false;
-        state.error = null;
+        state.error.kpiBestPricePerSupplier = null;
 
         const groupBy = action.meta.arg?.groupBy;
 
@@ -272,11 +279,10 @@ const BestPricePerSupplierSlice = createSlice({
 
       .addCase(getKPIBestPricePerSupplier.rejected, (state, action) => {
         state.loading.kpiBestPricePerSupplier = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI Returns";
+        state.error.kpiBestPricePerSupplier = getErrorMessage(
+          action,
+          "Error loading Best Price Per Supplier"
+        );
       })
 
 ;

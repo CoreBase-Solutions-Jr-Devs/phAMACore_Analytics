@@ -15,7 +15,14 @@ import {
 import { getKPIOverdueAccounts } from "../dashboardSales/thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
-
+const getErrorMessage = (action, fallback) => {
+  return (
+    action.payload?.message ||
+    action.payload ||
+    action.error?.message ||
+    fallback
+  );
+};
 const initialState = {
   Purchases: [],
 
@@ -68,8 +75,17 @@ const initialState = {
   lastYearGoodsReceived: false,
   overdueAccounts: false,
 },
-  error: null,
-
+  error:  {
+      kpiPurchases: null,
+  actualSpend: null,
+  lastYearActualSpend: null,
+  maverickSpend: null,
+  priceAlerts: null,
+  leadTime: null,
+  goodsReceived: null,
+  lastYearGoodsReceived: null,
+  overdueAccounts: null,
+  },
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -77,8 +93,6 @@ const initialState = {
       new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     ),
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-    // groupBy: "SUMMARY",
-    // topN: 0,
   },
 };
 
@@ -294,12 +308,12 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPIPurchases.pending, (state) => {
          state.loading.kpiPurchases = true;
-        state.error = null;
+        state.error.kpiPurchases = null;
       })
 
       .addCase(getKPIPurchases.fulfilled, (state, action) => {
          state.loading.kpiPurchases = false;
-        state.error = null;
+        state.error.kpiPurchases = null;
 
         const groupBy = action.meta.arg?.groupBy;
 
@@ -339,11 +353,10 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPIPurchases.rejected, (state, action) => {
          state.loading.kpiPurchases = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading KPI purchases";
+        state.error.kpiPurchases = getErrorMessage(
+          action,
+          "Error loading KPI purchases transactions"
+        );
       })
 
       // ------------------------------------------
@@ -352,23 +365,22 @@ const PurchasesSlice = createSlice({
 
       .addCase(getActualSpend.pending, (state) => {
         state.loading.actualSpend = true;
-        state.error = null;
+        state.error.actualSpend = null;
       })
 
       .addCase(getActualSpend.fulfilled, (state, action) => {
         state.loading.actualSpend = false;
-        state.error = null;
+        state.error.actualSpend = null;
 
         state.ActualSpend = action.payload?.result || action.payload || [];
       })
 
       .addCase(getActualSpend.rejected, (state, action) => {
         state.loading.actualSpend = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading actual spend";
+        state.error.actualSpend = getErrorMessage(
+          action,
+          "Error loading actual spend"
+        );
       })
 
       // ------------------------------------------
@@ -377,23 +389,23 @@ const PurchasesSlice = createSlice({
 
       .addCase(getLastYearActualSpend.pending, (state) => {
         state.loading.lastYearActualSpend = true;
-        state.error = null;
+        state.error.lastYearActualSpend = null;
       })
 
       .addCase(getLastYearActualSpend.fulfilled, (state, action) => {
         state.loading.lastYearActualSpend = false;
-        state.error = null;
+        state.error.lastYearActualSpend = null;
 
          state.LastYearActualSpend = action.payload?.result || action.payload || [];
       })
 
       .addCase(getLastYearActualSpend.rejected, (state, action) => {
         state.loading.lastYearActualSpend = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading last year actual spend";
+        state.error.lastYearActualSpend =
+          getErrorMessage(
+          action,
+          "Error loading last year actual spend"
+        );
       })
 
       // ------------------------------------------
@@ -402,12 +414,12 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPIMaverickSpend.pending, (state) => {
         state.loading.maverickSpend = true;
-        state.error = null;
+        state.error.maverickSpend = null;
       })
 
       .addCase(getKPIMaverickSpend.fulfilled, (state, action) => {
         state.loading.maverickSpend = false;
-        state.error = null;
+        state.error.maverickSpend = null;
 
         const groupBy = action.meta.arg?.groupBy;
         const data = action.payload?.result || action.payload || [];
@@ -440,11 +452,11 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPIMaverickSpend.rejected, (state, action) => {
         state.loading.maverickSpend = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading maverick spend";
+        state.error.maverickSpend =
+          getErrorMessage(
+          action,
+          "Error loading kpi supplier returns"
+        );
       })
 
       // ------------------------------------------
@@ -453,12 +465,12 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPIPriceAlerts.pending, (state) => {
         state.loading.priceAlerts = true;
-        state.error = null;
+        state.error.priceAlerts = null;
       })
 
       .addCase(getKPIPriceAlerts.fulfilled, (state, action) => {
         state.loading.priceAlerts = false;
-        state.error = null;
+        state.error.priceAlerts = null;
 
         const groupBy = action.meta.arg?.groupBy;
         const data = action.payload?.result || action.payload || [];
@@ -483,11 +495,11 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPIPriceAlerts.rejected, (state, action) => {
         state.loading.priceAlerts = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading price alerts";
+        state.error.priceAlerts =
+          getErrorMessage(
+          action,
+          "Error loading kpi supplier returns"
+        );
       })
 
       // ------------------------------------------
@@ -496,12 +508,12 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPILeadTime.pending, (state) => {
         state.loading.leadTime = true;
-        state.error = null;
+        state.error.leadTime = null;
       })
 
       .addCase(getKPILeadTime.fulfilled, (state, action) => {
         state.loading.leadTime = false;
-        state.error = null;
+        state.error.leadTime = null;
 
         const groupBy = action.meta.arg?.groupBy;
         const data = action.payload?.result || action.payload || [];
@@ -534,11 +546,11 @@ const PurchasesSlice = createSlice({
 
       .addCase(getKPILeadTime.rejected, (state, action) => {
         state.loading.leadTime = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading lead time";
+        state.error.leadTime =
+          getErrorMessage(
+          action,
+          "Error loading kpi supplier returns"
+        );
       })
 
       // ------------------------------------------
@@ -547,23 +559,22 @@ const PurchasesSlice = createSlice({
 
       .addCase(getGoodsReceived.pending, (state) => {
         state.loading.goodsReceived = true;
-        state.error = null;
+        state.error.goodsReceived = null;
       })
 
       .addCase(getGoodsReceived.fulfilled, (state, action) => {
         state.loading.goodsReceived = false;
-        state.error = null;
+        state.error.goodsReceived = null;
 
         state.GoodsReceived = action.payload?.result || action.payload || [];
       })
 
       .addCase(getGoodsReceived.rejected, (state, action) => {
         state.loading.goodsReceived = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading goods received";
+        state.error.goodsReceived = getErrorMessage(
+                  action,
+                  "Error loading goods received"
+                );
       })
 
       // ------------------------------------------
@@ -572,12 +583,12 @@ const PurchasesSlice = createSlice({
 
       .addCase(getLastYearGoodsReceived.pending, (state) => {
         state.loading.lastYearGoodsReceived = true;
-        state.error = null;
+        state.error.lastYearGoodsReceived = null;
       })
 
       .addCase(getLastYearGoodsReceived.fulfilled, (state, action) => {
         state.loading.lastYearGoodsReceived = false;
-        state.error = null;
+        state.error.lastYearGoodsReceived = null;
 
         state.LastYearGoodsReceived =
           action.payload?.result || action.payload || [];
@@ -585,38 +596,37 @@ const PurchasesSlice = createSlice({
 
       .addCase(getLastYearGoodsReceived.rejected, (state, action) => {
         state.loading.lastYearGoodsReceived = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading last year goods received";
+        state.error.lastYearGoodsReceived =getErrorMessage(
+                  action,
+                  "Error loading last year goods received"
+                );
       })
       
       // ------------------------------------------
       // KPI OVERDUE ACCOUNTS
       // ------------------------------------------
 
-      .addCase(getKPIOverdueAccounts.pending, (state) => {
-        state.loading.overdueAccounts = true;
-        state.error = null;
-      })
+      // .addCase(getKPIOverdueAccounts.pending, (state) => {
+      //   state.loading.overdueAccounts = true;
+      //   state.error = null;
+      // })
 
-      .addCase(getKPIOverdueAccounts.fulfilled, (state, action) => {
-        state.loading.overdueAccounts = false;
-        state.error = null;
+      // .addCase(getKPIOverdueAccounts.fulfilled, (state, action) => {
+      //   state.loading.overdueAccounts = false;
+      //   state.error = null;
 
-        state.kpiOverdueAccounts =
-          action.payload?.result || action.payload || [];
-      })
+      //   state.kpiOverdueAccounts =
+      //     action.payload?.result || action.payload || [];
+      // })
 
-      .addCase(getKPIOverdueAccounts.rejected, (state, action) => {
-        state.loading.overdueAccounts = false;
-        state.error =
-          action.payload?.message ||
-          action.payload ||
-          action.error.message ||
-          "Error loading overdue accounts";
-      });
+      // .addCase(getKPIOverdueAccounts.rejected, (state, action) => {
+      //   state.loading.overdueAccounts = false;
+      //   state.error =
+      //     action.payload?.message ||
+      //     action.payload ||
+      //     action.error.message ||
+      //     "Error loading overdue accounts";
+      // });
   },
 });
 

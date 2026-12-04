@@ -23,7 +23,7 @@ const SupplierReturns = () => {
   const navigate = useNavigate();
 
   const [rightColumn, setRightColumn] = useState(false);
-const [isSticky, setIsSticky] = useState(false);
+  const [isSticky, setIsSticky] = useState(false);
 
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
@@ -32,73 +32,75 @@ const [isSticky, setIsSticky] = useState(false);
   const [selectedBranchName, setSelectedBranchName] = useState("All Branches");
 
   const {
-  KPISupplierReturnsSummary = [],
-  KPISupplierReturnsSupplier = [],
- KPISupplierReturnsDrilldown = [],
- KPISupplierReturnsBranch = [],
-KPISupplierReturnsSKU = [],
-KPISupplierReturnsReason = [],
+    KPISupplierReturnsSummary = [],
+    KPISupplierReturnsSupplier = [],
+    KPISupplierReturnsDrilldown = [],
+    KPISupplierReturnsBranch = [],
+    KPISupplierReturnsSKU = [],
+    KPISupplierReturnsReason = [],
     loading,
     error,
     filters,
   } = useSelector((state) => state.supplierReturns);
- const {
-  SupplierReturnsSummaryData,
-  SupplierReturnsSupplierData,
- SupplierReturnsDrilldownData,
- SupplierReturnsBranchData,
-SupplierReturnsSKUData,
-SupplierReturnsReasonData,
-} = usePurchases(
-  [], // KPIPurchases
-  [], // KPISummary
-  [], // KPICategory
-  [], // KPISupplier
-  [], // KPIBranch
-  [], // KPIType
+  const {
+    SupplierReturnsSummaryData,
+    SupplierReturnsSupplierData,
+    SupplierReturnsDrilldownData,
+    SupplierReturnsBranchData,
+    SupplierReturnsSKUData,
+    SupplierReturnsReasonData,
+  } = usePurchases(
+    [], // KPIPurchases
+    [], // KPISummary
+    [], // KPICategory
+    [], // KPISupplier
+    [], // KPIBranch
+    [], // KPIType
 
-  [], // KPIMaverickSpend
-  [], // KPIMaverickSpendSummary
-  [], // KPIMaverickSpendSupplier
-  [], // KPIMaverickSpendBranch
-  [], // KPIMaverickSpendOffPOInvoices
-  [], // KPIMaverickSpendPOPriceVariance
+    [], // KPIMaverickSpend
+    [], // KPIMaverickSpendSummary
+    [], // KPIMaverickSpendSupplier
+    [], // KPIMaverickSpendBranch
+    [], // KPIMaverickSpendOffPOInvoices
+    [], // KPIMaverickSpendPOPriceVariance
 
-  [], // KPIPriceAlerts
-  [], // KPIPriceAlertsSummary
-  [], // KPIPriceAlertsItems
-  [], // KPIPriceAlertsHistory
+    [], // KPIPriceAlerts
+    [], // KPIPriceAlertsSummary
+    [], // KPIPriceAlertsItems
+    [], // KPIPriceAlertsHistory
 
-  [], // KPILeadTime
-  [], // KPILeadTimeSummary
-  [], // KPILeadTimeSupplier
-  [], // KPILeadTimePODetails
-  [], // KPILeadTimeMonth
-  [], // KPILeadTimeBranch
+    [], // KPILeadTime
+    [], // KPILeadTimeSummary
+    [], // KPILeadTimeSupplier
+    [], // KPILeadTimePODetails
+    [], // KPILeadTimeMonth
+    [], // KPILeadTimeBranch
 
-  [], // GoodsReceived
-  [], // LastYearGoodsReceived
+    [], // GoodsReceived
+    [], // LastYearGoodsReceived
 
-  [], // ActualSpend
+    [], // ActualSpend
 
-  [], // LastYearActualSpend
+    [], // LastYearActualSpend
 
-  [], // kpiOverdueAccounts
+    [], // kpiOverdueAccountsSummary,
+   [], // kpiOverdueAccountsDetail,
+   [], // kpiOverdueAccountsAging,
 
-  [], // KPISupplierOrderFillRateSummary
-  [], // KPISupplierOrderFillRateSupplierOFR
-  [], // KPISupplierOrderFillRateOrderDrilldown
-  [], // KPISupplierOrderFillRateBranch
+    [], // KPISupplierOrderFillRateSummary
+    [], // KPISupplierOrderFillRateSupplierOFR
+    [], // KPISupplierOrderFillRateOrderDrilldown
+    [], // KPISupplierOrderFillRateBranch
 
-   KPISupplierReturnsSummary,
-   KPISupplierReturnsSupplier,
-   KPISupplierReturnsDrilldown,
-   KPISupplierReturnsBranch,
-   KPISupplierReturnsSKU,
-  KPISupplierReturnsReason,
+    KPISupplierReturnsSummary,
+    KPISupplierReturnsSupplier,
+    KPISupplierReturnsDrilldown,
+    KPISupplierReturnsBranch,
+    KPISupplierReturnsSKU,
+    KPISupplierReturnsReason,
 
-  filters
-);
+    filters,
+  );
 
   useEffect(() => {
     const params = {
@@ -134,13 +136,13 @@ SupplierReturnsReasonData,
         groupBy: "BRANCH",
       }),
     );
-      dispatch(
+    dispatch(
       getKPISupplierReturns({
         ...params,
         groupBy: "REASON",
       }),
     );
-      dispatch(
+    dispatch(
       getKPISupplierReturns({
         ...params,
         groupBy: "SKU",
@@ -158,9 +160,9 @@ SupplierReturnsReasonData,
     const handleScroll = () => {
       setIsSticky(window.scrollY > 50);
     };
-  
+
     window.addEventListener("scroll", handleScroll);
-  
+
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -197,20 +199,20 @@ SupplierReturnsReasonData,
         groupBy: "BRANCH",
       }),
     );
-      dispatch(
+    dispatch(
       getKPISupplierReturns({
         ...params,
         groupBy: "REASON",
       }),
     );
-      dispatch(
+    dispatch(
       getKPISupplierReturns({
         ...params,
         groupBy: "SKU",
       }),
     );
   };
- 
+
   return (
     <React.Fragment>
       <div className="page-content">
@@ -221,66 +223,63 @@ SupplierReturnsReasonData,
             subtitle={selectedBranchName}
           />
           <div
-  className={`d-flex justify-content-end flex-wrap gap-4 p-1 mb-0 ${
-  isSticky ? "bg-white border-top border-bottom shadow-sm" : ""
-}`}
-  style={{
-    position: "sticky",
-    top: "70px",
-    zIndex: 100,
-    width: "100%",
-    marginTop: "-15px",
-    // backgroundColor: "#",
-  }}
->
-    <div className="d-flex align-items-center flex-wrap gap-2">
+            className={`d-flex justify-content-end flex-wrap gap-4 p-1 mb-0 ${
+              isSticky ? "bg-white border-top border-bottom shadow-sm" : ""
+            }`}
+            style={{
+              position: "sticky",
+              top: "70px",
+              zIndex: 100,
+              width: "100%",
+              marginTop: "-15px",
+              // backgroundColor: "#",
+            }}
+          >
+            <div className="d-flex align-items-center flex-wrap gap-2">
+              <div className="d-flex align-items-center gap-1">
+                <span>Filtered From:</span>
+                <strong>{filters?.startDate || ""}</strong> to{" "}
+                <strong>{filters?.endDate || ""}</strong>
+              </div>
 
-  <div className="d-flex align-items-center gap-1">
-    <span>Filtered From:</span>
-    <strong>{filters?.startDate || ""}</strong> to{" "}
-<strong>{filters?.endDate || ""}</strong>
-  </div>
+              <div
+                style={{
+                  borderLeft: "2px solid #ced4da",
+                  height: "12px",
+                  margin: "0 4px",
+                }}
+              />
 
-<div
-  style={{
-    borderLeft: "2px solid #ced4da",
-    height: "12px",
-    margin: "0 4px",
-  }}
-/>
-
-  <div className="d-flex align-items-center gap-1">
-    <span>Selected Branch:</span>
-    <strong>{selectedBranchName}</strong>
-  </div>
-<div
-  style={{
-    borderLeft: "2px solid #ced4da",
-    height: "12px",
-    margin: "0 4px",
-  }}
-/>
-  <div className="d-flex align-items-center gap-1 no-print">
-    <button
-      type="button"
-      className="btn btn-caramel d-flex align-items-center gap-2 layout-rightside-btn"
-      onClick={toggleRightColumn}
-    >
-      <i className="ri-filter-fill"></i>
-      Filter
-    </button>
-  </div>
-  </div>
-</div>   
+              <div className="d-flex align-items-center gap-1">
+                <span>Selected Branch:</span>
+                <strong>{selectedBranchName}</strong>
+              </div>
+              <div
+                style={{
+                  borderLeft: "2px solid #ced4da",
+                  height: "12px",
+                  margin: "0 4px",
+                }}
+              />
+              <div className="d-flex align-items-center gap-1 no-print">
+                <button
+                  type="button"
+                  className="btn btn-caramel d-flex align-items-center gap-2 layout-rightside-btn"
+                  onClick={toggleRightColumn}
+                >
+                  <i className="ri-filter-fill"></i>
+                  Filter
+                </button>
+              </div>
+            </div>
+          </div>
           <Row>
             <Col xl={12}>
               <SupplierReturnsSummaryCards
                 rightClickBtn={toggleRightColumn}
                 selectedBranchName={selectedBranchName}
-                SupplierReturnsSummaryData={
-                  SupplierReturnsSummaryData
-                }
-                error={error}
+                SupplierReturnsSummaryData={SupplierReturnsSummaryData}
+                error={error.kpiSupplierReturns}
                 loading={loading.kpiSupplierReturns}
               />
             </Col>
@@ -289,11 +288,11 @@ SupplierReturnsReasonData,
             <Col>
               <SupplierReturnsTable
                 SupplierReturnsSupplier={SupplierReturnsSupplierData}
-  SupplierReturnsDrilldown={SupplierReturnsDrilldownData}
-  SupplierReturnsBranch={SupplierReturnsBranchData}
-  SupplierReturnsSKU={SupplierReturnsSKUData}
-  SupplierReturnsReason={SupplierReturnsReasonData}
-                error={error}
+                SupplierReturnsDrilldown={SupplierReturnsDrilldownData}
+                SupplierReturnsBranch={SupplierReturnsBranchData}
+                SupplierReturnsSKU={SupplierReturnsSKUData}
+                SupplierReturnsReason={SupplierReturnsReasonData}
+                error={error.kpiSupplierReturns}
                 loading={loading.kpiSupplierReturns}
               />
             </Col>
