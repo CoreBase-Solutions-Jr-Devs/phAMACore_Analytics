@@ -122,6 +122,8 @@ const InsightCell = ({
   id,
   customerName,
   customerCode,
+     lastInvoiceDate,
+  lastPaymentDate,
   balance,
   children,
 }) => {
@@ -161,7 +163,19 @@ const InsightCell = ({
               KES {formatAmount(balance)}
             </div>
           </div>
+          <div className="mb-2">
+  <div className="text-white-50 small">Last Invoice Date</div>
+  <div className="fw-semibold text-white">
+    {formatDate(lastInvoiceDate)}
+  </div>
+</div>
 
+<div className="mb-3">
+  <div className="text-white-50 small">Last Payment Date</div>
+  <div className="fw-semibold text-white">
+    {formatDate(lastPaymentDate)}
+  </div>
+</div>
           <div
             className="rounded p-2"
             style={{
@@ -228,7 +242,7 @@ const ReceivablesAgeingTable = ({
     return detail.filter((item) => item.cuscode === selectedCustomer.cuscode);
   }, [detail, selectedCustomer]);
 
-  const columns = useMemo(
+const columns = useMemo(
     () => [
       columnHelper.accessor(
         (row) => `${row.cusname ?? ""} ${row.cuscode ?? ""}`,
@@ -236,43 +250,47 @@ const ReceivablesAgeingTable = ({
           id: "customer",
           header: "Customer",
           cell: ({ row }) => (
-            <InsightCell
-              id={`insight-customer-${row.index}`}
-              insight={row.original.action_insight}
-              customerName={row.original.cusname}
-              customerCode={row.original.cuscode}
-              balance={row.original.total_balance}
-            >
-                <div className="d-flex align-items-center gap-2">
-             <button
-              type="button"
-              className="btn btn-sm p-0 border-0"
-              onClick={row.getToggleExpandedHandler()}
-              aria-label={
-                row.getIsExpanded()
-                  ? "Collapse customer ledger"
-                  : "Expand customer ledger"
-              }
-            >
-              <i
-                className={
-                  row.getIsExpanded()
-                    ? "ri-arrow-down-s-line"
-                    : "ri-arrow-right-s-line"
-                }
-                style={{ fontSize: "18px" }}
-              />
-            </button>
-
-            <div>
-              <div className="fw-semibold">
-                {row.original.cusname || "-"}
+       <InsightCell
+  id={`insight-customer-${row.index}`}
+  insight={row.original.action_insight}
+  customerName={row.original.cusname}
+  customerCode={row.original.cuscode}
+  balance={row.original.total_balance}
+  lastInvoiceDate={row.original.last_invoice_date}
+  lastPaymentDate={row.original.last_payment_date}
+>
+              <div className="d-flex align-items-center gap-2">
+                <button
+                  type="button"
+                  className="btn btn-sm p-0 border-0"
+                  onClick={row.getToggleExpandedHandler()}
+                  aria-label={
+                    row.getIsExpanded()
+                      ? "Collapse customer ledger"
+                      : "Expand customer ledger"
+                  }
+                >
+                  <i
+  className={
+    row.getIsExpanded()
+      ? "ri-arrow-down-s-line"
+      : "ri-arrow-right-s-line"
+  }
+  style={{
+    fontSize: "18px",
+    // color: "#c68e54",
+  }}
+/>
+                </button>
+                <div>
+                  <div className="fw-semibold">
+                    {row.original.cusname || "-"}
+                  </div>
+                  <small className="text-muted">
+                    {row.original.cuscode || "-"}
+                  </small>
+                </div>
               </div>
-              <small className="text-muted">
-                {row.original.cuscode || "-"}
-              </small>
-            </div>
-           </div> 
             </InsightCell>
           ),
         },
@@ -284,6 +302,9 @@ const ReceivablesAgeingTable = ({
       //     <InsightCell
       //       id={`insight-account-${info.row.index}`}
       //       insight={info.row.original.action_insight}
+      //       supplierName={info.row.original.cusname}
+      //       supplierCode={info.row.original.cuscode}
+      //       balance={info.row.original.total_balance}
       //     >
       //       {info.getValue() || "-"}
       //     </InsightCell>
@@ -299,6 +320,8 @@ const ReceivablesAgeingTable = ({
             customerName={info.row.original.cusname}
             customerCode={info.row.original.cuscode}
             balance={info.row.original.total_balance}
+            lastInvoiceDate={info.row.original.last_invoice_date}
+            lastPaymentDate={info.row.original.last_payment_date}
           >
             <span className="fw-bold text-caramel">
               {formatAmount(info.getValue())}
@@ -306,38 +329,117 @@ const ReceivablesAgeingTable = ({
           </InsightCell>
         ),
       }),
-
-      columnHelper.accessor("last_invoice_date", {
+      columnHelper.accessor("current_0_30", {
         header: () => (
           <div className="d-flex align-items-center gap-2">
-            <span>LastInvDate</span>
+            <span>0-30 Days</span>
             <Badge className="bg-caramel-subtle text-caramel" pill>
               Soon
             </Badge>
           </div>
         ),
         cell: () => (
-          <div className="bg-light text-muted rounded px-2 py-1 ">
+          <div className="bg-light text-muted rounded px-2 py-1">
             <span className="small">Coming Soon</span>
           </div>
         ),
       }),
 
-      columnHelper.accessor("last_payment_date", {
+      columnHelper.accessor("days_31_60", {
         header: () => (
           <div className="d-flex align-items-center gap-2">
-            <span>LastPaymentDate</span>
+            <span>31-60 Days</span>
             <Badge className="bg-caramel-subtle text-caramel" pill>
               Soon
             </Badge>
           </div>
         ),
         cell: () => (
-          <div className="bg-light text-muted rounded px-2 py-1 ">
+          <div className="bg-light text-muted rounded px-2 py-1">
             <span className="small">Coming Soon</span>
           </div>
         ),
       }),
+
+      columnHelper.accessor("days_61_90", {
+        header: () => (
+          <div className="d-flex align-items-center gap-2">
+            <span>61-90 Days</span>
+            <Badge className="bg-caramel-subtle text-caramel" pill>
+              Soon
+            </Badge>
+          </div>
+        ),
+        cell: () => (
+          <div className="bg-light text-muted rounded px-2 py-1">
+            <span className="small">Coming Soon</span>
+          </div>
+        ),
+      }),
+
+      columnHelper.accessor("days_91_120", {
+        header: () => (
+          <div className="d-flex align-items-center gap-2">
+            <span>91-120 Days</span>
+            <Badge className="bg-caramel-subtle text-caramel" pill>
+              Soon
+            </Badge>
+          </div>
+        ),
+        cell: () => (
+          <div className="bg-light text-muted rounded px-2 py-1">
+            <span className="small">Coming Soon</span>
+          </div>
+        ),
+      }),
+
+      columnHelper.accessor("over_120", {
+        header: () => (
+          <div className="d-flex align-items-center gap-2">
+            <span>Over 120 Days</span>
+            <Badge className="bg-caramel-subtle text-caramel" pill>
+              Soon
+            </Badge>
+          </div>
+        ),
+        cell: () => (
+          <div className="bg-light text-muted rounded px-2 py-1">
+            <span className="small">Coming Soon</span>
+          </div>
+        ),
+      }),
+
+      // columnHelper.accessor("last_invoice_date", {
+      //   header: () => (
+      //     <div className="d-flex align-items-center gap-2">
+      //       <span>LastInvDate</span>
+      //       <Badge className="bg-caramel-subtle text-caramel" pill>
+      //         Soon
+      //       </Badge>
+      //     </div>
+      //   ),
+      //   cell: () => (
+      //     <div className="bg-light text-muted rounded px-2 py-1 ">
+      //       <span className="small">Coming Soon</span>
+      //     </div>
+      //   ),
+      // }),
+
+      // columnHelper.accessor("last_payment_date", {
+      //   header: () => (
+      //     <div className="d-flex align-items-center gap-2">
+      //       <span>LastPaymentDate</span>
+      //       <Badge className="bg-caramel-subtle text-caramel" pill>
+      //         Soon
+      //       </Badge>
+      //     </div>
+      //   ),
+      //   cell: () => (
+      //     <div className="bg-light text-muted rounded px-2 py-1 ">
+      //       <span className="small">Coming Soon</span>
+      //     </div>
+      //   ),
+      // }),
 
       columnHelper.accessor("risk", {
         header: () => (
@@ -516,7 +618,7 @@ const today = new Date().toISOString().split("T")[0];
   isColumnFilter={false}
   customPageSize={10}
   pageSizeOptions={[5, 10, 20, 30, 50]}
-  searchInputWidth="450px"
+  searchInputWidth="550px"
   SearchPlaceholder="Search customers..."
   showPagination={true}
   showPageSize={true}
