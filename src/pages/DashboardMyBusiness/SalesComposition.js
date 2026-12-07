@@ -213,7 +213,10 @@ const SalesComposition = () => {
     <Card className="card-height-100" id="sales-composition-card">
       <CardHeader className="border-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>
-          <h4 className="card-title mb-0">Sales Composition &amp; Aging</h4>
+          <h4 className="card-title mb-0">
+            Sales Composition 
+            {/* &amp; Aging */}
+            </h4>
           <small className="text-muted">
             Net sales (incl. VAT):{" "}
             <strong className="text-primary">{formatCurrency(composition.netTotalIncl, "KES", 0)}</strong> ·{" "}
@@ -235,7 +238,7 @@ const SalesComposition = () => {
                 Sales &amp; Collections
               </NavLink>
             </NavItem>
-            <NavItem>
+            {/* <NavItem>
               <NavLink
                 href="#"
                 className={`py-1 px-2 ${activeTab === "aging" ? "active" : "text-muted"}`}
@@ -246,7 +249,7 @@ const SalesComposition = () => {
               >
                 Aging Drill-down
               </NavLink>
-            </NavItem>
+            </NavItem> */}
           </Nav>
           <CardExportButtons
             onExport={handleExportExcel}
