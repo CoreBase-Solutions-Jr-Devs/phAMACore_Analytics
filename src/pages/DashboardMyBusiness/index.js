@@ -9,7 +9,7 @@ import Widgets from "./Widgets";
 import RevenueExpenses from "./RevenueExpenses";
 import StockPurchases from "./StockPurchases";
 import SalesComposition from "./SalesComposition";
-import ReceivablesAgeing from "./ReceivablesAgeing";
+// import ReceivablesAgeing from "./ReceivablesAgeing";
 import StockMovements from "./StockMovements";
 import SalesCollection from "./SalesCollection";
 import { applyFilters } from "../../slices/dashboardMyBusiness/reducer";

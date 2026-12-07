@@ -254,7 +254,7 @@ const SalesComposition = () => {
           <CardExportButtons
             onExport={handleExportExcel}
             targetId="sales-composition-card"
-            title="Sales Composition and Aging"
+            title="Sales Composition and Collections"
           />
         </div>
       </CardHeader>
@@ -582,10 +582,11 @@ const SalesComposition = () => {
 
         <div className="border-top px-0 pt-2 mt-3">
           <small className="text-muted">
-            Collections of prior invoices are reported separately from new period sales. Aging sourced {""}
+            Collections of prior invoices are reported separately from new period sales. 
+            {/* Aging sourced {""} */}
             {/* from{" "}
             <code>PowerBIAccountBalance</code>  */}
-            as at {appliedFilters.endDate}.
+            {/* as at {appliedFilters.endDate}. */}
           </small>
         </div>
 
