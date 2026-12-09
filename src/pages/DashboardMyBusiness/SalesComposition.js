@@ -345,7 +345,7 @@ const SalesComposition = () => {
                           tabIndex={0}
                           {...getCellTooltipHandlers("Incl. VAT", formatCompact(composition.cash.incl))}
                         >
-                          {formatCompact(composition.cash.incl)}
+                          {composition.cash.incl}
                         </td>
                         <td
                           className="text-end text-truncate"
@@ -376,7 +376,7 @@ const SalesComposition = () => {
                           tabIndex={0}
                           {...getCellTooltipHandlers("Incl. VAT", formatCompact(composition.account.incl))}
                         >
-                          {formatCompact(composition.account.incl)}
+                          {composition.account.incl}
                         </td>
                         <td
                           className="text-end text-truncate"
@@ -407,7 +407,7 @@ const SalesComposition = () => {
                           tabIndex={0}
                           {...getCellTooltipHandlers("Incl. VAT", formatCompact(composition.creditNotes.incl))}
                         >
-                          {formatCompact(composition.creditNotes.incl)}
+                          {composition.creditNotes.incl}
                         </td>
                         <td className="text-end text-muted text-truncate">—</td>
                       </tr>
@@ -438,8 +438,8 @@ const SalesComposition = () => {
                 {agingSummary.grandTotal > 0 && (
                   <span>
                     Open Insurer Bal:{" "}
-                    <strong className="text-primary">{formatCompact(agingSummary.insurerTotal)}</strong> · Other Accts:{" "}
-                    <strong className="text-body">{formatCompact(agingSummary.otherAcctTotal)}</strong>
+                    <strong className="text-primary">{agingSummary.insurerTotal}</strong> · Other Accts:{" "}
+                    <strong className="text-body">{agingSummary.otherAcctTotal}</strong>
                   </span>
                 )}
               </div>
