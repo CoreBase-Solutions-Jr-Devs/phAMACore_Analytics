@@ -2,6 +2,14 @@ import { createSlice } from "@reduxjs/toolkit";
 import { computeDateRangeValues } from "../dashboardMyBusiness/reducer";
 import { DEFAULT_DATE_RANGE } from "../../pages/utils/dateHelper";
 import { fetchVATBranches, fetchVATBreakdownData } from "./thunk";
+import { getErrorMessage } from "../../pages/utils/errorHelper";
+
+const emptyVatErrors = () => ({
+  summary: null,
+  monthly: null,
+  byTaxCode: null,
+  byBranch: null,
+});
 
 const defaultFilters = () => {
   const { startDate, endDate } = computeDateRangeValues(DEFAULT_DATE_RANGE);
@@ -19,6 +27,7 @@ const initialState = {
   errorBranches: null,
 
   vatBreakdown: { summary: [], monthly: [], byTaxCode: [], byBranch: [] },
+  vatErrors: emptyVatErrors(),
   loadingVATBreakdown: false,
   errorVATBreakdown: null,
   latestRequestId: null,
@@ -67,31 +76,41 @@ const dashboardVATBreakdownSlice = createSlice({
       })
       .addCase(fetchVATBranches.rejected, (state, action) => {
         state.loadingBranches = false;
-        state.errorBranches = action.payload || action.error?.message || "Failed to load branches";
+        state.errorBranches = getErrorMessage(
+          action.payload || action.error,
+          "Failed to load branches"
+        );
       })
 
       // VAT Breakdown Data (guarded by requestId so older in-flight responses cannot overwrite newer filters)
       .addCase(fetchVATBreakdownData.pending, (state, action) => {
         state.loadingVATBreakdown = true;
         state.errorVATBreakdown = null;
+        state.vatErrors = emptyVatErrors();
         state.latestRequestId = action.meta.requestId;
       })
       .addCase(fetchVATBreakdownData.fulfilled, (state, action) => {
         if (state.latestRequestId !== action.meta.requestId) return;
         state.loadingVATBreakdown = false;
-        state.vatBreakdown = action.payload || {
-          summary: [],
-          monthly: [],
-          byTaxCode: [],
-          byBranch: [],
+        const payload = action.payload || {};
+        state.vatBreakdown = {
+          summary: Array.isArray(payload.summary) ? payload.summary : [],
+          monthly: Array.isArray(payload.monthly) ? payload.monthly : [],
+          byTaxCode: Array.isArray(payload.byTaxCode) ? payload.byTaxCode : [],
+          byBranch: Array.isArray(payload.byBranch) ? payload.byBranch : [],
         };
+        state.vatErrors = payload.errors || emptyVatErrors();
         state.lastFetchedAt = new Date().toISOString();
       })
       .addCase(fetchVATBreakdownData.rejected, (state, action) => {
         if (state.latestRequestId !== action.meta.requestId || action.meta.aborted) return;
         state.loadingVATBreakdown = false;
-        state.errorVATBreakdown =
-          action.payload || action.error?.message || "Failed to load VAT breakdown data";
+        state.vatBreakdown = { summary: [], monthly: [], byTaxCode: [], byBranch: [] };
+        state.vatErrors = emptyVatErrors();
+        state.errorVATBreakdown = getErrorMessage(
+          action.payload || action.error,
+          "Failed to load VAT breakdown data"
+        );
       });
   },
 });

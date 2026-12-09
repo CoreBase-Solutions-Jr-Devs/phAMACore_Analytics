@@ -7,6 +7,7 @@ import { cleanBranchName, getCachedBranchName, getCachedBranchesMap, saveCachedB
 import { getBranches } from "../../helpers/fakebackend_helper";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
 import FloatingTooltip from "../../Components/Common/FloatingTooltip";
+import { getErrorMessage } from "../utils/errorHelper";
 import TrendCardBody, { exportStamp, money } from "./TrendCardBody";
 import useTableCellTooltip from "./useTableCellTooltip";
 import { fetchStockConversionTrend } from "../../slices/dashboardMyBusiness/thunk";
@@ -413,7 +414,9 @@ const StockPurchases = () => {
                 ) : errorStockConversionByBranch ? (
                   <tr>
                     <td colSpan={6} className="text-center py-5 text-danger">
-                      {errorStockConversionByBranch}
+                      <i className="ri-error-warning-line fs-20 d-block mb-1" />
+                      <div className="fw-medium">Failed to load branch stock conversion</div>
+                      <small>{getErrorMessage(errorStockConversionByBranch)}</small>
                     </td>
                   </tr>
                 ) : !displayedBranchRows.length ? (

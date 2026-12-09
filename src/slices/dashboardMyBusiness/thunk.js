@@ -11,6 +11,7 @@ import {
 } from "../../helpers/fakebackend_helper";
 import { getMonthlyRanges } from "../../pages/utils/dateHelper";
 import { toList, pick, num, metric } from "../../pages/utils/apiRow";
+import { getErrorMessage } from "../../pages/utils/errorHelper";
 
 // GET INVENTORY PROFIT SUMMARY USER / METRICS
 export const getInventoryProfitSummaryUser = createAsyncThunk(
@@ -21,8 +22,7 @@ export const getInventoryProfitSummaryUser = createAsyncThunk(
       return response.data ?? response;
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data ||
-        error.message || "Failed to fetch inventory profit summary!"
+        getErrorMessage(error, "Failed to fetch inventory profit summary!")
       );
     }
   }
@@ -37,8 +37,7 @@ export const getAccountBalance = createAsyncThunk(
       return response.data ?? response;
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data ||
-        error.message || "Failed to fetch account balance!"
+        getErrorMessage(error, "Failed to fetch account balance!")
       );
     }
   }
@@ -59,8 +58,7 @@ export const getCashbookSummary = createAsyncThunk(
       return response.data ?? response;
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.response?.data ||
-        error.message || "Failed to fetch cashbook summary!"
+        getErrorMessage(error, "Failed to fetch cashbook summary!")
       );
     }
   }
@@ -134,7 +132,7 @@ export const fetchMonthlyTrend = createAsyncThunk(
       };
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch monthly trend!"
+        getErrorMessage(error, "Failed to fetch monthly trend!")
       );
     }
   }
@@ -150,7 +148,7 @@ export const fetchSalesByType = createAsyncThunk(
       return toList(await getKPISalesTransactionsApi(params));
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch sales by type!"
+        getErrorMessage(error, "Failed to fetch sales by type!")
       );
     }
   }
@@ -167,7 +165,7 @@ export const fetchStockConversionTrend = createAsyncThunk(
       return toList(await getStockConversionTrendApi(params));
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch stock conversion trend!"
+        getErrorMessage(error, "Failed to fetch stock conversion trend!")
       );
     }
   }
@@ -186,7 +184,7 @@ export const fetchOutputVATAnalysis = createAsyncThunk(
       return toList(await getOutputVATAnalysisApi(params));
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch output VAT analysis!"
+        getErrorMessage(error, "Failed to fetch output VAT analysis!")
       );
     }
   }
@@ -201,17 +199,32 @@ export const fetchVATBreakdown = createAsyncThunk(
       const resolvedBranch = branchcode ?? branch;
       if (resolvedBranch) base.branchcode = resolvedBranch;
       if (TaxCode) base.TaxCode = TaxCode;
-      const safe = (p) => p.then(toList).catch(() => []);
-      const [summary, monthly, byTaxCode, byBranch] = await Promise.all([
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "SUMMARY" })),
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "MONTHLY" })),
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "TAX_CODE" })),
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "BRANCH" })),
+      const [summaryRes, monthlyRes, taxCodeRes, branchRes] = await Promise.allSettled([
+        getOutputVATAnalysisApi({ ...base, GroupBy: "SUMMARY" }),
+        getOutputVATAnalysisApi({ ...base, GroupBy: "MONTHLY" }),
+        getOutputVATAnalysisApi({ ...base, GroupBy: "TAX_CODE" }),
+        getOutputVATAnalysisApi({ ...base, GroupBy: "BRANCH" }),
       ]);
-      return { summary, monthly, byTaxCode, byBranch };
+      const unwrap = (res, fallback) =>
+        res.status === "fulfilled"
+          ? { data: toList(res.value), error: null }
+          : { data: [], error: getErrorMessage(res.reason, fallback) };
+      const summary = unwrap(summaryRes, "Failed to load VAT summary");
+      const monthly = unwrap(monthlyRes, "Failed to load monthly VAT trend");
+      const byTaxCode = unwrap(taxCodeRes, "Failed to load VAT breakdown by tax code");
+      const byBranch = unwrap(branchRes, "Failed to load VAT breakdown by branch");
+      if (summary.error && monthly.error && byTaxCode.error && byBranch.error) {
+        return rejectWithValue(summary.error || "Failed to fetch VAT breakdown!");
+      }
+      return {
+        summary: summary.data,
+        monthly: monthly.data,
+        byTaxCode: byTaxCode.data,
+        byBranch: byBranch.data,
+      };
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch VAT breakdown!"
+        getErrorMessage(error, "Failed to fetch VAT breakdown!")
       );
     }
   }
@@ -233,7 +246,7 @@ export const fetchStockConversionByBranch = createAsyncThunk(
       return toList(await getStockConversionTrendApi(params));
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch branch stock conversion!"
+        getErrorMessage(error, "Failed to fetch branch stock conversion!")
       );
     }
   }
@@ -256,7 +269,7 @@ export const fetchBranchProfitability = createAsyncThunk(
       return toList(await getInventoryProfitSummaryUserApi(params));
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch branch profitability!"
+        getErrorMessage(error, "Failed to fetch branch profitability!")
       );
     }
   }
@@ -279,7 +292,7 @@ export const fetchCustomerAging = createAsyncThunk(
       return toList(await getAccountBalanceApi(params));
     } catch (error) {
       return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch customer aging!"
+        getErrorMessage(error, "Failed to fetch customer aging!")
       );
     }
   }

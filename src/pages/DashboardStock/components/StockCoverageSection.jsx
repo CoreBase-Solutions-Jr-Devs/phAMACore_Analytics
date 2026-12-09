@@ -8,6 +8,7 @@ import {
     transformStockVsMovement,
 } from "../Charts/Custom/util/chartTransforms";
 import { getLookbackDays } from "../../utils/StockInventoryUtils";
+import { getErrorMessage } from "../../utils/errorHelper";
 
 const MAX_ROWS = 50;
 
@@ -246,11 +247,12 @@ const StockCoverageSection = ({
         );
     }
 
-    if (errorMsg && !activeRows.length) {
+    if (errorMsg) {
         return (
-            <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger" style={{ minHeight: "260px" }}>
+            <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger px-3" style={{ minHeight: "260px" }}>
                 <i className="ri-error-warning-line display-6 mb-2"></i>
-                <small>{String(errorMsg)}</small>
+                <div className="fw-medium mb-1">Failed to load stock coverage data</div>
+                <small>{getErrorMessage(errorMsg)}</small>
             </div>
         );
     }

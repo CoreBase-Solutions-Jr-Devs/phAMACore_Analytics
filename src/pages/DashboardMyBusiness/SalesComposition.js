@@ -5,6 +5,7 @@ import CardExportButtons from "../../Components/Common/CardExportButtons";
 import FloatingTooltip from "../../Components/Common/FloatingTooltip";
 import useTableCellTooltip from "./useTableCellTooltip";
 import { exportToExcel } from "../../helpers/export_helper";
+import { getErrorMessage } from "../utils/errorHelper";
 import { exportStamp, money } from "./TrendCardBody";
 import { formatCompact, formatCurrency, formatNumber } from "../utils/formatHelper";
 import { pick, num, metric } from "../utils/apiRow";
@@ -42,6 +43,7 @@ const SalesComposition = () => {
     cashbookSummary = [],
     cashbookSummaryMetrics = [],
     loadingCashbookSummary,
+    errorCashbookSummary,
     customerAging = [],
     loadingCustomerAging,
     errorCustomerAging,
@@ -268,7 +270,11 @@ const SalesComposition = () => {
                 <span className="text-muted">Loading sales composition...</span>
               </div>
             ) : errorSalesByType ? (
-              <div className="text-center py-5 text-danger">{errorSalesByType}</div>
+              <div className="text-center py-5 text-danger">
+                <i className="ri-error-warning-line fs-24 d-block mb-1" />
+                <div className="fw-medium">Failed to load sales composition</div>
+                <small>{getErrorMessage(errorSalesByType)}</small>
+              </div>
             ) : (
               <>
                 {/* Stacked Composition Bar */}
@@ -424,25 +430,36 @@ const SalesComposition = () => {
                   <span className="fw-semibold fs-13">Debt &amp; Customer Collections</span>
                   <span className="badge bg-info-subtle text-info ms-2 fs-11">Separate from New Sales</span>
                 </div>
-                <strong className="text-info fs-15">
-                  {loadingCashbookSummary ? "..." : formatCurrency(collections.total, "KES", 0)}
+                <strong className={`fs-15 ${errorCashbookSummary ? "text-danger" : "text-info"}`}>
+                  {loadingCashbookSummary
+                    ? "..."
+                    : errorCashbookSummary
+                    ? "Error loading"
+                    : formatCurrency(collections.total, "KES", 0)}
                 </strong>
               </div>
-              <div className="d-flex flex-wrap gap-3 fs-12 text-muted">
-                <span>
-                  Allocated: <strong className="text-body">{formatNumber(collections.allocated)}</strong>
-                </span>
-                <span>
-                  Unallocated: <strong className="text-warning">{formatNumber(collections.unallocated)}</strong>
-                </span>
-                {agingSummary.grandTotal > 0 && (
+              {errorCashbookSummary ? (
+                <div className="text-danger fs-12 d-flex align-items-center gap-1">
+                  <i className="ri-error-warning-line" />
+                  <span>{getErrorMessage(errorCashbookSummary, "Failed to load collections summary")}</span>
+                </div>
+              ) : (
+                <div className="d-flex flex-wrap gap-3 fs-12 text-muted">
                   <span>
-                    Open Insurer Bal:{" "}
-                    <strong className="text-primary">{agingSummary.insurerTotal}</strong> · Other Accts:{" "}
-                    <strong className="text-body">{agingSummary.otherAcctTotal}</strong>
+                    Allocated: <strong className="text-body">{formatNumber(collections.allocated)}</strong>
                   </span>
-                )}
-              </div>
+                  <span>
+                    Unallocated: <strong className="text-warning">{formatNumber(collections.unallocated)}</strong>
+                  </span>
+                  {agingSummary.grandTotal > 0 && (
+                    <span>
+                      Open Insurer Bal:{" "}
+                      <strong className="text-primary">{agingSummary.insurerTotal}</strong> · Other Accts:{" "}
+                      <strong className="text-body">{agingSummary.otherAcctTotal}</strong>
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         ) : (
@@ -453,7 +470,11 @@ const SalesComposition = () => {
                 <span className="text-muted">Loading receivables aging...</span>
               </div>
             ) : errorCustomerAging ? (
-              <div className="text-center py-5 text-danger">{errorCustomerAging}</div>
+              <div className="text-center py-5 text-danger">
+                <i className="ri-error-warning-line fs-24 d-block mb-1" />
+                <div className="fw-medium">Failed to load receivables aging</div>
+                <small>{getErrorMessage(errorCustomerAging)}</small>
+              </div>
             ) : (
               <>
                 {/* Clickable Aging Bucket Pills */}

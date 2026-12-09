@@ -9,6 +9,7 @@ import {
     getLookbackDays,
     sortSlowMovingRows,
 } from "../../utils/StockInventoryUtils";
+import { getErrorMessage } from "../../utils/errorHelper";
 
 const MAX_ROWS = 100;
 
@@ -123,11 +124,12 @@ const SlowMovingStock = ({
     if (errorSlowMovingStock) {
         return (
             <div
-                className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger"
+                className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger px-3"
                 style={{ minHeight: "180px" }}
             >
                 <i className="ri-error-warning-line display-6 mb-2"></i>
-                <small>{errorSlowMovingStock}</small>
+                <div className="fw-medium mb-1">Failed to load slow moving stock</div>
+                <small>{getErrorMessage(errorSlowMovingStock)}</small>
             </div>
         );
     }

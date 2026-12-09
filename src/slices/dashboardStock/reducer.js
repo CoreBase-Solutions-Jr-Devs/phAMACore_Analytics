@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { fetchBatchExpiry, fetchBatchExpiryNeo, fetchBranches, fetchDailyClosingStock, fetchKPICriticalStockouts, fetchKPIImbalances, fetchKPIItemMovement, fetchKPISalesTransactions, fetchKPISlowMovingStock, fetchKPIStockHealth, fetchKPIStockVsMovement, fetchKPITotalStockValueByBranch, fetchStockInventoryKPIs, fetchStockMovements, fetchKPISellThroughAnalysis, fetchKPIBranchOrderFillRate, fetchKPIBranchTransfers } from "./thunk";
 import { saveCachedBranches, cleanBranchName, getActiveBranch } from "../../helpers/branch_helper";
 import { DEFAULT_DATE_RANGE } from "../../pages/utils/dateHelper";
+import { getErrorMessage } from "../../pages/utils/errorHelper";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
 const getMonthToYesterdayBounds = () => {
@@ -314,16 +315,17 @@ const StockInventorySlice = createSlice({
 
       .addCase(fetchStockMovements.rejected, (state, action) => {
         state.loadingMovements = false;
-        state.errorMovements =
-          action.payload ||
-          action.payload?.error ||
-          action.error ||
-          null;
+        state.stockMovements = [];
+        state.errorMovements = getErrorMessage(
+          action.payload || action.error,
+          "Failed to load stock movements"
+        );
       });
 
     builder.addCase(fetchStockInventoryKPIs.rejected, (state, action) => {
-      state.errorStock = action.payload || "Failed to fetch stock/inventory KPIs!";
-      state.errorMovements = action.payload || "Failed to fetch inventory/stock KPIs!";
+      const msg = getErrorMessage(action.payload || action.error, "Failed to fetch stock/inventory KPIs!");
+      state.errorStock = msg;
+      state.errorMovements = msg;
     });
 
     builder.addCase(fetchBatchExpiry.pending, (state) => {
@@ -336,7 +338,11 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchBatchExpiry.rejected, (state, action) => {
         state.loadingBatchExpiry = false;
-        state.errorBatchExpiry = action.payload || action.payload?.error || action.error || null;
+        state.batchExpiry = [];
+        state.errorBatchExpiry = getErrorMessage(
+          action.payload || action.error,
+          "Failed to load batch expiry data"
+        );
       });
 
     builder.addCase(fetchBatchExpiryNeo.pending, (state) => {
@@ -349,7 +355,11 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchBatchExpiryNeo.rejected, (state, action) => {
         state.loadingBatchExpiryNeo = false;
-        state.errorBatchExpiryNeo = action.payload || action.payload?.error || action.error || null;
+        state.batchExpiryNeo = [];
+        state.errorBatchExpiryNeo = getErrorMessage(
+          action.payload || action.error,
+          "Failed to load batch expiry records"
+        );
       });
 
     builder.addCase(fetchBranches.pending, (state) => {
@@ -369,11 +379,10 @@ const StockInventorySlice = createSlice({
 
       .addCase(fetchBranches.rejected, (state, action) => {
         state.loadingBranches = false;
-
-        state.errorBranches =
-          action.payload ||
-          action.error?.message ||
-          null;
+        state.errorBranches = getErrorMessage(
+          action.payload || action.error,
+          "Failed to load branches"
+        );
       });
 
     builder
@@ -387,8 +396,11 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchKPITotalStockValueByBranch.rejected, (state, action) => {
         state.loadingTotalStockValueByBranch = false;
-        state.errorTotalStockValueByBranch = action.payload?.message || action.payload ||
-          action.error?.message || "Failed to fetch total stock value by branch!";
+        state.totalStockValueByBranch = [];
+        state.errorTotalStockValueByBranch = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch total stock value by branch"
+        );
       });
 
     builder
@@ -402,11 +414,11 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchKPIStockHealth.rejected, (state, action) => {
         state.loadingStockHealth = false;
-        state.errorStockHealth =
-          action.payload?.message ||
-          action.payload ||
-          action.error?.message ||
-          "Failed to fetch stock health KPI!";
+        state.stockHealth = [];
+        state.errorStockHealth = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch stock health KPI"
+        );
       });
 
     builder
@@ -421,11 +433,10 @@ const StockInventorySlice = createSlice({
       .addCase(fetchKPICriticalStockouts.rejected, (state, action) => {
         state.loadingCriticalStockouts = false;
         state.criticalStockouts = [];
-        state.errorCriticalStockouts =
-          action.payload?.message ||
-          action.payload ||
-          action.error?.message ||
-          "Failed to fetch critical stockouts!";
+        state.errorCriticalStockouts = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch critical stockouts"
+        );
       });
 
     builder
@@ -440,11 +451,10 @@ const StockInventorySlice = createSlice({
       .addCase(fetchKPISlowMovingStock.rejected, (state, action) => {
         state.loadingSlowMovingStock = false;
         state.slowMovingStock = [];
-        state.errorSlowMovingStock =
-          action.payload?.message ||
-          action.payload ||
-          action.error?.message ||
-          "Failed to fetch slow moving stock!";
+        state.errorSlowMovingStock = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch slow moving stock"
+        );
       });
 
     builder
@@ -459,11 +469,10 @@ const StockInventorySlice = createSlice({
       .addCase(fetchKPIImbalances.rejected, (state, action) => {
         state.loadingImbalances = false;
         state.imbalances = [];
-        state.errorImbalances =
-          action.payload?.message ||
-          action.payload ||
-          action.error?.message ||
-          "Failed to fetch branch imbalances!";
+        state.errorImbalances = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch branch imbalances"
+        );
       });
 
     builder
@@ -478,11 +487,10 @@ const StockInventorySlice = createSlice({
       .addCase(fetchKPIStockVsMovement.rejected, (state, action) => {
         state.loadingStockVsMovement = false;
         state.stockVsMovement = [];
-        state.errorStockVsMovement =
-          action.payload?.message ||
-          action.payload ||
-          action.error?.message ||
-          "Failed to fetch stock vs movement!";
+        state.errorStockVsMovement = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch stock vs movement"
+        );
       });
 
     builder
@@ -497,11 +505,10 @@ const StockInventorySlice = createSlice({
       .addCase(fetchKPIItemMovement.rejected, (state, action) => {
         state.loadingItemMovement = false;
         state.itemMovement = [];
-        state.errorItemMovement =
-          action.payload?.message ||
-          action.payload ||
-          action.error?.message ||
-          "Failed to fetch item movement!";
+        state.errorItemMovement = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch item movement"
+        );
       });
 
     builder
@@ -521,9 +528,11 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchKPISalesTransactions.rejected, (state, action) => {
         state.loadingKPISalesTransactions = false;
-        state.errorKPISalesTransactions =
-          action.payload?.message || action.payload ||
-          action.error?.message || "Failed to fetch sales transactions KPI!";
+        state.kpiSalesTransactions = [];
+        state.errorKPISalesTransactions = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch sales transactions KPI"
+        );
       });
 
     // Sell-Through Analysis
@@ -553,9 +562,14 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchKPISellThroughAnalysis.rejected, (state, action) => {
         state.loadingSellThroughAnalysis = false;
-        state.errorSellThroughAnalysis =
-          action.payload?.message || action.payload ||
-          action.error?.message || "Failed to fetch sell-through analysis KPI!";
+        const groupBy = String(action.meta?.arg?.GroupBy || action.meta?.arg?.groupBy || "").toUpperCase();
+        if (groupBy === "RECEIPT_BATCH") state.sellThroughReceiptBatch = [];
+        else if (groupBy === "SKU_SUMMARY") state.sellThroughSkuSummary = [];
+        else if (groupBy === "DEPLETION_DRILLDOWN") state.sellThroughDepletionDrillDown = [];
+        state.errorSellThroughAnalysis = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch sell-through analysis"
+        );
       });
 
     // Branch Order Fill Rate
@@ -588,9 +602,15 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchKPIBranchOrderFillRate.rejected, (state, action) => {
         state.loadingBranchOrderFillRate = false;
-        state.errorBranchOrderFillRate =
-          action.payload?.message || action.payload ||
-          action.error?.message || "Failed to fetch branch order fill rate KPI!";
+        const groupBy = String(action.meta?.arg?.GroupBy || action.meta?.arg?.groupBy || "").toUpperCase();
+        if (groupBy === "SUMMARY") state.branchOrderFillRateSummary = [];
+        else if (groupBy === "BRANCH_OFR") state.branchOrderFillRateByBranch = [];
+        else if (groupBy === "ORDER_DRILLDOWN") state.branchOrderFillRateDrilldown = [];
+        else if (groupBy === "TOP_SHORTAGES") state.branchOrderFillRateTopShortages = [];
+        state.errorBranchOrderFillRate = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch branch order fill rate"
+        );
       });
 
     // Branch Transfers
@@ -632,9 +652,18 @@ const StockInventorySlice = createSlice({
       })
       .addCase(fetchKPIBranchTransfers.rejected, (state, action) => {
         state.loadingBranchTransfers = false;
-        state.errorBranchTransfers =
-          action.payload?.message || action.payload ||
-          action.error?.message || "Failed to fetch branch transfers KPI!";
+        const groupBy = String(action.meta?.arg?.GroupBy || action.meta?.arg?.groupBy || "").toUpperCase();
+        if (groupBy === "SUMMARY") state.branchTransfersSummary = [];
+        else if (groupBy === "BRANCH_BALANCE") state.branchTransfersBalance = [];
+        else if (groupBy === "CORRIDOR") state.branchTransfersCorridor = [];
+        else if (groupBy === "IN_TRANSIT") state.branchTransfersInTransit = [];
+        else if (groupBy === "TOP_SKUS") state.branchTransfersTopSkus = [];
+        else if (groupBy === "DRILLDOWN") state.branchTransfersDrilldown = [];
+        else if (groupBy === "DEST_STOCK_AGING") state.branchTransfersDestStockAging = [];
+        state.errorBranchTransfers = getErrorMessage(
+          action.payload || action.error,
+          "Failed to fetch branch transfers"
+        );
       });
   },
 });

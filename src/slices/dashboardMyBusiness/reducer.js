@@ -13,6 +13,7 @@ import {
   fetchCustomerAging,
 } from "./thunk";
 import { DEFAULT_DATE_RANGE } from "../../pages/utils/dateHelper";
+import { getErrorMessage } from "../../pages/utils/errorHelper";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
 
@@ -253,8 +254,14 @@ const DashboardMyBusinessSlice = createSlice({
       .addCase(getInventoryProfitSummaryUser.rejected, (state, action) => {
         state.loading = false;
         state.loadingProfitSummary = false;
-        state.error = action.payload || action.error?.message || "Failed to fetch inventory profit summary";
-        state.errorProfitSummary = action.payload || action.error?.message || "Failed to fetch inventory profit summary";
+        state.inventoryProfitSummaryUser = [];
+        const groupBy = (action.meta?.arg?.GroupBy || action.meta?.arg?.groupBy || "USER").toUpperCase();
+        if (groupBy === "SUMMARY") {
+          state.profitSummaryMetrics = [];
+        }
+        const msg = getErrorMessage(action.payload || action.error, "Failed to fetch inventory profit summary");
+        state.error = msg;
+        state.errorProfitSummary = msg;
       })
 
       // ACCOUNT BALANCE
@@ -272,8 +279,10 @@ const DashboardMyBusinessSlice = createSlice({
       .addCase(getAccountBalance.rejected, (state, action) => {
         state.loading = false;
         state.loadingAccountBalance = false;
-        state.error = action.payload || action.error?.message || "Failed to fetch account balance";
-        state.errorAccountBalance = action.payload || action.error?.message || "Failed to fetch account balance";
+        state.accountBalance = [];
+        const msg = getErrorMessage(action.payload || action.error, "Failed to fetch account balance");
+        state.error = msg;
+        state.errorAccountBalance = msg;
       })
 
       // CASHBOOK SUMMARY
@@ -297,8 +306,14 @@ const DashboardMyBusinessSlice = createSlice({
       .addCase(getCashbookSummary.rejected, (state, action) => {
         state.loading = false;
         state.loadingCashbookSummary = false;
-        state.error = action.payload || action.error?.message || "Failed to fetch cashbook summary";
-        state.errorCashbookSummary = action.payload || action.error?.message || "Failed to fetch cashbook summary";
+        state.cashbookSummary = [];
+        const groupBy = (action.meta?.arg?.GroupBy || action.meta?.arg?.groupBy || "SUMMARY").toUpperCase();
+        if (groupBy === "SUMMARY") {
+          state.cashbookSummaryMetrics = [];
+        }
+        const msg = getErrorMessage(action.payload || action.error, "Failed to fetch cashbook summary");
+        state.error = msg;
+        state.errorCashbookSummary = msg;
       })
 
       // MONTHLY TREND (requestId guard: a slower, older request must not overwrite a newer one)
@@ -317,7 +332,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.monthlyTrendRequestId !== action.meta.requestId) return;
         state.loadingMonthlyTrend = false;
         state.monthlyTrend = [];
-        state.errorMonthlyTrend = action.payload || action.error?.message || "Failed to fetch monthly trend";
+        state.errorMonthlyTrend = getErrorMessage(action.payload || action.error, "Failed to fetch monthly trend");
       })
 
       // SALES BY TYPE
@@ -335,7 +350,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.salesByTypeRequestId !== action.meta.requestId) return;
         state.loadingSalesByType = false;
         state.salesByType = [];
-        state.errorSalesByType = action.payload || action.error?.message || "Failed to fetch sales by type";
+        state.errorSalesByType = getErrorMessage(action.payload || action.error, "Failed to fetch sales by type");
       });
 
       // STOCK CONVERSION TREND
@@ -354,7 +369,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.stockConversionTrendRequestId !== action.meta.requestId) return;
         state.loadingStockConversionTrend = false;
         state.stockConversionTrend = [];
-        state.errorStockConversionTrend = action.payload || action.error?.message || "Failed to fetch stock conversion trend";
+        state.errorStockConversionTrend = getErrorMessage(action.payload || action.error, "Failed to fetch stock conversion trend");
       });
 
       // OUTPUT VAT ANALYSIS
@@ -373,7 +388,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.outputVATAnalysisRequestId !== action.meta.requestId) return;
         state.loadingOutputVATAnalysis = false;
         state.outputVATAnalysis = [];
-        state.errorOutputVATAnalysis = action.payload || action.error?.message || "Failed to fetch output VAT analysis";
+        state.errorOutputVATAnalysis = getErrorMessage(action.payload || action.error, "Failed to fetch output VAT analysis");
       })
 
       // STOCK CONVERSION BY BRANCH
@@ -391,7 +406,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.stockConversionByBranchRequestId !== action.meta.requestId) return;
         state.loadingStockConversionByBranch = false;
         state.stockConversionByBranch = [];
-        state.errorStockConversionByBranch = action.payload || action.error?.message || "Failed to fetch branch stock conversion";
+        state.errorStockConversionByBranch = getErrorMessage(action.payload || action.error, "Failed to fetch branch stock conversion");
       })
 
       // VAT BREAKDOWN BUNDLE
@@ -409,7 +424,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.vatBreakdownRequestId !== action.meta.requestId) return;
         state.loadingVATBreakdown = false;
         state.vatBreakdown = { summary: [], monthly: [], byTaxCode: [], byBranch: [] };
-        state.errorVATBreakdown = action.payload || action.error?.message || "Failed to fetch VAT breakdown";
+        state.errorVATBreakdown = getErrorMessage(action.payload || action.error, "Failed to fetch VAT breakdown");
       })
 
       // BRANCH PROFITABILITY
@@ -427,7 +442,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.branchProfitabilityRequestId !== action.meta.requestId) return;
         state.loadingBranchProfitability = false;
         state.branchProfitability = [];
-        state.errorBranchProfitability = action.payload || action.error?.message || "Failed to fetch branch profitability";
+        state.errorBranchProfitability = getErrorMessage(action.payload || action.error, "Failed to fetch branch profitability");
       })
 
       // SHARED CUSTOMER AGING (PowerBIAccountBalance Mode=AGING)
@@ -445,7 +460,7 @@ const DashboardMyBusinessSlice = createSlice({
         if (state.customerAgingRequestId !== action.meta.requestId) return;
         state.loadingCustomerAging = false;
         state.customerAging = [];
-        state.errorCustomerAging = action.payload || action.error?.message || "Failed to fetch customer aging";
+        state.errorCustomerAging = getErrorMessage(action.payload || action.error, "Failed to fetch customer aging");
       });
 
   },

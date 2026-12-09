@@ -6,6 +6,7 @@ import {
 import { getClientId } from "../../helpers/api_helper";
 import { cleanBranchName, saveCachedBranches } from "../../helpers/branch_helper";
 import { toList } from "../../pages/utils/apiRow";
+import { getErrorMessage } from "../../pages/utils/errorHelper";
 
 /**
  * Fetches available branches for the active environment (development / staging / production)
@@ -30,9 +31,7 @@ export const fetchVATBranches = createAsyncThunk(
       }
       return formatted;
     } catch (error) {
-      return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch branches"
-      );
+      return rejectWithValue(getErrorMessage(error, "Failed to fetch branches"));
     }
   }
 );
@@ -51,7 +50,13 @@ export const fetchVATBreakdownData = createAsyncThunk(
       const resolvedStart = StartDate ?? startDate;
       const resolvedEnd = EndDate ?? endDate;
       if (!resolvedStart || !resolvedEnd) {
-        return { summary: [], monthly: [], byTaxCode: [], byBranch: [] };
+        return {
+          summary: [],
+          monthly: [],
+          byTaxCode: [],
+          byBranch: [],
+          errors: { summary: null, monthly: null, byTaxCode: null, byBranch: null },
+        };
       }
 
       const base = {
@@ -68,19 +73,44 @@ export const fetchVATBreakdownData = createAsyncThunk(
         base.TaxCode = TaxCode;
       }
 
-      const safe = (promise) => promise.then(toList).catch(() => []);
-      const [summary, monthly, byTaxCode, byBranch] = await Promise.all([
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "SUMMARY" })),
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "MONTHLY" })),
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "TAX_CODE" })),
-        safe(getOutputVATAnalysisApi({ ...base, GroupBy: "BRANCH" })),
+      const [summaryRes, monthlyRes, taxCodeRes, branchRes] = await Promise.allSettled([
+        getOutputVATAnalysisApi({ ...base, GroupBy: "SUMMARY" }),
+        getOutputVATAnalysisApi({ ...base, GroupBy: "MONTHLY" }),
+        getOutputVATAnalysisApi({ ...base, GroupBy: "TAX_CODE" }),
+        getOutputVATAnalysisApi({ ...base, GroupBy: "BRANCH" }),
       ]);
 
-      return { summary, monthly, byTaxCode, byBranch };
+      const unwrap = (res, fallback) =>
+        res.status === "fulfilled"
+          ? { data: toList(res.value), error: null }
+          : { data: [], error: getErrorMessage(res.reason, fallback) };
+
+      const summary = unwrap(summaryRes, "Failed to load VAT summary");
+      const monthly = unwrap(monthlyRes, "Failed to load monthly VAT trend");
+      const byTaxCode = unwrap(taxCodeRes, "Failed to load VAT breakdown by tax code");
+      const byBranch = unwrap(branchRes, "Failed to load VAT breakdown by branch");
+
+      const allFailed =
+        summary.error && monthly.error && byTaxCode.error && byBranch.error;
+
+      if (allFailed) {
+        return rejectWithValue(summary.error || "Failed to load VAT breakdown data");
+      }
+
+      return {
+        summary: summary.data,
+        monthly: monthly.data,
+        byTaxCode: byTaxCode.data,
+        byBranch: byBranch.data,
+        errors: {
+          summary: summary.error,
+          monthly: monthly.error,
+          byTaxCode: byTaxCode.error,
+          byBranch: byBranch.error,
+        },
+      };
     } catch (error) {
-      return rejectWithValue(
-        error?.response?.data?.message || error?.message || "Failed to fetch VAT breakdown data"
-      );
+      return rejectWithValue(getErrorMessage(error, "Failed to load VAT breakdown data"));
     }
   }
 );

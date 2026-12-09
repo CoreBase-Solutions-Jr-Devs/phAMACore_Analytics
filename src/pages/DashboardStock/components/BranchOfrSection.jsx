@@ -6,6 +6,7 @@ import { fetchKPIBranchOrderFillRate } from "../../../slices/dashboardStock/thun
 import { cleanBranchName } from "../../../helpers/branch_helper";
 import { pick, num } from "../../utils/apiRow";
 import { formatAmount, formatNumber } from "../../utils/formatHelper";
+import { getErrorMessage } from "../../utils/errorHelper";
 
 const MAX_ROWS = 50;
 
@@ -158,10 +159,11 @@ const BranchOfrSection = ({ activeTab = "BRANCH_OFR", searchTerm = "", onFiltere
                     <Spinner size="sm" color="primary" className="mb-2" />
                     <small className="text-muted">Loading branch order fill rate data...</small>
                 </div>
-            ) : errorBranchOrderFillRate && !rows.length ? (
-                <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger" style={{ minHeight: "180px" }}>
+            ) : errorBranchOrderFillRate ? (
+                <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger px-3" style={{ minHeight: "180px" }}>
                     <i className="ri-error-warning-line display-6 mb-2"></i>
-                    <small>{String(errorBranchOrderFillRate)}</small>
+                    <div className="fw-medium mb-1">Failed to load branch order fill rate</div>
+                    <small>{getErrorMessage(errorBranchOrderFillRate)}</small>
                 </div>
             ) : !rows.length ? (
                 <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-muted" style={{ minHeight: "180px" }}>

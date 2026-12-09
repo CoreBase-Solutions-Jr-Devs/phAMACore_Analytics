@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import ReactApexChart from 'react-apexcharts';
 import { Spinner } from 'reactstrap';
 import { getPeriodDays, transformStockVsMovement, transformStockVsSalesVelocity } from './util/chartTransforms';
+import { getErrorMessage } from '../../../utils/errorHelper';
 
 const BarChartThree = ({
     height = 420,
@@ -19,6 +20,9 @@ const BarChartThree = ({
         loadingStockVsMovement,
         loadingTotalStockValueByBranch,
         loadingKPISalesTransactions,
+        errorStockVsMovement,
+        errorTotalStockValueByBranch,
+        errorKPISalesTransactions,
         filters = {},
         appliedFilters,
     } = useSelector((state) => state.StockInventory ?? {});
@@ -286,6 +290,25 @@ const BarChartThree = ({
             >
                 <Spinner color="primary" className="mb-3"> Loading... </Spinner>
                 <div className="text-muted fw-semibold">Loading stock vs cost of sales coverage...</div>
+            </div>
+        );
+    }
+
+    const chartError =
+        errorStockVsMovement ||
+        errorTotalStockValueByBranch ||
+        errorKPISalesTransactions ||
+        null;
+
+    if (chartError && !chartData.categories.length) {
+        return (
+            <div
+                className="d-flex flex-column justify-content-center align-items-center py-5 my-3 text-center text-danger px-3"
+                style={{ height: `${height}px` }}
+            >
+                <i className="ri-error-warning-line display-4 mb-2"></i>
+                <div className="fw-medium mb-1">Failed to load stock vs cost of sales coverage</div>
+                <small>{getErrorMessage(chartError)}</small>
             </div>
         );
     }

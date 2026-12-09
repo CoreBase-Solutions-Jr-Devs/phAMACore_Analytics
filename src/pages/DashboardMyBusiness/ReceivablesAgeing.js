@@ -8,6 +8,7 @@ import { cleanBranchName } from "../../helpers/branch_helper";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
 import FloatingTooltip from "../../Components/Common/FloatingTooltip";
 import { exportStamp, money } from "./TrendCardBody";
+import { getErrorMessage } from "../utils/errorHelper";
 import { toList, pick, num } from "../utils/apiRow";
 import useTableCellTooltip from "./useTableCellTooltip";
 
@@ -136,7 +137,7 @@ const ReceivablesAgeing = () => {
     }
     setExpandedCode(item.code);
     const cacheKey = `${item.code}|${appliedFilters.branch ?? 0}|${appliedFilters.endDate || ""}`;
-    if (detailCache[cacheKey]) return;
+    if (detailCache[cacheKey] && !detailCache[cacheKey].error) return;
 
     setLoadingDetailCode(item.code);
     try {
@@ -151,9 +152,12 @@ const ReceivablesAgeing = () => {
       const rows = toList(res).filter(
         (d) => String(pick(d, "source_table") || "").toUpperCase() === "SALETRANS" || num(pick(d, "debit")) > 0
       );
-      setDetailCache((prev) => ({ ...prev, [cacheKey]: rows.slice(-25).reverse() }));
-    } catch {
-      setDetailCache((prev) => ({ ...prev, [cacheKey]: [] }));
+      setDetailCache((prev) => ({ ...prev, [cacheKey]: { rows: rows.slice(-25).reverse(), error: null } }));
+    } catch (err) {
+      setDetailCache((prev) => ({
+        ...prev,
+        [cacheKey]: { rows: [], error: getErrorMessage(err, "Failed to load invoice ledger entries") },
+      }));
     } finally {
       setLoadingDetailCode(null);
     }
@@ -185,7 +189,11 @@ const ReceivablesAgeing = () => {
       <span className="text-muted">Loading all debtor records...</span>
     </>
   ) : error ? (
-    <span className="text-danger">{error}</span>
+    <div className="text-danger">
+      <i className="ri-error-warning-line fs-20 d-block mb-1" />
+      <div className="fw-medium">Failed to load receivables ageing</div>
+      <small>{getErrorMessage(error)}</small>
+    </div>
   ) : !filteredAndSorted.length ? (
     <h6 className="text-muted mb-0">No matching open customer balances found</h6>
   ) : null;
@@ -318,7 +326,9 @@ const ReceivablesAgeing = () => {
                 visibleRows.map((item, index) => {
                   const isExpanded = expandedCode === item.code;
                   const cacheKey = `${item.code}|${appliedFilters.branch ?? 0}|${appliedFilters.endDate || ""}`;
-                  const detailRows = detailCache[cacheKey] || [];
+                  const detailEntry = detailCache[cacheKey];
+                  const detailRows = Array.isArray(detailEntry) ? detailEntry : detailEntry?.rows || [];
+                  const detailError = !Array.isArray(detailEntry) ? detailEntry?.error || null : null;
                   const riskHex =
                     item.riskColor === "danger"
                       ? "#f06548"
@@ -396,6 +406,11 @@ const ReceivablesAgeing = () => {
                               <div className="py-2 text-muted">
                                 <Spinner size="sm" color="primary" className="me-2" />
                                 Loading invoice ledger...
+                              </div>
+                            ) : detailError ? (
+                              <div className="text-danger fs-12 d-flex align-items-center gap-1">
+                                <i className="ri-error-warning-line" />
+                                <span>{getErrorMessage(detailError, "Failed to load invoice ledger entries.")}</span>
                               </div>
                             ) : !detailRows.length ? (
                               <div className="text-muted fs-12">

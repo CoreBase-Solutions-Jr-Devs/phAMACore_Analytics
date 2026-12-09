@@ -6,6 +6,7 @@ import TablePagination from "../../../Components/Common/TablePagination";
 import { fetchKPISellThroughAnalysis } from "../../../slices/dashboardStock/thunk";
 import { cleanBranchName } from "../../../helpers/branch_helper";
 import { pick, num } from "../../utils/apiRow";
+import { getErrorMessage } from "../../utils/errorHelper";
 
 const MAX_ROWS = 50;
 
@@ -340,11 +341,12 @@ const SellThroughSection = ({
         );
     }
 
-    if (errorSellThroughAnalysis && !rows.length) {
+    if (errorSellThroughAnalysis) {
         return (
-            <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger" style={{ minHeight: "180px" }}>
+            <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger px-3" style={{ minHeight: "180px" }}>
                 <i className="ri-error-warning-line display-6 mb-2"></i>
-                <small>{String(errorSellThroughAnalysis)}</small>
+                <div className="fw-medium mb-1">Failed to load sell-through analysis</div>
+                <small>{getErrorMessage(errorSellThroughAnalysis)}</small>
             </div>
         );
     }
@@ -539,7 +541,22 @@ const SellThroughSection = ({
                                 </tr>
                             </thead>
                             <tbody>
-                                {(sellThroughDepletionDrillDown || []).length === 0 ? (
+                                {loadingSellThroughAnalysis ? (
+                                    <tr>
+                                        <td colSpan={6} className="text-center py-4">
+                                            <Spinner size="sm" color="primary" className="me-2" />
+                                            <span className="text-muted">Loading depletion ledger...</span>
+                                        </td>
+                                    </tr>
+                                ) : errorSellThroughAnalysis ? (
+                                    <tr>
+                                        <td colSpan={6} className="text-center py-4 text-danger">
+                                            <i className="ri-error-warning-line fs-20 d-block mb-1" />
+                                            <div className="fw-medium">Failed to load depletion ledger</div>
+                                            <small>{getErrorMessage(errorSellThroughAnalysis)}</small>
+                                        </td>
+                                    </tr>
+                                ) : (sellThroughDepletionDrillDown || []).length === 0 ? (
                                     <tr>
                                         <td colSpan={6} className="text-center text-muted py-3">
                                             {selectedBatch?.clearingSummary || "No outflow transactions recorded for this batch yet."}

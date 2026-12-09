@@ -13,6 +13,7 @@ import { getClientId } from "../../helpers/api_helper";
 import { getOutputVATAnalysis } from "../../helpers/fakebackend_helper";
 import { formatAmount, formatCompact, formatCurrency } from "../utils/formatHelper";
 import { toList, pick, num } from "../utils/apiRow";
+import { getErrorMessage } from "../utils/errorHelper";
 
 const formatDate = (val) => {
   if (!val) return "-";
@@ -29,12 +30,18 @@ const VATBreakdown = () => {
 
   const {
     vatBreakdown = { summary: [], monthly: [], byTaxCode: [], byBranch: [] },
+    vatErrors = {},
     loadingVATBreakdown,
     errorVATBreakdown,
     appliedFilters = {},
   } = useSelector(
     (state) => state.DashboardVATBreakdown || {}
   );
+
+  const summaryError = errorVATBreakdown || vatErrors.summary || null;
+  const monthlyError = errorVATBreakdown || vatErrors.monthly || null;
+  const taxCodeError = errorVATBreakdown || vatErrors.byTaxCode || null;
+  const branchError = errorVATBreakdown || vatErrors.byBranch || null;
 
   // Load document-level drill-down on demand when the user selects the Documents tab
   useEffect(() => {
@@ -62,7 +69,7 @@ const VATBreakdown = () => {
         const rows = toList(await getOutputVATAnalysis(params));
         if (mounted) setDrilldownRows(rows);
       } catch (err) {
-        if (mounted) setErrorDrilldown(err?.message || "Failed to load VAT documents");
+        if (mounted) setErrorDrilldown(getErrorMessage(err, "Failed to load VAT documents"));
       } finally {
         if (mounted) setLoadingDrilldown(false);
       }
@@ -259,19 +266,25 @@ const VATBreakdown = () => {
             <div className="col-sm-4">
               <div className="p-2 rounded bg-light border">
                 <div className="text-muted fs-11">Sales (Incl. VAT)</div>
-                <div className="fw-semibold fs-15 text-primary">{formatCurrency(summary.salesIncl, "KES", 2)}</div>
+                <div className={`fw-semibold fs-15 ${summaryError ? "text-danger" : "text-primary"}`}>
+                  {summaryError ? "—" : formatCurrency(summary.salesIncl, "KES", 2)}
+                </div>
               </div>
             </div>
             <div className="col-sm-4">
               <div className="p-2 rounded bg-warning-subtle border border-warning-subtle">
                 <div className="text-warning fs-11 fw-medium">{summary.vatLabel}</div>
-                <div className="fw-semibold fs-15 text-warning">{formatCurrency(summary.outputVat, "KES", 2)}</div>
+                <div className={`fw-semibold fs-15 ${summaryError ? "text-danger" : "text-warning"}`}>
+                  {summaryError ? "—" : formatCurrency(summary.outputVat, "KES", 2)}
+                </div>
               </div>
             </div>
             <div className="col-sm-4">
               <div className="p-2 rounded bg-light border">
                 <div className="text-muted fs-11">Net Sales (Excl. VAT)</div>
-                <div className="fw-semibold fs-15 text-success">{formatCurrency(summary.salesExcl, "KES", 2)}</div>
+                <div className={`fw-semibold fs-15 ${summaryError ? "text-danger" : "text-success"}`}>
+                  {summaryError ? "—" : formatCurrency(summary.salesExcl, "KES", 2)}
+                </div>
               </div>
             </div>
           </div>
@@ -279,8 +292,10 @@ const VATBreakdown = () => {
           {activeTab === "monthly" && (
             <TrendCardBody
               loading={loadingVATBreakdown}
-              error={errorVATBreakdown}
+              error={monthlyError}
+              errorTitle="Failed to load VAT breakdown"
               empty={!monthlySeries.rows.length}
+              emptyMessage="No VAT data for the selected period"
               height={260}
             >
               <ReactApexChart
@@ -333,10 +348,18 @@ const VATBreakdown = () => {
                         <Spinner size="sm" color="primary" />
                       </td>
                     </tr>
+                  ) : taxCodeError ? (
+                    <tr>
+                      <td colSpan={5} className="text-center py-4 text-danger">
+                        <i className="ri-error-warning-line fs-20 d-block mb-1" />
+                        <div className="fw-medium">Failed to load tax code breakdown</div>
+                        <small>{getErrorMessage(taxCodeError)}</small>
+                      </td>
+                    </tr>
                   ) : !(vatBreakdown?.byTaxCode || []).length ? (
                     <tr>
                       <td colSpan={5} className="text-center py-4 text-muted">
-                        No tax code breakdown available.
+                        No tax code breakdown for the selected period.
                       </td>
                     </tr>
                   ) : (
@@ -434,10 +457,18 @@ const VATBreakdown = () => {
                         <Spinner size="sm" color="primary" />
                       </td>
                     </tr>
+                  ) : branchError ? (
+                    <tr>
+                      <td colSpan={5} className="text-center py-4 text-danger">
+                        <i className="ri-error-warning-line fs-20 d-block mb-1" />
+                        <div className="fw-medium">Failed to load branch VAT breakdown</div>
+                        <small>{getErrorMessage(branchError)}</small>
+                      </td>
+                    </tr>
                   ) : !(vatBreakdown?.byBranch || []).length ? (
                     <tr>
                       <td colSpan={5} className="text-center py-4 text-muted">
-                        No branch VAT breakdown available.
+                        No branch VAT breakdown for the selected period.
                       </td>
                     </tr>
                   ) : (
@@ -536,13 +567,15 @@ const VATBreakdown = () => {
                   ) : errorDrilldown ? (
                     <tr>
                       <td colSpan={5} className="text-center py-4 text-danger">
-                        {errorDrilldown}
+                        <i className="ri-error-warning-line fs-20 d-block mb-1" />
+                        <div className="fw-medium">Failed to load VAT documents</div>
+                        <small>{getErrorMessage(errorDrilldown)}</small>
                       </td>
                     </tr>
                   ) : !drilldownRows.length ? (
                     <tr>
                       <td colSpan={5} className="text-center py-4 text-muted">
-                        No VAT documents found.
+                        No VAT documents found for the selected period.
                       </td>
                     </tr>
                   ) : (

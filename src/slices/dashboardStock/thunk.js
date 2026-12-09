@@ -16,6 +16,7 @@ import {
   from "../../helpers/fakebackend_helper";
 import { cleanBranchName } from "../../helpers/branch_helper";
 import { toList, pick, num } from "../../pages/utils/apiRow";
+import { getErrorMessage } from "../../pages/utils/errorHelper";
 
 export const fetchDailyClosingStock = createAsyncThunk(
   "stockInventory/fetchDailyClosingStock",
@@ -168,17 +169,29 @@ const fetchStockValuePerBranch = async ({ clientid, whichcost, IncludeBlocked },
     return toList(fallbackRes).map((item) => withCleanBranch(item));
   }
 
-  return Promise.all(
+  const settled = await Promise.allSettled(
     branchList.map(async (b) => {
       const empty = { branch_id: b.branchCode, branch_name: cleanBranchName(b.branchName), total_stock_value: 0 };
-      try {
-        const res = await getKPITotalStockValueByBranchApi({ clientid, whichcost, IncludeBlocked, branchcode: b.branchCode });
-        const rows = toList(res);
-        return rows.length > 0 ? withCleanBranch(rows[0], b) : empty;
-      } catch (e) {
-        return empty;
-      }
+      const res = await getKPITotalStockValueByBranchApi({ clientid, whichcost, IncludeBlocked, branchcode: b.branchCode });
+      const rows = toList(res);
+      return rows.length > 0 ? withCleanBranch(rows[0], b) : empty;
     })
+  );
+
+  const succeeded = settled.filter((r) => r.status === "fulfilled");
+  if (succeeded.length === 0) {
+    const firstErr = settled.find((r) => r.status === "rejected")?.reason;
+    throw new Error(getErrorMessage(firstErr, "Failed to fetch total stock value by branch"));
+  }
+
+  return settled.map((r, idx) =>
+    r.status === "fulfilled"
+      ? r.value
+      : {
+          branch_id: branchList[idx].branchCode,
+          branch_name: cleanBranchName(branchList[idx].branchName),
+          total_stock_value: 0,
+        }
   );
 };
 
@@ -198,8 +211,8 @@ export const fetchKPITotalStockValueByBranch = createAsyncThunk(
 
       return await fetchStockValuePerBranch(base, getState);
     } catch (error) {
-      return rejectWithValue(error?.response?.data?.message || error?.response?.data ||
-        error.message || "Failed to fetch total stock value by branch!"
+      return rejectWithValue(
+        getErrorMessage(error, "Failed to fetch total stock value by branch!")
       );
     }
   }

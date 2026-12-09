@@ -6,6 +6,7 @@ import Pagination from "../../../Components/Common/Pagination";
 import FloatingTooltip from "../../../Components/Common/FloatingTooltip";
 import { cleanBranchName } from "../../../helpers/branch_helper";
 import { normalizeAbcClass } from "../../utils/StockInventoryUtils";
+import { getErrorMessage } from "../../utils/errorHelper";
 
 const ITEMS_PER_PAGE = 15;
 
@@ -180,11 +181,12 @@ const CriticalStockChart = ({ onFilteredDataChange }) => {
     if (errorCriticalStockouts) {
         return (
             <div
-                className="d-flex flex-column align-items-center justify-content-center py-5 my-3 text-danger text-center"
+                className="d-flex flex-column align-items-center justify-content-center py-5 my-3 text-danger text-center px-3"
                 style={{ height: "460px" }}
             >
                 <i className="ri-error-warning-line display-4 mb-2"></i>
-                <div>{errorCriticalStockouts}</div>
+                <div className="fw-medium mb-1">Failed to load critical stock levels</div>
+                <small>{getErrorMessage(errorCriticalStockouts)}</small>
             </div>
         );
     }

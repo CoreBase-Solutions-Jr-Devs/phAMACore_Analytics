@@ -4,6 +4,7 @@ import FeatherIcon from "feather-icons-react";
 import { Card, CardBody, Col, Row } from "reactstrap";
 import { useSelector } from "react-redux";
 import { computeKPIs, countClassA, getKPIMeta, getLookbackDays, IMBALANCE_TOP_N } from "../utils/StockInventoryUtils";
+import { getErrorMessage } from "../utils/errorHelper";
 
 
 const KPI_ICON_MAP = {
@@ -21,7 +22,8 @@ const WidgetsOne = () => {
 
     const {
         batchExpiryNeo = [], stockHealth = [], criticalStockouts = [], slowMovingStock = [], imbalances = [], branches = [], filters = {}, appliedFilters,
-        loadingBatchExpiryNeo, loadingStockHealth, loadingCriticalStockouts, loadingSlowMovingStock, loadingImbalances, errorStockHealth,
+        loadingBatchExpiryNeo, loadingStockHealth, loadingCriticalStockouts, loadingSlowMovingStock, loadingImbalances,
+        errorStockHealth, errorCriticalStockouts, errorBatchExpiryNeo, errorSlowMovingStock, errorImbalances,
     } = useSelector((state) => state.StockInventory ?? {});
 
     const activeFilters = appliedFilters || filters;
@@ -59,7 +61,21 @@ const WidgetsOne = () => {
 
     // Each card waits only for the call that feeds it
     const loadingById = { 4: loadingCriticalStockouts, 5: loadingBatchExpiryNeo, 6: loadingSlowMovingStock, 8: loadingImbalances };
-    const errorStock = errorStockHealth;
+    const errorById = {
+        3: errorStockHealth,
+        4: errorCriticalStockouts,
+        5: errorBatchExpiryNeo,
+        6: errorSlowMovingStock,
+        7: errorStockHealth,
+        8: errorImbalances,
+    };
+    const errorStock =
+        errorStockHealth ||
+        errorCriticalStockouts ||
+        errorBatchExpiryNeo ||
+        errorSlowMovingStock ||
+        errorImbalances ||
+        null;
 
     return (
         <React.Fragment>
@@ -68,6 +84,8 @@ const WidgetsOne = () => {
                     const { icon, color } =
                         KPI_ICON_MAP[widget.id] ?? { icon: "activity", color: "primary" };
 
+                    const cardError = errorById[widget.id] ?? null;
+
                     return (
                         <Col xl={2} lg={4} md={4} sm={6} xs={12} key={widget.id} className="d-flex">
                             <Card className="card-animate w-100 mb-0">
@@ -75,10 +93,15 @@ const WidgetsOne = () => {
                                     <div>
                                         <p className="font-medium mb-0 text-truncate">{widget.label}</p>
 
-                                        <h2 className={`mt-2 ff-secondary fw-semibold text-${color}`}>
+                                        <h2 className={`mt-2 ff-secondary fw-semibold text-${cardError ? "danger" : color}`}>
                                             {(loadingById[widget.id] ?? loadingStockHealth) ? (
                                                 <span className="placeholder-glow">
                                                     <span className="placeholder col-6 rounded" />
+                                                </span>
+                                            ) : cardError ? (
+                                                <span className="fs-13 fw-medium d-inline-flex align-items-center gap-1" title={getErrorMessage(cardError)}>
+                                                    <i className="ri-error-warning-line" />
+                                                    Error loading
                                                 </span>
                                             ) : (
                                                 <CountUp
@@ -94,8 +117,11 @@ const WidgetsOne = () => {
                                         </h2>
                                     </div>
 
-                                    <p className="text-muted mb-0 small text-truncate">
-                                        {widget.subtitle ?? "\u00A0"}
+                                    <p
+                                        className={`mb-0 small text-truncate ${cardError ? "text-danger" : "text-muted"}`}
+                                        title={cardError ? getErrorMessage(cardError) : widget.subtitle}
+                                    >
+                                        {cardError ? getErrorMessage(cardError) : (widget.subtitle ?? "\u00A0")}
                                     </p>
                                 </CardBody>
                             </Card>
@@ -105,10 +131,9 @@ const WidgetsOne = () => {
             </Row>
 
             {errorStock && (
-                <div className="alert alert-danger mt-2" role="alert">
-                    {typeof errorStock === "string"
-                        ? errorStock
-                        : "Failed to load inventory data."}
+                <div className="alert alert-danger mt-2 d-flex align-items-center gap-2" role="alert">
+                    <i className="ri-error-warning-line fs-18" />
+                    <span>{getErrorMessage(errorStock, "Failed to load inventory data.")}</span>
                 </div>
             )}
         </React.Fragment>

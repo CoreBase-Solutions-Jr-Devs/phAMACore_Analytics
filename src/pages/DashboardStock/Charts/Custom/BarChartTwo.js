@@ -5,6 +5,7 @@ import { Spinner } from "reactstrap";
 import FloatingTooltip from "../../../../Components/Common/FloatingTooltip";
 import { cleanBranchName } from "../../../../helpers/branch_helper";
 import { toList, pick, num } from "../../../utils/apiRow";
+import { getErrorMessage } from "../../../utils/errorHelper";
 
 const BRANCH_COLORS = { MAIN: "#405189", CENTRAL: "#4b9fd4", WESTLANDS: "#0ab39c", "WESTLANDS BRANCH": "#0ab39c", WAREHOUSE: "#299cdb", MOMBASA: "#2a9d8f", "MOMBASA BRANCH": "#2a9d8f", KAKAMEGA: "#e76f51", "KAKAMEGA BRANCH": "#e76f51", WAJIR: "#f4a261", "WAJIR BRANCH": "#f4a261", KAMPALA: "#8e44ad", "KAMPALA BRANCH": "#8e44ad", THIKA: "#f7b84b", "THIKA BRANCH": "#f7b84b", TESTING: "#556ee6", "TEST BRANCH": "#34c38f" };
 
@@ -23,6 +24,7 @@ const BarChartTwo = () => {
     const {
         totalStockValueByBranch = [],
         loadingTotalStockValueByBranch,
+        errorTotalStockValueByBranch,
     } = useSelector((state) => state.StockInventory ?? {});
 
     const containerRef = useRef(null);
@@ -317,6 +319,19 @@ const BarChartTwo = () => {
                 <div className="text-muted fw-semibold">
                     Loading branch stock values...
                 </div>
+            </div>
+        );
+    }
+
+    if (errorTotalStockValueByBranch) {
+        return (
+            <div
+                className="d-flex flex-column justify-content-center align-items-center py-5 my-3 text-center text-danger px-3"
+                style={{ height: "380px" }}
+            >
+                <i className="ri-error-warning-line display-4 mb-2"></i>
+                <div className="fw-medium mb-1">Failed to load branch stock values</div>
+                <small>{getErrorMessage(errorTotalStockValueByBranch)}</small>
             </div>
         );
     }

@@ -5,6 +5,7 @@ import { Card, CardBody, Col, Row } from "reactstrap";
 import { useSelector } from "react-redux";
 import { EXPIRY_BUCKETS, getExpiryRows } from "../utils/StockInventoryUtils";
 import { formatCompact } from "../utils/formatHelper";
+import { getErrorMessage } from "../utils/errorHelper";
 
 const EXPIRY_ICON_MAP = {
     expired: "x-octagon",
@@ -19,6 +20,8 @@ const WidgetsTwo = () => {
         branches = [],
         filters = {},
         appliedFilters,
+        loadingBatchExpiryNeo,
+        errorBatchExpiryNeo,
     } = useSelector((state) => state.StockInventory ?? {});
 
     const activeFilters = appliedFilters || filters;
@@ -50,12 +53,25 @@ const WidgetsTwo = () => {
                                 <div>
                                     <p className="font-medium mb-0">{widget.label}</p>
 
-                                    <h2 className={`mt-4 ff-secondary fw-semibold text-${widget.color}`}>
-                                        <CountUp start={0} end={widget.counter} separator="," duration={2} />
+                                    <h2 className={`mt-4 ff-secondary fw-semibold text-${errorBatchExpiryNeo ? "danger" : widget.color}`}>
+                                        {loadingBatchExpiryNeo ? (
+                                            <span className="placeholder-glow">
+                                                <span className="placeholder col-6 rounded" />
+                                            </span>
+                                        ) : errorBatchExpiryNeo ? (
+                                            <span className="fs-14 fw-medium d-inline-flex align-items-center gap-1" title={getErrorMessage(errorBatchExpiryNeo)}>
+                                                <i className="ri-error-warning-line" />
+                                                Error loading
+                                            </span>
+                                        ) : (
+                                            <CountUp start={0} end={widget.counter} separator="," duration={2} />
+                                        )}
                                     </h2>
 
-                                    <p className="text-muted mb-0">
-                                        {widget.counter === 1 ? "batch" : "batches"} · KES {formatCompact(widget.value)} at cost
+                                    <p className={`mb-0 ${errorBatchExpiryNeo ? "text-danger small text-truncate" : "text-muted"}`}>
+                                        {errorBatchExpiryNeo
+                                            ? getErrorMessage(errorBatchExpiryNeo, "Failed to load expiry data")
+                                            : `${widget.counter === 1 ? "batch" : "batches"} · KES ${formatCompact(widget.value)} at cost`}
                                     </p>
                                 </div>
 

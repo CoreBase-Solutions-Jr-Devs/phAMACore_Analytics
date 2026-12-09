@@ -7,6 +7,7 @@ import { exportToExcel } from "../../helpers/export_helper";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
 import FloatingTooltip from "../../Components/Common/FloatingTooltip";
 import { cleanBranchName } from './../../helpers/branch_helper';
+import { getErrorMessage } from "../utils/errorHelper";
 import useTableCellTooltip from "./useTableCellTooltip";
 
 const formatDMY = (date) => {
@@ -108,7 +109,7 @@ const StockMovements = () => {
         }
       } catch (err) {
         if (isMounted) {
-          setError(err?.message || "Failed to load stock alerts");
+          setError(getErrorMessage(err, "Failed to load stock alerts"));
           setLoading(false);
         }
       }
@@ -240,7 +241,9 @@ const StockMovements = () => {
               ) : error ? (
                 <tr>
                   <td colSpan="7" className="text-center py-4 text-danger">
-                    {error}
+                    <i className="ri-error-warning-line fs-20 d-block mb-1" />
+                    <div className="fw-medium">Failed to load stock alerts</div>
+                    <small>{getErrorMessage(error)}</small>
                   </td>
                 </tr>
               ) : filteredStockAlerts.length === 0 ? (

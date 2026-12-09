@@ -8,6 +8,7 @@ import { getInventoryProfitSummaryUser, getAccountBalance, getCashbookSummary } 
 import { getMonthToDateApi } from "../utils/dateHelper";
 import { formatAmount } from "../../helpers/format_helper";
 import { pick, num } from "../utils/apiRow";
+import { getErrorMessage } from "../utils/errorHelper";
 
 const formatKpiAmount = (val) => formatAmount(val, 2);
 
@@ -273,6 +274,8 @@ function Widgets({ onKpiComputed }) {
      */
     const [customerAccountBalances, setCustomerAccountBalances] = useState([]);
     const [supplierAccountBalances, setSupplierAccountBalances] = useState([]);
+    const [customerBalanceError, setCustomerBalanceError] = useState(null);
+    const [supplierBalanceError, setSupplierBalanceError] = useState(null);
 
     const {
         inventoryProfitSummaryUser = [],
@@ -285,6 +288,10 @@ function Widgets({ onKpiComputed }) {
         loadingAccountBalance = false,
         loadingCashbookSummary = false,
         loadingVATBreakdown = false,
+
+        errorProfitSummary = null,
+        errorCashbookSummary = null,
+        errorVATBreakdown = null,
     } = useSelector((state) => state.DashboardMyBusiness || state.MyBusiness || {});
 
 
@@ -329,6 +336,8 @@ function Widgets({ onKpiComputed }) {
      */
     useEffect(() => {
         const fetchAccountBalances = async () => {
+            setCustomerBalanceError(null);
+            setSupplierBalanceError(null);
             try {
                 const customerAction = await dispatch(
                     getAccountBalance({
@@ -348,6 +357,11 @@ function Widgets({ onKpiComputed }) {
                     setCustomerAccountBalances(
                         Array.isArray(customerData) ? customerData : []
                     );
+                } else if (getAccountBalance.rejected.match(customerAction)) {
+                    setCustomerAccountBalances([]);
+                    setCustomerBalanceError(
+                        getErrorMessage(customerAction.payload || customerAction.error, "Failed to load receivables")
+                    );
                 }
 
                 const supplierAction = await dispatch(
@@ -366,9 +380,17 @@ function Widgets({ onKpiComputed }) {
                     const supplierData = supplierAction.payload?.result || supplierAction.payload || [];
 
                     setSupplierAccountBalances(Array.isArray(supplierData) ? supplierData : []);
+                } else if (getAccountBalance.rejected.match(supplierAction)) {
+                    setSupplierAccountBalances([]);
+                    setSupplierBalanceError(
+                        getErrorMessage(supplierAction.payload || supplierAction.error, "Failed to load payables")
+                    );
                 }
             } catch (error) {
                 console.error("Failed to fetch account balances:", error);
+                const msg = getErrorMessage(error, "Failed to load account balances");
+                setCustomerBalanceError(msg);
+                setSupplierBalanceError(msg);
             }
         };
 
@@ -491,6 +513,7 @@ function Widgets({ onKpiComputed }) {
             color: "primary",
             subtitle: "Total sales with VAT included",
             loading: loadingProfitSummary && loadingVATBreakdown,
+            error: errorProfitSummary && errorVATBreakdown ? errorProfitSummary : null,
             decimals: 2,
         },
         {
@@ -502,6 +525,7 @@ function Widgets({ onKpiComputed }) {
             color: "warning",
             subtitle: `GP margin: ${grossMarginPct.toFixed(1)}% (excl. VAT)`,
             loading: loadingProfitSummary,
+            error: errorProfitSummary,
             decimals: 2,
         },
         {
@@ -513,6 +537,7 @@ function Widgets({ onKpiComputed }) {
             color: "success",
             subtitle: "Customer payments received",
             loading: loadingCashbookSummary,
+            error: errorCashbookSummary,
             decimals: 2,
         },
         {
@@ -524,6 +549,7 @@ function Widgets({ onKpiComputed }) {
             color: "danger",
             subtitle: cashAvailableSubtitle,
             loading: loadingCashbookSummary,
+            error: errorCashbookSummary,
             decimals: 2,
         },
         {
@@ -536,6 +562,7 @@ function Widgets({ onKpiComputed }) {
             subtitle: "Customer balances",
             loading: loadingAccountBalance &&
                 customerAccountBalances.length === 0,
+            error: customerBalanceError,
             decimals: 2,
         },
         {
@@ -548,6 +575,7 @@ function Widgets({ onKpiComputed }) {
             subtitle: "Supplier balances",
             loading: loadingAccountBalance &&
                 supplierAccountBalances.length === 0,
+            error: supplierBalanceError,
             decimals: 2,
         },
     ];
@@ -570,19 +598,24 @@ function Widgets({ onKpiComputed }) {
 
                                 {/* Metric value */}
                                 <div className="d-flex align-items-baseline flex-wrap my-2">
-                                    {item.prefix && (
+                                    {!item.error && item.prefix && (
                                         <span className="fs-12 fw-medium text-muted me-1">
                                             {item.prefix.trim()}
                                         </span>
                                     )}
 
                                     <h4
-                                        className={`mb-0 ff-secondary fw-semibold text-${item.color} fs-18`}
+                                        className={`mb-0 ff-secondary fw-semibold text-${item.error ? "danger" : item.color} fs-18`}
                                     >
                                         <span className="counter-value">
                                             {item.loading ? (
                                                 <span className="placeholder-glow">
                                                     <span className="placeholder col-6 rounded" />
+                                                </span>
+                                            ) : item.error ? (
+                                                <span className="fs-13 fw-medium d-inline-flex align-items-center gap-1" title={getErrorMessage(item.error)}>
+                                                    <i className="ri-error-warning-line" />
+                                                    Error loading
                                                 </span>
                                             ) : (
                                                 <CountUp
@@ -601,7 +634,7 @@ function Widgets({ onKpiComputed }) {
                                         </span>
                                     </h4>
 
-                                    {item.suffix && (
+                                    {!item.error && item.suffix && (
                                         <span className="fs-12 fw-medium text-muted ms-1">
                                             {item.suffix.trim()}
                                         </span>
@@ -611,10 +644,10 @@ function Widgets({ onKpiComputed }) {
                                 {/* Subtitle */}
                                 <div>
                                     <p
-                                        className="mb-0 text-muted fs-11 text-truncate"
-                                        title={item.subtitle}
+                                        className={`mb-0 fs-11 text-truncate ${item.error ? "text-danger" : "text-muted"}`}
+                                        title={item.error ? getErrorMessage(item.error) : item.subtitle}
                                     >
-                                        {item.subtitle}
+                                        {item.error ? getErrorMessage(item.error) : item.subtitle}
                                     </p>
                                 </div>
 

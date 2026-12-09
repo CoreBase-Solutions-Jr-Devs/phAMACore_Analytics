@@ -7,6 +7,7 @@ import { exportToExcel } from "../../../helpers/export_helper";
 import { cleanBranchName } from "../../../helpers/branch_helper";
 import { pick, num } from "../../utils/apiRow";
 import { formatCompact } from "../../utils/formatHelper";
+import { getErrorMessage } from "../../utils/errorHelper";
 
 const MAX_ROWS = 50;
 
@@ -758,12 +759,11 @@ const BranchTransfersSection = () => {
                                     <Spinner size="sm" color="primary" className="mb-2" />
                                     <small className="text-muted">Loading branch transfers...</small>
                                 </div>
-                            ) : errorBranchTransfers && !enrichedAgingRows.length ? (
-                                <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger" style={{ minHeight: "180px" }}>
+                            ) : errorBranchTransfers ? (
+                                <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger px-3" style={{ minHeight: "180px" }}>
                                     <i className="ri-error-warning-line display-6 mb-2"></i>
-                                    <div className="text-danger text-center py-3 small">
-                                        {String(errorBranchTransfers)}
-                                    </div>
+                                    <div className="fw-medium mb-1">Failed to load branch transfers</div>
+                                    <small>{getErrorMessage(errorBranchTransfers)}</small>
                                 </div>
                             ) : !enrichedAgingRows.length && !allDrilldownRows.length ? (
                                 <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-muted" style={{ minHeight: "180px" }}>
@@ -925,16 +925,29 @@ const BranchTransfersSection = () => {
                                 </Col>
                             </Row>
 
-                            <TransferAgingTable
-                                agingRows={mainAgingRows}
-                                drilldownRows={mainDrilldownRows}
-                                inTransitRows={mainInTransitRows}
-                                branchBalanceRows={[]}
-                                activeTab={mainTab}
-                                searchTerm={mainSearch}
-                                branchFilter={mainBranchFilter}
-                                onFilteredDataChange={handleFilteredMainPullChange}
-                            />
+                            {loadingBranchTransfers && !mainAgingRows.length && !mainDrilldownRows.length ? (
+                                <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center" style={{ minHeight: "180px" }}>
+                                    <Spinner size="sm" color="primary" className="mb-2" />
+                                    <small className="text-muted">Loading branch pull transfers...</small>
+                                </div>
+                            ) : errorBranchTransfers ? (
+                                <div className="d-flex flex-column align-items-center justify-content-center py-4 text-center text-danger px-3" style={{ minHeight: "180px" }}>
+                                    <i className="ri-error-warning-line display-6 mb-2"></i>
+                                    <div className="fw-medium mb-1">Failed to load branch pull transfers</div>
+                                    <small>{getErrorMessage(errorBranchTransfers)}</small>
+                                </div>
+                            ) : (
+                                <TransferAgingTable
+                                    agingRows={mainAgingRows}
+                                    drilldownRows={mainDrilldownRows}
+                                    inTransitRows={mainInTransitRows}
+                                    branchBalanceRows={[]}
+                                    activeTab={mainTab}
+                                    searchTerm={mainSearch}
+                                    branchFilter={mainBranchFilter}
+                                    onFilteredDataChange={handleFilteredMainPullChange}
+                                />
+                            )}
                         </CardBody>
                     </Card>
                 </Col>
