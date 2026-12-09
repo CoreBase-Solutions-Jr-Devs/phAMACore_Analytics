@@ -542,7 +542,7 @@ const SellThroughSection = ({
                                 {(sellThroughDepletionDrillDown || []).length === 0 ? (
                                     <tr>
                                         <td colSpan={6} className="text-center text-muted py-3">
-                                            {selectedBatch?.clearingSummary || "No outflow transactions recorded for this lot yet."}
+                                            {selectedBatch?.clearingSummary || "No outflow transactions recorded for this batch yet."}
                                         </td>
                                     </tr>
                                 ) : (

@@ -118,11 +118,11 @@ const VATBreakdown = () => {
       series: [
         {
           name: "Net Sales (Excl. VAT)",
-          data: rows.map((r) => Math.round(num(pick(r, "net_sales_excl_vat")))),
+          data: rows.map((r) => num(pick(r, "net_sales_excl_vat"))),
         },
         {
           name: "Sales / Output VAT",
-          data: rows.map((r) => Math.round(num(pick(r, "net_output_vat")))),
+          data: rows.map((r) => num(pick(r, "net_output_vat"))),
         },
       ],
     };
@@ -194,9 +194,9 @@ const VATBreakdown = () => {
         Date: formatDate(pick(r, "sale_date")),
         Type: pick(r, "transaction_type") || "-",
         Branch: cleanBranchName(pick(r, "branch_name") || "-"),
-        "Sales Incl. VAT (KES)": money(num(pick(r, "net_sales_incl_vat"))),
-        "Sales / Output VAT (KES)": money(num(pick(r, "net_output_vat"))),
-        "Net Sales Excl. VAT (KES)": money(num(pick(r, "net_sales_excl_vat"))),
+        "Sales Incl. VAT (KES)": money(num(pick(r, "sales_incl_vat"))),
+        "Sales / Output VAT (KES)": money(num(pick(r, "output_vat_amount"))),
+        "Net Sales Excl. VAT (KES)": money(num(pick(r, "sales_excl_vat"))),
       }));
       exportToExcel(rows, `Output_VAT_Documents_${exportStamp()}`);
       return;
@@ -259,19 +259,19 @@ const VATBreakdown = () => {
             <div className="col-sm-4">
               <div className="p-2 rounded bg-light border">
                 <div className="text-muted fs-11">Sales (Incl. VAT)</div>
-                <div className="fw-semibold fs-15 text-primary">{formatCurrency(summary.salesIncl, "KES", 0)}</div>
+                <div className="fw-semibold fs-15 text-primary">{formatCurrency(summary.salesIncl, "KES", 2)}</div>
               </div>
             </div>
             <div className="col-sm-4">
               <div className="p-2 rounded bg-warning-subtle border border-warning-subtle">
                 <div className="text-warning fs-11 fw-medium">{summary.vatLabel}</div>
-                <div className="fw-semibold fs-15 text-warning">{formatCurrency(summary.outputVat, "KES", 0)}</div>
+                <div className="fw-semibold fs-15 text-warning">{formatCurrency(summary.outputVat, "KES", 2)}</div>
               </div>
             </div>
             <div className="col-sm-4">
               <div className="p-2 rounded bg-light border">
                 <div className="text-muted fs-11">Net Sales (Excl. VAT)</div>
-                <div className="fw-semibold fs-15 text-success">{formatCurrency(summary.salesExcl, "KES", 0)}</div>
+                <div className="fw-semibold fs-15 text-success">{formatCurrency(summary.salesExcl, "KES", 2)}</div>
               </div>
             </div>
           </div>
@@ -345,9 +345,9 @@ const VATBreakdown = () => {
                       const code = pick(r, "tax_code") || "-";
                       const taxLabel = `${desc} (${code})`;
                       const rateText = `${num(pick(r, "statutory_rate_perc")).toFixed(1)}%`;
-                      const salesInclText = formatCompact(num(pick(r, "net_sales_incl_vat")));
-                      const outputVatText = formatCompact(num(pick(r, "net_output_vat")));
-                      const netExclText = formatCompact(num(pick(r, "net_sales_excl_vat")));
+                      const salesInclText = formatAmount(pick(r, "net_sales_incl_vat"));
+                      const outputVatText = formatAmount(pick(r, "net_output_vat"));
+                      const netExclText = formatAmount(pick(r, "net_sales_excl_vat"));
                       return (
                         <tr key={pick(r, "tax_code") || idx}>
                           <td
@@ -443,9 +443,9 @@ const VATBreakdown = () => {
                   ) : (
                     vatBreakdown.byBranch.map((r, idx) => {
                       const branchName = cleanBranchName(pick(r, "branch_name") || String(pick(r, "branch_code") || "-"));
-                      const salesInclText = formatCompact(num(pick(r, "net_sales_incl_vat")));
-                      const outputVatText = formatCompact(num(pick(r, "net_output_vat")));
-                      const netExclText = formatCompact(num(pick(r, "net_sales_excl_vat")));
+                      const salesInclText = formatAmount(pick(r, "net_sales_incl_vat"));
+                      const outputVatText = formatAmount(pick(r, "net_output_vat"));
+                      const netExclText = formatAmount(pick(r, "net_sales_excl_vat"));
                       const effPctText = `${num(pick(r, "effective_output_vat_rate_perc")).toFixed(1)}%`;
                       return (
                         <tr key={pick(r, "branch_id", "branch_code") || idx}>
@@ -550,8 +550,8 @@ const VATBreakdown = () => {
                       const docNum = pick(r, "document_number") || "-";
                       const dateText = formatDate(pick(r, "sale_date"));
                       const typeText = pick(r, "transaction_type") || "-";
-                      const salesInclText = formatCompact(num(pick(r, "net_sales_incl_vat")));
-                      const outputVatText = formatCompact(num(pick(r, "net_output_vat")));
+                      const salesInclText = formatAmount(pick(r, "sales_incl_vat"));
+                      const outputVatText = formatAmount(pick(r, "output_vat_amount"));
                       return (
                         <tr key={`${pick(r, "document_number")}-${idx}`}>
                           <td

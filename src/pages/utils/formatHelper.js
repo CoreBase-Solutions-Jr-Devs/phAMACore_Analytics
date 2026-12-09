@@ -3,14 +3,25 @@
  * Number and currency formatting utilities.
  */
 
-export const formatAmount = (value, decimals = 2) => {
-  if (value === null || value === undefined || value === "") {
-    return "0" + (decimals > 0 ? "." + "0".repeat(decimals) : "");
+const toNumber = (value) => {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : NaN;
   }
+  if (value === null || value === undefined) {
+    return NaN;
+  }
+  const cleaned = String(value).trim().replace(/,/g, "");
+  if (cleaned === "") {
+    return NaN;
+  }
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) ? parsed : NaN;
+};
 
-  const num = Number(value);
+export const formatAmount = (value, decimals = 2) => {
+  const num = toNumber(value);
 
-  if (isNaN(num)) {
+  if (Number.isNaN(num)) {
     return "0" + (decimals > 0 ? "." + "0".repeat(decimals) : "");
   }
 
@@ -21,14 +32,10 @@ export const formatAmount = (value, decimals = 2) => {
 };
 
 export const formatNumber = (value, decimals = 0) => {
-  if (value === null || value === undefined || value === "") {
-    return "0";
-  }
+  const num = toNumber(value);
 
-  const num = Number(value);
-
-  if (isNaN(num)) {
-    return "0";
+  if (Number.isNaN(num)) {
+    return "0" + (decimals > 0 ? "." + "0".repeat(decimals) : "");
   }
 
   return num.toLocaleString("en-US", {
@@ -48,13 +55,9 @@ export const formatCurrency = (
 };
 
 export const formatCompact = (value) => {
-  if (value === null || value === undefined || value === "") {
-    return "0";
-  }
+  const num = toNumber(value);
 
-  const num = Number(value);
-
-  if (isNaN(num)) {
+  if (Number.isNaN(num)) {
     return "0";
   }
 

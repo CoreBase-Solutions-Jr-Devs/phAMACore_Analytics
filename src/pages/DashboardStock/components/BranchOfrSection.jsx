@@ -5,7 +5,7 @@ import TablePagination from "../../../Components/Common/TablePagination";
 import { fetchKPIBranchOrderFillRate } from "../../../slices/dashboardStock/thunk";
 import { cleanBranchName } from "../../../helpers/branch_helper";
 import { pick, num } from "../../utils/apiRow";
-import { formatNumber } from "../../utils/formatHelper";
+import { formatAmount, formatNumber } from "../../utils/formatHelper";
 
 const MAX_ROWS = 50;
 
@@ -130,7 +130,7 @@ const BranchOfrSection = ({ activeTab = "BRANCH_OFR", searchTerm = "", onFiltere
         { label: "Line Fill Rate", value: `${summary.lineFillRate.toFixed(1)}%`, color: "info" },
         { label: "Quantity Fill Rate", value: `${summary.qtyFillRate.toFixed(1)}%`, color: "primary" },
         { label: "Receipt Fidelity", value: `${summary.receiptFidelity.toFixed(1)}%`, color: "success" },
-        { label: "Backorder Exposure (KES)", value: formatNumber(summary.backorderExposure, 0), color: "danger" },
+        { label: "Backorder Exposure (KES)", value: formatAmount(summary.backorderExposure, 2), color: "danger" },
     ];
 
     return (

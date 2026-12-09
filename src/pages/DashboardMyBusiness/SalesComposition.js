@@ -6,7 +6,7 @@ import FloatingTooltip from "../../Components/Common/FloatingTooltip";
 import useTableCellTooltip from "./useTableCellTooltip";
 import { exportToExcel } from "../../helpers/export_helper";
 import { exportStamp, money } from "./TrendCardBody";
-import { formatCompact, formatCurrency } from "../utils/formatHelper";
+import { formatCompact, formatCurrency, formatNumber } from "../utils/formatHelper";
 import { pick, num, metric } from "../utils/apiRow";
 
 const AGING_BUCKETS = [
@@ -430,10 +430,10 @@ const SalesComposition = () => {
               </div>
               <div className="d-flex flex-wrap gap-3 fs-12 text-muted">
                 <span>
-                  Allocated: <strong className="text-body">{formatCompact(collections.allocated)}</strong>
+                  Allocated: <strong className="text-body">{formatNumber(collections.allocated)}</strong>
                 </span>
                 <span>
-                  Unallocated: <strong className="text-warning">{formatCompact(collections.unallocated)}</strong>
+                  Unallocated: <strong className="text-warning">{formatNumber(collections.unallocated)}</strong>
                 </span>
                 {agingSummary.grandTotal > 0 && (
                   <span>
