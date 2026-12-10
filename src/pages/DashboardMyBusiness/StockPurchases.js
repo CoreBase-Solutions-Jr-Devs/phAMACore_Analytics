@@ -11,7 +11,7 @@ import { getErrorMessage } from "../utils/errorHelper";
 import TrendCardBody, { exportStamp, money } from "./TrendCardBody";
 import useTableCellTooltip from "./useTableCellTooltip";
 import { fetchStockConversionTrend } from "../../slices/dashboardMyBusiness/thunk";
-import { formatCompact, formatCurrency } from "../utils/formatHelper";
+import { formatAmount, formatCompact, formatCurrency } from "../utils/formatHelper";
 import { pick, num } from "../utils/apiRow";
 
 const StockPurchases = () => {
@@ -427,9 +427,9 @@ const StockPurchases = () => {
                   </tr>
                 ) : (
                   displayedBranchRows.map((row) => {
-                    const inflowText = formatCompact(row.inflow);
-                    const cogsText = formatCompact(row.cogs);
-                    const closingText = formatCompact(row.closing);
+                    const inflowText = formatAmount(row.inflow);
+                    const cogsText = formatAmount(row.cogs);
+                    const closingText = formatAmount(row.closing);
                     const convText = `${row.conversionPct.toFixed(1)}%`;
                     const coverText = row.coverMonths.toFixed(1);
                     return (

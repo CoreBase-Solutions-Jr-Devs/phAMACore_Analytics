@@ -4,7 +4,7 @@ import FeatherIcon from "feather-icons-react";
 import { Card, CardBody, Col, Row } from "reactstrap";
 import { useSelector } from "react-redux";
 import { EXPIRY_BUCKETS, getExpiryRows } from "../utils/StockInventoryUtils";
-import { formatCompact } from "../utils/formatHelper";
+import { formatCompact, formatAmount } from "../utils/formatHelper";
 import { getErrorMessage } from "../utils/errorHelper";
 
 const EXPIRY_ICON_MAP = {
@@ -71,7 +71,7 @@ const WidgetsTwo = () => {
                                     <p className={`mb-0 ${errorBatchExpiryNeo ? "text-danger small text-truncate" : "text-muted"}`}>
                                         {errorBatchExpiryNeo
                                             ? getErrorMessage(errorBatchExpiryNeo, "Failed to load expiry data")
-                                            : `${widget.counter === 1 ? "batch" : "batches"} · KES ${formatCompact(widget.value)} at cost`}
+                                            : `${widget.counter === 1 ? "batch" : "batches"} · KES ${formatAmount(widget.value)} at cost`}
                                     </p>
                                 </div>
 

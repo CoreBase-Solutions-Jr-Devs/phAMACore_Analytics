@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Card, CardBody, CardHeader, Nav, NavItem, NavLink, Spinner } from "reactstrap";
 import { RevenueExpensesChart } from "./DashboardMyBusinessCharts";
-import { formatCompact, formatCurrency } from "../utils/formatHelper";
+import { formatAmount, formatCompact, formatCurrency, formatNumber } from "../utils/formatHelper";
 import { exportToExcel } from "../../helpers/export_helper";
 import { cleanBranchName, saveActiveBranch } from "../../helpers/branch_helper";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
@@ -263,8 +263,8 @@ const RevenueExpenses = () => {
                 ) : (
                   <>
                     {branchRows.rows.map((row) => {
-                      const salesText = formatCompact(row.salesExcl);
-                      const gpText = formatCompact(row.grossProfit);
+                      const salesText = formatAmount(row.salesExcl);
+                      const gpText = formatAmount(row.grossProfit);
                       const gpPctText = `${row.marginPct.toFixed(1)}%`;
                       return (
                         <tr
@@ -332,14 +332,14 @@ const RevenueExpenses = () => {
                       tabIndex={0}
                       {...getCellTooltipHandlers("Sales (excl. VAT)", formatCompact(branchRows.groupTotals.salesExcl))}
                     >
-                      {formatCompact(branchRows.groupTotals.salesExcl)}
+                      {formatAmount(branchRows.groupTotals.salesExcl)}
                     </td>
                     <td
                       className="text-end text-success text-truncate"
                       tabIndex={0}
                       {...getCellTooltipHandlers("GP (KES)", formatCompact(branchRows.groupTotals.grossProfit))}
                     >
-                      {formatCompact(branchRows.groupTotals.grossProfit)}
+                      {formatAmount(branchRows.groupTotals.grossProfit)}
                     </td>
                     <td
                       className="text-end text-truncate"

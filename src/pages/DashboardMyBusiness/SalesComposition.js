@@ -7,7 +7,7 @@ import useTableCellTooltip from "./useTableCellTooltip";
 import { exportToExcel } from "../../helpers/export_helper";
 import { getErrorMessage } from "../utils/errorHelper";
 import { exportStamp, money } from "./TrendCardBody";
-import { formatCompact, formatCurrency, formatNumber } from "../utils/formatHelper";
+import { formatCompact, formatCurrency, formatNumber, formatAmount } from "../utils/formatHelper";
 import { pick, num, metric } from "../utils/apiRow";
 
 const AGING_BUCKETS = [
@@ -351,7 +351,7 @@ const SalesComposition = () => {
                           tabIndex={0}
                           {...getCellTooltipHandlers("Incl. VAT", formatCompact(composition.cash.incl))}
                         >
-                          {composition.cash.incl}
+                          {formatAmount(composition.cash.incl)}
                         </td>
                         <td
                           className="text-end text-truncate"
@@ -382,7 +382,7 @@ const SalesComposition = () => {
                           tabIndex={0}
                           {...getCellTooltipHandlers("Incl. VAT", formatCompact(composition.account.incl))}
                         >
-                          {composition.account.incl}
+                          {formatAmount(composition.account.incl)}
                         </td>
                         <td
                           className="text-end text-truncate"
@@ -413,7 +413,7 @@ const SalesComposition = () => {
                           tabIndex={0}
                           {...getCellTooltipHandlers("Incl. VAT", formatCompact(composition.creditNotes.incl))}
                         >
-                          {composition.creditNotes.incl}
+                          {formatAmount(composition.creditNotes.incl)}
                         </td>
                         <td className="text-end text-muted text-truncate">—</td>
                       </tr>
@@ -454,8 +454,8 @@ const SalesComposition = () => {
                   {agingSummary.grandTotal > 0 && (
                     <span>
                       Open Insurer Bal:{" "}
-                      <strong className="text-primary">{agingSummary.insurerTotal}</strong> · Other Accts:{" "}
-                      <strong className="text-body">{agingSummary.otherAcctTotal}</strong>
+                      <strong className="text-primary">{formatAmount(agingSummary.insurerTotal)}</strong> · Other Accts:{" "}
+                      <strong className="text-body">{formatAmount(agingSummary.otherAcctTotal)}</strong>
                     </span>
                   )}
                 </div>
