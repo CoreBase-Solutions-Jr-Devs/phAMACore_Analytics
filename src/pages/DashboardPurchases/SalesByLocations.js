@@ -149,7 +149,6 @@ const SalesByLocations = ({ data = [], error, loading }) => {
           onExport={handleExportExcel}
         />
       </CardHeader>
-
       <CardBody>
         {loading ? (
           <div className="d-flex justify-content-center align-items-center py-5">

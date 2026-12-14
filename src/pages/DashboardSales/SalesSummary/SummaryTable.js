@@ -88,7 +88,9 @@ const columns = [
     enableSorting: true,
     sortingFn: numericSort,
     cell: ({ getValue }) => (
-      <span className="fw-medium text-secondary">{formatAmount(getValue())}</span>
+      <span className="fw-medium text-secondary">
+        {formatAmount(getValue())}
+      </span>
     ),
   },
   {
@@ -97,9 +99,7 @@ const columns = [
     enableSorting: true,
     sortingFn: numericSort,
     cell: ({ getValue }) => (
-      <span className="fw-medium text-warning">
-        {formatAmount(getValue())}
-      </span>
+      <span className="fw-medium text-warning">{formatAmount(getValue())}</span>
     ),
   },
   {
@@ -144,9 +144,7 @@ const columns = [
     enableSorting: true,
     sortingFn: numericSort,
     cell: ({ getValue }) => (
-      <span >
-        {Number(getValue() || 0).toLocaleString("en-GB")}
-      </span>
+      <span>{Number(getValue() || 0).toLocaleString("en-GB")}</span>
     ),
   },
   {
@@ -165,17 +163,11 @@ const columns = [
     accessorKey: "avg_basket_value",
     enableSorting: true,
     sortingFn: numericSort,
-    cell: ({ getValue }) => (
-      <span >{formatAmount(getValue())}</span>
-    ),
+    cell: ({ getValue }) => <span>{formatAmount(getValue())}</span>,
   },
 ];
 
-const SummaryTable = ({
-  salesPeriodicBreakdownData = [],
-  loading,
-  error,
-}) => {
+const SummaryTable = ({ salesPeriodicBreakdownData = [], loading, error }) => {
   const [globalFilter, setGlobalFilter] = useState("");
 
   const filteredData = useMemo(() => {
@@ -185,8 +177,10 @@ const SummaryTable = ({
 
     return salesPeriodicBreakdownData.filter((item) =>
       Object.values(item).some((value) =>
-        String(value ?? "").toLowerCase().includes(search)
-      )
+        String(value ?? "")
+          .toLowerCase()
+          .includes(search),
+      ),
     );
   }, [salesPeriodicBreakdownData, globalFilter]);
 
@@ -220,8 +214,8 @@ const SummaryTable = ({
           <div>
             <h5 className="card-title mb-1">Sales Breakdown by Period</h5>
             <p className="text-muted mb-0">
-              Year to date, monthly and weekly sales by payment type, 
-              clients served and average basket.{" "}
+              Year to date, monthly and weekly sales by payment type, clients
+              served and average basket.{" "}
             </p>
           </div>
           <div className="d-flex align-items-center gap-2 flex-wrap">
@@ -236,12 +230,10 @@ const SummaryTable = ({
           <TanstackTable
             columns={columns}
             data={filteredData}
-            
             isGlobalFilter={true}
             isColumnFilter={false}
-              globalFilter={globalFilter}
-  onGlobalFilterChange={setGlobalFilter}
-
+            globalFilter={globalFilter}
+            onGlobalFilterChange={setGlobalFilter}
             searchInputWidth="450px"
             loading={loading}
             error={error}

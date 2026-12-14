@@ -1,13 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
-import {
-  getSalesTarget,
-  getJulySalesTarget,
-  getAugustSalesTarget,
-  getSeptemberSalesTarget,
-  getOctoberSalesTarget,
-} from "./thunk";
+import { getSalesTarget } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -16,22 +11,25 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
-salesTarget: [],
-salesTargetSummary: [],
-salesTargetBranch: [],
-salesTargetMONTHLY_PIVOT: [],
-   loading:  {
-    salesTarget: false,  
+  salesTarget: [],
+  salesTargetSummary: [],
+  salesTargetBranch: [],
+  salesTargetMONTHLY_PIVOT: [],
+  loading: {
+    salesTarget: false,
   },
   error: {
     salesTarget: null,
   },
   filters: {
     branchcode: "",
-     dateRange: "Month To Yesterday",
-  startDate: formatDMY(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
-  endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),   
+    dateRange: "Month To Yesterday",
+    startDate: formatDMY(
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    ),
+    endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
   },
 };
 
@@ -165,7 +163,7 @@ const salesTargetSlice = createSlice({
           break;
         }
 
-         case "Month To Yesterday": {
+        case "Month To Yesterday": {
           const today = new Date();
 
           const start = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -178,20 +176,20 @@ const salesTargetSlice = createSlice({
 
           break;
         }
-        
+
         case "Year To Yesterday": {
-  const today = new Date();
+          const today = new Date();
 
-  const start = new Date(today.getFullYear(), 0, 1);
+          const start = new Date(today.getFullYear(), 0, 1);
 
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
+          const yesterday = new Date(today);
+          yesterday.setDate(today.getDate() - 1);
 
-  state.filters.startDate = formatDMY(start);
-  state.filters.endDate = formatDMY(yesterday);
+          state.filters.startDate = formatDMY(start);
+          state.filters.endDate = formatDMY(yesterday);
 
-  break;
-}
+          break;
+        }
 
         case "Custom":
           state.filters.dateRange = "Custom";
@@ -214,58 +212,53 @@ const salesTargetSlice = createSlice({
     clearSalesTargetData: () => initialState,
   },
 
-extraReducers: (builder) => {
-  builder
-    .addCase(getSalesTarget.pending, (state) => {
-      state.loading.salesTarget = true;
-      state.error.salesTarget = null;
-    })
+  extraReducers: (builder) => {
+    builder
+      .addCase(getSalesTarget.pending, (state) => {
+        state.loading.salesTarget = true;
+        state.error.salesTarget = null;
+      })
 
-   .addCase(getSalesTarget.fulfilled, (state, action) => {
-  state.loading.salesTarget = false;
-  state.error.salesTarget = null;
+      .addCase(getSalesTarget.fulfilled, (state, action) => {
+        state.loading.salesTarget = false;
+        state.error.salesTarget = null;
 
-  const groupBy =
-    action.meta.arg?.GroupBy ?? action.meta.arg?.groupBy;
+        const groupBy = action.meta.arg?.GroupBy ?? action.meta.arg?.groupBy;
 
-  const result = action.payload?.result ?? action.payload ?? [];
+        const result = action.payload?.result ?? action.payload ?? [];
 
-  state.salesTarget = result;
+        state.salesTarget = result;
 
-  switch (groupBy) {
-    case "SUMMARY":
-      state.salesTargetSummary = result;
+        switch (groupBy) {
+          case "SUMMARY":
+            state.salesTargetSummary = result;
+            break;
 
-      console.log("SUMMARY DATA STORED:", state.salesTargetSummary);
-      break;
+          case "BRANCH":
+            state.salesTargetBranch = result;
+            break;
 
-    case "BRANCH":
-      state.salesTargetBranch = result;
+          case "MONTHLY":
+            state.salesTargetMONTHLY_PIVOT = result;
+            break;
 
-       case "MONTHLY":
-      state.salesTargetMONTHLY_PIVOT = result;
+          default:
+            break;
+        }
+      })
 
-      break;
-
-    default:
-     
-      break;
-  }
-})
-
-    .addCase(getSalesTarget.rejected, (state, action) => {
-      state.loading.salesTarget = false;
-      state.error.salesTarget = getErrorMessage(
-        action,
-        "Error loading sales targets"
-      );
-    });
-},
+      .addCase(getSalesTarget.rejected, (state, action) => {
+        state.loading.salesTarget = false;
+        state.error.salesTarget = getErrorMessage(
+          action,
+          "Error loading sales targets",
+        );
+      });
+  },
 });
 
 export const {
   setBranch,
-  // setBranches,
   setDateRange,
   setStartDate,
   setEndDate,

@@ -1,14 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from "prop-types";
 import withRouter from '../Components/Common/withRouter';
-
-//import Components
 import Header from './Header';
 import Sidebar from './Sidebar';
 import Footer from './Footer';
 import RightSidebar from '../Components/Common/RightSidebar';
-
-//import actions
 import {
     changeLayout,
     changeSidebarTheme,
@@ -21,8 +17,6 @@ import {
     changeSidebarImageType,
     changeSidebarVisibility
 } from "../slices/thunks";
-
-//redux
 import { useSelector, useDispatch } from "react-redux";
 import { createSelector } from 'reselect';
 
@@ -47,7 +41,6 @@ const Layout = (props) => {
             sidebarVisibilitytype: layout.sidebarVisibilitytype,
         })
     );
-    // Inside your component
     const {
         layoutType,
         leftSidebarType,
@@ -61,10 +54,6 @@ const Layout = (props) => {
         preloader,
         sidebarVisibilitytype
     } = useSelector(selectLayoutProperties);
-
-    /*
-    layout settings
-    */
     useEffect(() => {
         if (
             layoutType ||
@@ -101,16 +90,12 @@ const Layout = (props) => {
         leftSidebarImageType,
         sidebarVisibilitytype,
         dispatch]);
-    /*
-    call dark/light mode
-    */
     const onChangeLayoutMode = (value) => {
         if (changeLayoutMode) {
             dispatch(changeLayoutMode(value));
         }
     };
 
-    // class add remove in header 
     useEffect(() => {
         window.addEventListener("scroll", scrollNavigation, true);
     });

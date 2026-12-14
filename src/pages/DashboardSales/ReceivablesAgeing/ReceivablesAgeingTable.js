@@ -204,32 +204,6 @@ const ReceivablesAgeingTable = ({
   const [activeTab, setActiveTab] = useState("ALL");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
-  // const filteredData = useMemo(() => {
-  //   if (activeTab === "ALL") return data;
-
-  //   const selectedTab = ReceivablesTabs.find((tab) => tab.value === activeTab);
-
-  //   if (!selectedTab?.field) return data;
-
-  //   return data.filter((item) => Number(item[selectedTab.field] ?? 0) !== 0);
-  // }, [data, activeTab]);
-
-  // const tabCounts = useMemo(() => {
-  //   const counts = { ALL: data.length };
-
-  //   ReceivablesTabs.forEach((tab) => {
-  //     if (tab.field) {
-  //       counts[tab.value] = data.filter(
-  //         (item) => Number(item[tab.field] ?? 0) !== 0,
-  //       ).length;
-  //     }
-  //   });
-
-  //   console.table(counts);
-
-  //   return counts;
-  // }, [data]);
-
   const selectedCustomerSummary = useMemo(() => {
     if (!selectedCustomer) return null;
 
@@ -295,21 +269,6 @@ const columns = useMemo(
           ),
         },
       ),
-
-      // columnHelper.accessor("account_type", {
-      //   header: "AccType",
-      //   cell: (info) => (
-      //     <InsightCell
-      //       id={`insight-account-${info.row.index}`}
-      //       insight={info.row.original.action_insight}
-      //       supplierName={info.row.original.cusname}
-      //       supplierCode={info.row.original.cuscode}
-      //       balance={info.row.original.total_balance}
-      //     >
-      //       {info.getValue() || "-"}
-      //     </InsightCell>
-      //   ),
-      // }),
 
       columnHelper.accessor("total_balance", {
         header: "TotalBal(KES)",
@@ -409,38 +368,6 @@ const columns = useMemo(
         ),
       }),
 
-      // columnHelper.accessor("last_invoice_date", {
-      //   header: () => (
-      //     <div className="d-flex align-items-center gap-2">
-      //       <span>LastInvDate</span>
-      //       <Badge className="bg-caramel-subtle text-caramel" pill>
-      //         Soon
-      //       </Badge>
-      //     </div>
-      //   ),
-      //   cell: () => (
-      //     <div className="bg-light text-muted rounded px-2 py-1 ">
-      //       <span className="small">Coming Soon</span>
-      //     </div>
-      //   ),
-      // }),
-
-      // columnHelper.accessor("last_payment_date", {
-      //   header: () => (
-      //     <div className="d-flex align-items-center gap-2">
-      //       <span>LastPaymentDate</span>
-      //       <Badge className="bg-caramel-subtle text-caramel" pill>
-      //         Soon
-      //       </Badge>
-      //     </div>
-      //   ),
-      //   cell: () => (
-      //     <div className="bg-light text-muted rounded px-2 py-1 ">
-      //       <span className="small">Coming Soon</span>
-      //     </div>
-      //   ),
-      // }),
-
       columnHelper.accessor("risk", {
         header: () => (
           <div className="d-flex align-items-center gap-2">
@@ -461,113 +388,7 @@ const columns = useMemo(
     ],
     [],
   );
-// const columns = useMemo(
-//   () => [
-//     columnHelper.accessor(
-//       (row) => `${row.cusname ?? ""} ${row.cuscode ?? ""}`,
-//       {
-//         id: "customer",
-//         header: "Customer",
-//         cell: ({ row }) => (
-//           <div className="d-flex align-items-center gap-2">
-//             <button
-//               type="button"
-//               className="btn btn-sm p-0 border-0"
-//               onClick={row.getToggleExpandedHandler()}
-//               aria-label={
-//                 row.getIsExpanded()
-//                   ? "Collapse customer ledger"
-//                   : "Expand customer ledger"
-//               }
-//             >
-//               <i
-//                 className={
-//                   row.getIsExpanded()
-//                     ? "ri-arrow-down-s-line"
-//                     : "ri-arrow-right-s-line"
-//                 }
-//                 style={{ fontSize: "18px" }}
-//               />
-//             </button>
 
-//             <div>
-//               <div className="fw-semibold">
-//                 {row.original.cusname || "-"}
-//               </div>
-//               <small className="text-muted">
-//                 {row.original.cuscode || "-"}
-//               </small>
-//             </div>
-//           </div>
-//         ),
-//       }
-//     ),
-
-//     columnHelper.accessor("current_0_30", {
-//       header: "Current",
-//       cell: (info) =>
-//         Number(info.getValue() ?? 0) > 0
-//           ? formatAmount(info.getValue())
-//           : "-",
-//     }),
-
-//     columnHelper.accessor("days_31_60", {
-//       header: "31–60",
-//       cell: (info) =>
-//         Number(info.getValue() ?? 0) > 0
-//           ? formatAmount(info.getValue())
-//           : "-",
-//     }),
-
-//     columnHelper.accessor("days_61_90", {
-//       header: "61–90",
-//       cell: (info) =>
-//         Number(info.getValue() ?? 0) > 0
-//           ? formatAmount(info.getValue())
-//           : "-",
-//     }),
-
-//     columnHelper.accessor("days_91_120", {
-//       header: "91–120",
-//       cell: (info) =>
-//         Number(info.getValue() ?? 0) > 0
-//           ? formatAmount(info.getValue())
-//           : "-",
-//     }),
-
-//     columnHelper.accessor("over_120", {
-//       header: "120+",
-//       cell: (info) =>
-//         Number(info.getValue() ?? 0) > 0
-//           ? formatAmount(info.getValue())
-//           : "-",
-//     }),
-
-//     columnHelper.accessor("total_balance", {
-//       header: "Total (KES)",
-//       cell: (info) => (
-//         <span className="fw-bold text-caramel">
-//           {formatAmount(info.getValue())}
-//         </span>
-//       ),
-//     }),
-
-//     columnHelper.display({
-//       id: "risk",
-//       header: "Risk",
-//       cell: ({ row }) => {
-//         const risk = getCustomerRisk(row.original);
-
-//         return (
-//           <Badge className={risk.className} pill>
-//             {risk.label}
-//           </Badge>
-//         );
-//       },
-//     }),
-//   ],
-//   []
-// );
   const handleExportExcel = () => {
 const exportData = ageing.map((item) => ({ 
        "Customer Name": item.cusname || "-",

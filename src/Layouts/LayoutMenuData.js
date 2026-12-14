@@ -13,10 +13,6 @@ const Navdata = () => {
     (state) => state.Purchases?.filters?.branch,
   );
 
-  // const activeSalesBranch = salesBranch || getActiveBranch('sales');
-  // const activePurchaseBranch = purchaseBranch || getActiveBranch('purchase');
-
-  // States
   const [isDashboard, setIsDashboard] = useState(false);
   const [isSales, setIsSales] = useState(false);
   const [isStock, setIsStock] = useState(false);
@@ -27,7 +23,6 @@ const Navdata = () => {
   const [isRiskMonitor, setIsRiskMonitor] = useState(false);
   const [iscurrentState, setIscurrentState] = useState("Dashboard");
 
-  // Fixed DOM manipulation safety checks
   function updateIconSidebar(e) {
     if (e && e.target && e.target.getAttribute("subitems")) {
       const ul = document.getElementById("two-column-menu");
@@ -45,7 +40,6 @@ const Navdata = () => {
     }
   }
 
-  // Sync state visibility safely
   useEffect(() => {
     document.body.classList.remove("twocolumn-panel");
 
@@ -68,7 +62,7 @@ const Navdata = () => {
       stateVariables: isMyBusiness,
       click: function (e) {
         e.preventDefault();
-        setIsMyBusiness(!isMyBusiness); // Fixed bug here
+        setIsMyBusiness(!isMyBusiness); 
         setIscurrentState("MyBusiness");
         updateIconSidebar(e);
       },
@@ -100,7 +94,6 @@ const Navdata = () => {
           link: `/dashboard-sales/Receivables-Ageing`,
           parentId: "sales",
         },
-        // { id: 'branchview', label: 'BranchView',  link: `/dashboard-sales/branch/${salesBranch}`, parentId: 'sales' },
         {
           id: "Sales-Breakdown",
           label: "Sales Breakdown",
@@ -108,12 +101,6 @@ const Navdata = () => {
           link: "/dashboard-sales/Sales-Breakdown",
           parentId: "sales",
         },
-        // {
-        //   id: "sales-target",
-        //   label: "Sales Target",
-        //   link: "/dashboard-sales/Sales-Target",
-        //   parentId: "sales",
-        // },
         {
           id: "margin-analysis",
           label: "Margin Analysis",
@@ -315,19 +302,6 @@ const Navdata = () => {
         updateIconSidebar(e);
       }
     },
-    // {
-    //   id: "riskMonitor",
-    //   label: "Risk Monitor",
-    //   icon: "ri-shield-cross-line",
-    //   link: "/dashboard-risk-monitor",
-    //   stateVariables: isRiskMonitor,
-    //   click: function (e) {
-    //     e.preventDefault();
-    //     setIsRiskMonitor(!isRiskMonitor);
-    //     setIscurrentState("RiskMonitor");
-    //     updateIconSidebar(e);
-    //   }
-    // },
   ];
 
   return <React.Fragment>{menuItems}</React.Fragment>;

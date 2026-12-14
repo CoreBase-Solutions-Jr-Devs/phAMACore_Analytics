@@ -147,12 +147,6 @@ const ConsolidatedLPOReview = () => {
         groupBy: "CONSOLIDATED_LIST",
       }),
     );
-    //   dispatch(
-    //   getKPISupplierReturns({
-    //     ...params,
-    //     groupBy: "SKU",
-    //   }),
-    // );
   }, [dispatch]);
 
   useEffect(() => {
@@ -230,8 +224,7 @@ const ConsolidatedLPOReview = () => {
               top: "70px",
               zIndex: 100,
               width: "100%",
-              marginTop: "-15px",
-              // backgroundColor: "#",
+              marginTop: "-15px",          
             }}
           >
             <div className="d-flex align-items-center flex-wrap gap-2">
@@ -275,8 +268,6 @@ const ConsolidatedLPOReview = () => {
           <Row>
             <Col xl={12}>
               <ConsolidatedLPOReviewCards
-                // rightClickBtn={toggleRightColumn}
-                // selectedBranchName={selectedBranchName}
                 ConsolidatedLPOReviewSummaryData={
                   ConsolidatedLPOReviewSummaryData
                 }
@@ -298,7 +289,6 @@ const ConsolidatedLPOReview = () => {
                 ConsolidatedLPOReviewConsolidatedList={
                   ConsolidatedLPOReviewConsolidatedListData
                 }
-                // SupplierReturnsReason={SupplierReturnsReasonData}
                 error={error.kpiConsolidatedLPOReview}
                 loading={loading.kpiConsolidatedLPOReview}
               />

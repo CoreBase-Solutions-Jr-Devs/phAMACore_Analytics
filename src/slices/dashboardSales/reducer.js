@@ -6,11 +6,11 @@ import {
   getLastYearMonthToDateSales,
   getLastYearMonthlySales,
   getKPISalesTransactions,
- 
   getBranches,
 } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -19,6 +19,7 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
   sales: [],
   monthlySales: [],
@@ -28,18 +29,16 @@ const initialState = {
   branches: [],
   kpiSales: [],
   kpiOverdueAccounts: [],
-
   salesSummary: [],
   salesBranch: [],
   salesBranch_Type: [],
-
   salesComparativeYTD: [],
   salesComparativeMTD: [],
   salesMonthly: [],
   salesDaily: [],
- salesPeriodicBreakdown: [],
+  salesPeriodicBreakdown: [],
 
-  loading:  {
+  loading: {
     salesTransactions: false,
     monthlySales: false,
     monthToDateSales: false,
@@ -47,24 +46,25 @@ const initialState = {
     lastYearMonthlySales: false,
     branches: false,
     kpiSalesTransactions: false,
-
   },
- error: {
-  salesTransactions: null,
-  monthlySales: null,
-  monthToDateSales: null,
-  lastYearMonthToDateSales: null,
-  lastYearMonthlySales: null,
-  branches: null,
-  kpiSalesTransactions: null,
 
-},
+  error: {
+    salesTransactions: null,
+    monthlySales: null,
+    monthToDateSales: null,
+    lastYearMonthToDateSales: null,
+    lastYearMonthlySales: null,
+    branches: null,
+    kpiSalesTransactions: null,
+  },
 
   filters: {
     branchcode: "",
-  dateRange: "Month To Yesterday",
-  startDate: formatDMY(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
-  endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
+    dateRange: "Month To Yesterday",
+    startDate: formatDMY(
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    ),
+    endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
   },
 };
 
@@ -213,18 +213,18 @@ const salesSlice = createSlice({
         }
 
         case "Year To Yesterday": {
-  const today = new Date();
+          const today = new Date();
 
-  const start = new Date(today.getFullYear(), 0, 1);
+          const start = new Date(today.getFullYear(), 0, 1);
 
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
+          const yesterday = new Date(today);
+          yesterday.setDate(today.getDate() - 1);
 
-  state.filters.startDate = formatDMY(start);
-  state.filters.endDate = formatDMY(yesterday);
+          state.filters.startDate = formatDMY(start);
+          state.filters.endDate = formatDMY(yesterday);
 
-  break;
-}
+          break;
+        }
 
         case "Custom":
           state.filters.dateRange = "Custom";
@@ -267,9 +267,9 @@ const salesSlice = createSlice({
       .addCase(getSalesTransactions.rejected, (state, action) => {
         state.loading.salesTransactions = false;
         state.error.salesTransactions = getErrorMessage(
-    action,
-    "Error loading sales Transactions"
-  );
+          action,
+          "Error loading sales Transactions",
+        );
       })
 
       .addCase(getKPISalesTransactions.pending, (state) => {
@@ -320,10 +320,10 @@ const salesSlice = createSlice({
 
       .addCase(getKPISalesTransactions.rejected, (state, action) => {
         state.loading.kpiSalesTransactions = false;
-            state.error.kpiSalesTransactions = getErrorMessage(
-    action,
-    "Error loading KPI sales Transactions"
-  );
+        state.error.kpiSalesTransactions = getErrorMessage(
+          action,
+          "Error loading KPI sales Transactions",
+        );
       })
 
       .addCase(getMonthlySales.pending, (state) => {
@@ -340,10 +340,10 @@ const salesSlice = createSlice({
 
       .addCase(getMonthlySales.rejected, (state, action) => {
         state.loading.monthlySales = false;
-             state.error.monthlySales = getErrorMessage(
-    action,
-    "Error loading monthly Sales"
-  );
+        state.error.monthlySales = getErrorMessage(
+          action,
+          "Error loading monthly Sales",
+        );
       })
 
       .addCase(getLastYearMonthlySales.pending, (state) => {
@@ -361,10 +361,10 @@ const salesSlice = createSlice({
 
       .addCase(getLastYearMonthlySales.rejected, (state, action) => {
         state.loading.lastYearMonthlySales = false;
-            state.error.lastYearMonthlySales = getErrorMessage(
-    action,
-    "Error loading last year monthly sales"
-  );
+        state.error.lastYearMonthlySales = getErrorMessage(
+          action,
+          "Error loading last year monthly sales",
+        );
       })
 
       .addCase(getMonthToDateSales.pending, (state) => {
@@ -381,10 +381,10 @@ const salesSlice = createSlice({
 
       .addCase(getMonthToDateSales.rejected, (state, action) => {
         state.loading.monthToDateSales = false;
-             state.error.monthToDateSales = getErrorMessage(
-    action,
-    "Error loading month-to-date sales"
-  );
+        state.error.monthToDateSales = getErrorMessage(
+          action,
+          "Error loading month-to-date sales",
+        );
       })
 
       .addCase(getLastYearMonthToDateSales.pending, (state) => {
@@ -404,10 +404,9 @@ const salesSlice = createSlice({
         state.loading.lastYearMonthToDateSales = false;
         state.error.lastYearMonthToDateSales = getErrorMessage(
           action,
-          "Error loading last year month-to-date sales"
+          "Error loading last year month-to-date sales",
         );
       })
-
 
       .addCase(getBranches.pending, (state) => {
         state.loading.branches = true;
@@ -423,17 +422,16 @@ const salesSlice = createSlice({
 
       .addCase(getBranches.rejected, (state, action) => {
         state.loading.branches = false;
-             state.error.branches = getErrorMessage(
-    action,
-    "Error loading branches"
-  );
+        state.error.branches = getErrorMessage(
+          action,
+          "Error loading branches",
+        );
       });
   },
 });
 
 export const {
   setBranch,
-  // setBranches,
   setDateRange,
   setStartDate,
   setEndDate,

@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-
 import {  
   getActualSpend,
   getKPIPurchases,
@@ -9,12 +8,12 @@ import {
   getKPILeadTime,
   getGoodsReceived,
   getLastYearGoodsReceived,
-  // getBestPricePerSupplier,
 } from "./thunk";
 
-import { getKPIOverdueAccounts } from "../dashboardSales/thunk";
+// import { getKPIOverdueAccounts } from "../dashboardSales/thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -31,10 +30,8 @@ const initialState = {
   KPICategory: [],
   KPISupplier: [],
   KPIBranch: [],
-  // KPIMonthly: [],
   KPIType: [],
 
-  // Maverick Spend
   KPIMaverickSpend: [],
   KPIMaverickSpendSummary: [],
   KPIMaverickSpendSupplier: [],
@@ -42,13 +39,11 @@ const initialState = {
   KPIMaverickSpendOffPOInvoices: [],
   KPIMaverickSpendPOPriceVariance: [],
 
-  // Price Change Alerts
   KPIPriceAlerts: [],
   KPIPriceAlertsSummary: [],
   KPIPriceAlertsItems: [],
   KPIPriceAlertsHistory: [],
 
-  // Lead Time
   KPILeadTime: [],
   KPILeadTimeSummary: [],
   KPILeadTimeSupplier: [],
@@ -326,10 +321,6 @@ const PurchasesSlice = createSlice({
             state.KPISummary = result;
             break;
 
-          // case "CATEGORY":
-          //   state.KPICategory = result;
-          //   break;
-
           case "SUPPLIER":
             state.KPISupplier = result;
             break;
@@ -337,10 +328,6 @@ const PurchasesSlice = createSlice({
           case "BRANCH":
             state.KPIBranch = result;
             break;
-
-          // case "MONTHLY":
-          //   state.KPIMonthly = result;
-          //   break;
 
           case "TYPE":
             state.KPIType = result;
@@ -600,33 +587,7 @@ const PurchasesSlice = createSlice({
                   action,
                   "Error loading last year goods received"
                 );
-      })
-      
-      // ------------------------------------------
-      // KPI OVERDUE ACCOUNTS
-      // ------------------------------------------
-
-      // .addCase(getKPIOverdueAccounts.pending, (state) => {
-      //   state.loading.overdueAccounts = true;
-      //   state.error = null;
-      // })
-
-      // .addCase(getKPIOverdueAccounts.fulfilled, (state, action) => {
-      //   state.loading.overdueAccounts = false;
-      //   state.error = null;
-
-      //   state.kpiOverdueAccounts =
-      //     action.payload?.result || action.payload || [];
-      // })
-
-      // .addCase(getKPIOverdueAccounts.rejected, (state, action) => {
-      //   state.loading.overdueAccounts = false;
-      //   state.error =
-      //     action.payload?.message ||
-      //     action.payload ||
-      //     action.error.message ||
-      //     "Error loading overdue accounts";
-      // });
+      })            
   },
 });
 

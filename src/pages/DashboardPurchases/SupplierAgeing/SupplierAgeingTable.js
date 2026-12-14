@@ -12,7 +12,6 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { createColumnHelper } from "@tanstack/react-table";
-
 import TanstackTable from "../../../Components/Common/TanstackTable";
 import { exportToExcel } from "../../../helpers/export_helper";
 import CardExportButtons from "../../../Components/Common/CardExportButtons";
@@ -203,7 +202,6 @@ const SupplierAgeingTable = ({
   loading = false,
   error = null,
 }) => {
-  // const [activeTab, setActiveTab] = useState("ALL");
   const [globalFilter, setGlobalFilter] = useState("");
   const [selectedSupplier, setSelectedSupplier] = useState(null);
 
@@ -254,7 +252,6 @@ const SupplierAgeingTable = ({
   }
   style={{
     fontSize: "18px",
-    // color: "#c68e54",
   }}
 />
                 </button>

@@ -6,7 +6,6 @@ import {
   getLastYearMonthToDateSales as getLastYearMonthToDateSalesApi,
   getLastYearMonthlySales as getLastYearMonthlySalesApi,
   getKPISalesTransactions as getKPISalesTransactionsApi,
-  // getKPIOverdueAccounts as getKPIOverdueAccountsApi,
    getMarginAnalysis as getMarginAnalysisApi,
    getCustomerMemberAnalysis as getCustomerMemberAnalysisApi,
    getBranches as getBranchesApi,
@@ -27,21 +26,8 @@ export const getSalesTransactions = createAsyncThunk(
 export const getKPISalesTransactions = createAsyncThunk(
   "powerbi/getKPISalesTransactions",
   async (params, { rejectWithValue }) => {
-    console.log(
-      "%c[API THUNK] getKPISalesTransactions",
-      "color: red; font-weight: bold;",
-      params,
-    );
-
-    console.trace("[API THUNK] Dispatch origin");
-
     try {
       const response = await getKPISalesTransactionsApi(params);
-
-      console.log("[API THUNK] Response", {
-        groupBy: params?.groupBy,
-        response,
-      });
 
       return response.data || response;
     } catch (error) {
@@ -54,18 +40,6 @@ export const getKPISalesTransactions = createAsyncThunk(
     }
   },
 );
-
-// export const getKPIOverdueAccounts = createAsyncThunk(
-//   "powerbi/getKPIOverdueAccounts",
-//   async (params, { rejectWithValue }) => {
-//     try {
-//       const response = await getKPIOverdueAccountsApi(params);
-//       return response.data || response;
-//     } catch (error) {
-//       return rejectWithValue(error.message);
-//     }
-//   },
-// );
 
 export const getMonthlySales = createAsyncThunk(
   "powerbi/getMonthlySales",

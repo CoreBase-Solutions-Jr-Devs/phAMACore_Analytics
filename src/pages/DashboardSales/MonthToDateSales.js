@@ -14,7 +14,6 @@ import CountUp from "react-countup";
 import Countdown from "react-countdown";
 import { useSelector, useDispatch } from "react-redux";
 import { getMarketChartsDatas } from "../../slices/thunks";
-
 import { MonthToDateSalesChart } from "./DashboardAnalyticsCharts";
 import { Link } from "react-router-dom";
 import { createSelector } from "reselect";
@@ -33,7 +32,6 @@ const MonthToDateSales = ({
   loading,
 }) => {
   const currentDayIndex = new Date().getDate() - 1;
-
   const currentDayVariance = salesVariance?.[currentDayIndex];
   const currentDayGrowth = salesGrowth?.[currentDayIndex];
   const currentDayGP = grossProfit?.[currentDayIndex];
@@ -71,55 +69,55 @@ const MonthToDateSales = ({
                 />
               </div>
             </CardHeader>
-                       {loading ? (
-          <div className="text-center py-5">
-            <div
-              className="spinner-border text-primary"
-              role="status"
-              aria-label="Loading category metrics"
-            ></div>
-          </div>
-        ) : error ? (
-          <div className="text-center py-5">
-            <p className="text-danger mb-0">{error}</p>
-          </div>
-        ) : (
-            <CardBody className="p-2">
-              <div className="d-flex justify-content-end align-items-center gap-3 px-3 pt-2 pb-1">
-                <div className="d-flex align-items-center gap-2">
-                  <span
-                    style={{
-                      display: "inline-block",
-                      width: "25px",
-                      borderTop: "3px solid var(--vz-primary)",
-                    }}
-                  />
-                  <span className="text-muted">2026</span>
-                </div>
-
-                <div className="d-flex align-items-center gap-2">
-                  <span
-                    style={{
-                      display: "inline-block",
-                      width: "25px",
-                      borderTop: "3px dashed var(--vz-primary)",
-                    }}
-                  />
-                  <span className="text-muted">2025</span>
-                </div>
+            {loading ? (
+              <div className="text-center py-5">
+                <div
+                  className="spinner-border text-primary"
+                  role="status"
+                  aria-label="Loading category metrics"
+                ></div>
               </div>
-              <MonthToDateSalesChart
-                series={series}
-                categories={categories}
-                salesVariance={salesVariance}
-                salesGrowth={salesGrowth}
-                grossProfit={grossProfit}
-                CostOfGoods={CostOfGoods}
-                formatAmount={formatAmount}
-                dataColors='["--vz-primary","--vz-success","--vz-gray-300"]'
-              />
-            </CardBody>
-             )}
+            ) : error ? (
+              <div className="text-center py-5">
+                <p className="text-danger mb-0">{error}</p>
+              </div>
+            ) : (
+              <CardBody className="p-2">
+                <div className="d-flex justify-content-end align-items-center gap-3 px-3 pt-2 pb-1">
+                  <div className="d-flex align-items-center gap-2">
+                    <span
+                      style={{
+                        display: "inline-block",
+                        width: "25px",
+                        borderTop: "3px solid var(--vz-primary)",
+                      }}
+                    />
+                    <span className="text-muted">2026</span>
+                  </div>
+
+                  <div className="d-flex align-items-center gap-2">
+                    <span
+                      style={{
+                        display: "inline-block",
+                        width: "25px",
+                        borderTop: "3px dashed var(--vz-primary)",
+                      }}
+                    />
+                    <span className="text-muted">2025</span>
+                  </div>
+                </div>
+                <MonthToDateSalesChart
+                  series={series}
+                  categories={categories}
+                  salesVariance={salesVariance}
+                  salesGrowth={salesGrowth}
+                  grossProfit={grossProfit}
+                  CostOfGoods={CostOfGoods}
+                  formatAmount={formatAmount}
+                  dataColors='["--vz-primary","--vz-success","--vz-gray-300"]'
+                />
+              </CardBody>
+            )}
           </Card>
         </Col>
       </Row>

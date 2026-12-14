@@ -2,13 +2,6 @@ import React from "react";
 import { Card, CardBody, CardHeader, Col, Row } from "reactstrap";
 import CountUp from "react-countup";
 import FeatherIcon from "feather-icons-react";
-// import {
-//   setBranch,
-//   setDateRange,
-//   setStartDate,
-//   setEndDate,
-
-// } from "../../slices/dashboardSales/reducer";
 import { useDispatch, useSelector } from "react-redux";
 import {
   exportDashboardReportToExcel,
@@ -21,7 +14,6 @@ const Widget = ({
   salesInvoices = 0,
   cashInvoices = 0,
   creditNotes = 0,
-  // ordersReceived = 0,
   formatAmount,
   cashSalesPercentage = 0,
   overdueDebtorsCount = 0,

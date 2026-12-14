@@ -17,10 +17,6 @@ const getBadgeColor = (percentage) => {
     return "bg-warning-subtle text-warning";
   }
 
-  // if (percentage < 0) {
-  //   return "bg-danger-subtle text-danger";
-  // }
-
   if (percentage < 10) {
     return "bg-danger-subtle text-danger-emphasis";
   }
@@ -259,7 +255,6 @@ const filteredData = useMemo(() => {
   );
 
   const handleExportExcel = () => {
-    // Export all records supplied to the component.
     const rows = (filteredData ?? []).map((original) => ({
       Group: original.group_name ?? "—",
       "Subgroup Name": original.subgroup_name ?? "—",
@@ -295,11 +290,6 @@ const filteredData = useMemo(() => {
             across product groups and subgroups.
           </p>
 
-          {/* {selectedBranchName && (
-            <small className="text-muted">
-              Branch: {selectedBranchName}
-            </small>
-          )} */}
         </div>
 
         <div className="d-flex align-items-center gap-2 flex-wrap">

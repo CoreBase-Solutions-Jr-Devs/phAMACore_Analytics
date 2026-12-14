@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 const usePurchases = (
-  KPIPurchases = [],
+  // KPIPurchases = [],
   KPISummary = [],
   KPICategory = [],
   KPISupplier = [],
@@ -135,58 +135,11 @@ const usePurchases = (
 
   // ============================================================
   // SPEND BY SUPPLIER
-  // Groups purchase-order spend by supplier
   // ============================================================
-  const spendBySupplier = KPISupplier || [];
-
-  // ============================================================
-  // TOP 7 SUPPLIERS
-  // ============================================================
-  // const topSuppliers = useMemo(() => {
-
-  //   return Object.entries(spendBySupplier)
-  //     .sort((a, b) => b[1] - a[1])
-  //     .slice(0, 7)
-  //     .map(([name, value]) => ({
-  //       name,
-  //       value,
-  //     }));
-
-  // }, [spendBySupplier]);
-
-  // ============================================================
-  // TOP 2 SUPPLIERS
-  // ============================================================
-  // const top2Suppliers = useMemo(() => {
-
-  //   return Object.entries(spendBySupplier)
-  //     .sort((a, b) => b[1] - a[1])
-  //     .slice(0, 2)
-  //     .map(([name, value]) => ({
-  //       name,
-  //       value,
-  //     }));
-
-  // }, [spendBySupplier]);
-
-  // ============================================================
-  // BOTTOM 7 SUPPLIERS
-  // ============================================================
-  // const bottomSuppliers = useMemo(() => {
-
-  //   return Object.entries(spendBySupplier)
-  //     .sort((a, b) => a[1] - b[1])
-  //     .slice(0, 7)
-  //     .map(([name, value]) => ({
-  //       name,
-  //       value,
-  //     }));
-
-  // }, [spendBySupplier]);
+  const spendBySupplier = KPISupplier || []; 
 
   // ============================================================
   // SPEND BY BRANCH
-  // Groups purchase-order spend by branch
   // ============================================================
   const spendByCategory = KPICategory || [];
 
@@ -210,7 +163,6 @@ const usePurchases = (
 
   // ============================================================
   // YEAR-TO-DATE ACTUAL SPEND CHART
-
   // ============================================================
   const actualSpendChart = useMemo(() => {
     const now = new Date();
@@ -243,7 +195,7 @@ const usePurchases = (
     const lastYearReturnsMap = createMonthlyMap();
     const currentYearReturnRateMap = createMonthlyMap();
     const lastYearReturnRateMap = createMonthlyMap();
-    // CURRENT YEAR
+
     (ActualSpend || []).forEach((item) => {
       if (!item?.year || !item?.month) return;
       if (Number(item.year) !== currentYear) return;
@@ -257,7 +209,6 @@ const usePurchases = (
       currentYearReturnsMap[month] += Number(item.purchase_returns_excl || 0);
     });
 
-    // LAST YEAR
     (LastYearActualSpend || []).forEach((item) => {
       if (!item?.year || !item?.month) return;
       if (Number(item.year) !== lastYear) return;
@@ -303,9 +254,6 @@ const usePurchases = (
 
   // ============================================================
   // MONTH-TO-DATE SPEND CHART
-  //
-  // Creates daily spend from the first day
-  // of the current month up to today.
   // ============================================================
   const monthToDateChart = useMemo(() => {
     const now = new Date();
@@ -315,13 +263,11 @@ const usePurchases = (
 
     const currentMonth = now.getMonth();
     const today = now.getDate();
-
-    // Days 1 -> today
+ 
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
     const DAYS = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-    // Maps for current year and last year
     const currentYearMap = DAYS.reduce((acc, day) => {
       acc[day] = 0;
       return acc;
@@ -400,17 +346,10 @@ const usePurchases = (
 
   // ============================================================
   // OVERDUE ACCOUNTS
-  //
-  // Groups purchase orders by supplier and calculates:
-  // - Total amount
-  // - Earliest due date
-  // - Worst overdue value
   // ============================================================
   const overdueAgeingAccounts = kpiOverdueAccountsAging || [];
  const overdueDetailAccounts = kpiOverdueAccountsDetail || [];
    const overdueSummaryAccounts = kpiOverdueAccountsSummary || [];
-//  const overdueAgeingAccounts = kpiOverdueAccountsAging || [];
-  // Ageing totals
   const currentReceivables = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.current_0_30 || 0),
     0,
@@ -440,57 +379,7 @@ const usePurchases = (
     (sum, item) => sum + Number(item.total_balance || 0),
     0,
   );
-
-  // Data for overdue supplier table
-  // const overdueSupplierAccounts = overdue
-  //   .slice()
-  //   .sort(
-  //     (a, b) =>
-  //       Number(b.total_balance || 0) -
-  //       Number(a.total_balance || 0)
-  //   )
-  //   .slice(0, 5)
-  //   .map((item) => ({
-  //     supplier: item.cusname,
-  //  cuscode: item.cuscode,
-  //     outstanding: Number(item.total_balance || 0),
-
-  //     lastInvoice: item.last_invoice_date,
-
-  //     ageing: {
-  //       current: Number(item.current_0_30 || 0),
-  //       days31To60: Number(item.days_31_60 || 0),
-  //       days61To90: Number(item.days_61_90 || 0),
-  //       days91To120: Number(item.days_91_120 || 0),
-  //       over120: Number(item.over_120 || 0),
-  //     },
-
-  //     lastPayment: item.last_payment_date,
-
-  //     action: item.action_insight,
-  //   }));
-
-  // const bestPriceData = BestPricePerSupplier || [];
-
-  // const bestPricePerSupplier = bestPriceData
-  //   .map((item) => ({
-  //     itemCode: item.item_code,
-  //     itemName: item.item_name,
-  //     supplierName: item.supplier_name,
-  //     bestUnitPrice: Number(item.best_unit_price || 0),
-  //     latestUnitPrice: Number(item.latest_unit_price || 0),
-  //     priceRank: Number(item.price_rank || 0),
-  //     totalSuppliers: Number(item.total_suppliers_for_item || 0),
-  //     premiumPercentage: Number(item.premium_over_best_perc || 0),
-  //     quantityPurchased: Number(item.total_pieces_purchased || 0),
-  //     totalSpend: Number(item.total_spend_exc || 0),
-  //     potentialSavings: Number(item.potential_savings_realizable || 0),
-  //     priceStatus: item.price_status,
-  //     lastPurchasedDate: item.last_purchased_date,
-  //     actionInsight: item.action_insight,
-  //   }))
-  //   .sort((a, b) => b.premiumPercentage - a.premiumPercentage)
-  //   .slice(0, 10);
+ 
   // ============================================================
   // RETURN ALL CALCULATED VALUES
   // ============================================================
@@ -560,7 +449,6 @@ const usePurchases = (
     maverickSpendPercentage,
     maverickSpendSummary,
     actualSpendChart,
-    // overdueAgeingAccounts,
     overdueAgeingAccounts,
      overdueSummaryAccounts,
     overdueDetailAccounts,
@@ -570,8 +458,6 @@ const usePurchases = (
     overdue61To90,
     overdue91To120,
     overdue120Plus,
-    // bestPricePerSupplier,
-    // OverdueAccounts,
     spendByCategory,
     categoryTotals,
     SupplierOrderFillRateSummaryData,

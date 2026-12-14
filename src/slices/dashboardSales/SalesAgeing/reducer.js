@@ -1,9 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
-import {
-getKPIOverdueAccounts,
-} from "./thunk";
+import { getKPIOverdueAccounts } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -12,22 +11,25 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
   kpiOverdueAccounts: [],
   kpiOverdueAccountsSummary: [],
   kpiOverdueAccountsDetail: [],
   kpiOverdueAccountsAging: [],
-   loading:  {
-    kpiOverdueAccounts: false,  
+  loading: {
+    kpiOverdueAccounts: false,
   },
   error: {
     kpiOverdueAccounts: null,
   },
   filters: {
     branchcode: "",
-     dateRange: "Month To Yesterday",
-  startDate: formatDMY(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
-  endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),   
+    dateRange: "Month To Yesterday",
+    startDate: formatDMY(
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    ),
+    endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
   },
 };
 
@@ -161,7 +163,7 @@ const overdueAccountsSlice = createSlice({
           break;
         }
 
-         case "Month To Yesterday": {
+        case "Month To Yesterday": {
           const today = new Date();
 
           const start = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -174,20 +176,20 @@ const overdueAccountsSlice = createSlice({
 
           break;
         }
-        
+
         case "Year To Yesterday": {
-  const today = new Date();
+          const today = new Date();
 
-  const start = new Date(today.getFullYear(), 0, 1);
+          const start = new Date(today.getFullYear(), 0, 1);
 
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
+          const yesterday = new Date(today);
+          yesterday.setDate(today.getDate() - 1);
 
-  state.filters.startDate = formatDMY(start);
-  state.filters.endDate = formatDMY(yesterday);
+          state.filters.startDate = formatDMY(start);
+          state.filters.endDate = formatDMY(yesterday);
 
-  break;
-}
+          break;
+        }
 
         case "Custom":
           state.filters.dateRange = "Custom";
@@ -210,8 +212,8 @@ const overdueAccountsSlice = createSlice({
     clearOverdueAccountsData: () => initialState,
   },
 
-extraReducers: (builder) => {
-  builder
+  extraReducers: (builder) => {
+    builder
 
       .addCase(getKPIOverdueAccounts.pending, (state) => {
         state.loading.kpiOverdueAccounts = true;
@@ -222,45 +224,42 @@ extraReducers: (builder) => {
         state.loading.kpiOverdueAccounts = false;
         state.error.kpiOverdueAccounts = null;
 
-    
-  const mode =
-    action.meta.arg?.mode ?? action.meta.arg?.Mode;
+        const mode = action.meta.arg?.mode ?? action.meta.arg?.Mode;
 
-  const result = action.payload?.result ?? action.payload ?? [];
+        const result = action.payload?.result ?? action.payload ?? [];
 
-  state.kpiOverdueAccounts = result;
+        state.kpiOverdueAccounts = result;
 
- switch (mode) {
-  case "SUMMARY":
-    state.kpiOverdueAccountsSummary = result;
-    break;
+        switch (mode) {
+          case "SUMMARY":
+            state.kpiOverdueAccountsSummary = result;
+            break;
 
-  case "DETAIL":
-    state.kpiOverdueAccountsDetail = result;
-    break;
+          case "DETAIL":
+            state.kpiOverdueAccountsDetail = result;
+            break;
 
-  case "AGING":
-    state.kpiOverdueAccountsAging = result;
-    break;
+          case "AGING":
+            state.kpiOverdueAccountsAging = result;
+            break;
 
-  default:
-    break;
-}
-})
+          default:
+            break;
+        }
+      })
 
       .addCase(getKPIOverdueAccounts.rejected, (state, action) => {
         state.loading.kpiOverdueAccounts = false;
-             state.error.kpiOverdueAccounts = getErrorMessage(
-    action,
-    "Error loading kpi overdue accounts"
-  );
-      })
-},
+        state.error.kpiOverdueAccounts = getErrorMessage(
+          action,
+          "Error loading kpi overdue accounts",
+        );
+      });
+  },
 });
 
 export const {
   setBranch,
-  // setBranches,
   setDateRange,
   setStartDate,
   setEndDate,

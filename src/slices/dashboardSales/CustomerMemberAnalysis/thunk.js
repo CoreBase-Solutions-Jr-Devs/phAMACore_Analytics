@@ -1,10 +1,8 @@
-
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import {
-
    getCustomerMemberAnalysis as getCustomerMemberAnalysisApi,
- 
 } from "../../../helpers/fakebackend_helper";
+
 export const getCustomerMemberAnalysis = createAsyncThunk(
   "powerbi/getCustomerMemberAnalysis",
   async (params, { rejectWithValue }) => {

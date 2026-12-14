@@ -250,20 +250,6 @@ const supplierColumns = useMemo(
           "supplier-return-share"
         ),
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ getValue, row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "supplier-return-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -425,20 +411,6 @@ formatDate(getValue()),
           "drilldown-staff"
         ),
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "return-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -458,9 +430,6 @@ const branchColumns = useMemo(
                 ""
               ) || "-"}
             </span>
-            {/* <small className="text-muted">
-              {row.original.branch_id ?? "-"}
-            </small> */}
           </div>,
           row,
           "branch-name"
@@ -539,20 +508,6 @@ const branchColumns = useMemo(
           "branch-return-share"
         ),
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "branch-return-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -564,10 +519,8 @@ const reasonColumns = useMemo(
       accessorKey: "return_reason",
       meta: { sticky: "group" },
       cell: ({ getValue, row }) =>
-        renderInsightCell(
-        
-            getValue() || "-",
-        
+        renderInsightCell(        
+            getValue() || "-",        
           row,
           "reason-return-reason"
         ),
@@ -576,11 +529,8 @@ const reasonColumns = useMemo(
       header: "GoodsReturned",
       accessorKey: "debit_notes_count",
       cell: ({ getValue, row }) =>
-        renderInsightCell(
-         
-      formatNumber(getValue()),
-          
-    
+        renderInsightCell(        
+      formatNumber(getValue()),           
           row,
           "reason-debit-notes"
         ),
@@ -589,11 +539,8 @@ const reasonColumns = useMemo(
       header: "ReturnedLines",
       accessorKey: "returned_line_items",
       cell: ({ getValue, row }) =>
-        renderInsightCell(
-           
-formatNumber(getValue()),
-       
-          
+        renderInsightCell(           
+formatNumber(getValue()),               
           row,
           "reason-returned-lines"
         ),
@@ -605,8 +552,7 @@ formatNumber(getValue()),
         renderInsightCell(
           <span className="text-danger fw-medium">
    {formatNumber(getValue())}
-          </span>,
-       
+          </span>,      
           row,
           "reason-units-returned"
         ),
@@ -635,20 +581,6 @@ formatNumber(getValue()),
           "reason-value-share"
         ),
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "reason-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -680,8 +612,7 @@ const skuColumns = useMemo(
         renderInsightCell(
           <span className="text-success fw-medium">
    {formatNumber(getValue())}
-          </span>,
-       
+          </span>,      
           row,
           "sku-pack-size"
         ),
@@ -744,20 +675,6 @@ const skuColumns = useMemo(
           "sku-return-value"
         ),
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "sku-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -863,7 +780,6 @@ const handleExportExcel = () => {
         "Supplier ID": item.supplier_id,
         "Supplier Name": item.supplier_name,
         "Goods Returned": item.debit_notes_count,
-        // "Returned Lines": item.returned_line_items,
         "Distinct SKUs": item.distinct_skus_returned,
         "Units Returned": item.total_units_returned,
         "Return Value (KES)": item.total_return_value_exc,
@@ -899,7 +815,6 @@ const handleExportExcel = () => {
         "Branch ID": item.branch_id,
         "Branch Name": item.branch_name,
         "Goods Returned": item.debit_notes_count,
-        // "Returned Lines": item.returned_line_items,
         "Distinct SKUs": item.distinct_skus_returned,
         "Units Returned": item.total_units_returned,
         "Return Value (KES)": item.total_return_value_exc,
@@ -980,7 +895,6 @@ const handleExportExcel = () => {
   onGlobalFilterChange={setGlobalFilter}
       SearchPlaceholder={currentTable.placeholder}
       customPageSize={10}
-      //  searchInputWidth="450px"
       pageSizeOptions={[5, 10, 20, 30, 50]}
       loading={loading}
       error={error}

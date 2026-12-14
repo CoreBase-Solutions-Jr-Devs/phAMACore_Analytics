@@ -91,22 +91,8 @@ const SupplierAgeing = () => {
   );
 
   useEffect(() => {
-    // dispatch(
-    //   getKPIOverdueAccounts({
-    //     clientid: 1,
-    //     mode: "AGING",
-    //     accountType: "SUPPLIER",
-    //     branchcode: filters.branch,
-    //     dateFrom: filters.startDate,
-    //     dateTo: filters.endDate,
-    //     periodFrom: getPeriod(filters.startDate),
-    //     periodTo: getPeriod(filters.endDate),
-    //     includeZeroBal: false,
-    //   }),
-    // );
                  const params = {
               clientid: 1,
-              //  mode: "AGING",
                accountType: "SUPPLIER",
       branchcode: filters.branch,
                dateFrom: filters.startDate,
@@ -157,7 +143,6 @@ const SupplierAgeing = () => {
   const handleApplyFilters = () => {
                   const params = {
               clientid: 1,
-              //  mode: "AGING",
                accountType: "SUPPLIER",
       branchcode: filters.branch,
                dateFrom: filters.startDate,
@@ -208,7 +193,6 @@ const SupplierAgeing = () => {
               zIndex: 100,
               width: "100%",
               marginTop: "-15px",
-              // backgroundColor: "#",
             }}
           >
             <div className="d-flex align-items-center flex-wrap gap-2">
@@ -254,7 +238,6 @@ const SupplierAgeing = () => {
               <AgeingCards
                 rightClickBtn={toggleRightColumn}
                 selectedBranchName={selectedBranchName}
-                // formatAmount={formatAmount}
                 overdueSupplierAccounts={overdueAgeingAccounts}
                 currentReceivables={currentReceivables}
                 overdue31To60={overdue31To60}

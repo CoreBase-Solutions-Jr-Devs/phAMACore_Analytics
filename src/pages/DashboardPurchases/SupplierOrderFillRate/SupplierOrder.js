@@ -23,7 +23,7 @@ const SupplierOrder = ({
       maximumFractionDigits: 2,
     });
   const formatPercent = (value) => `${Number(value ?? 0).toFixed(2)}%`;
-  // Excel Export
+
   const renderCardTooltip = (id, content) => (
     <UncontrolledTooltip target={id} placement="top">
       {content}
@@ -100,8 +100,7 @@ const SupplierOrder = ({
   return (
     <div>
       <React.Fragment>
-     
- {summary.action_insight && (
+        {summary.action_insight && (
           <Row className="mt-1">
             <Col xs="12">
               <div className="alert alert-info mb-0 py-1 w-100">
@@ -123,23 +122,17 @@ const SupplierOrder = ({
             <p className="text-danger mb-0">{error}</p>
           </div>
         ) : (
-          
           <Row className="g-2 mb-0 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6">
-            {/* 1. POs Issued */}
             <Col className="d-flex">
-              <Card
-                id="pos-issued-card"
-                className="card-animate w-100 h-80"
-              
-              >
+              <Card id="pos-issued-card" className="card-animate w-100 h-80">
                 <CardBody className="p-1 d-flex flex-column">
                   <p className="font-medium mb-0">POs Issued</p>
 
                   <h5 className="mt-1 ff-secondary fw-semibold text-primary">
                     {summary.total_pos_issued ?? 0}
                   </h5>
-                  <div className="mb-0 mt-auto">                 
-                       <p className="text-muted mb-0">
+                  <div className="mb-0 mt-auto">
+                    <p className="text-muted mb-0">
                       Fulfilled POs:{" "}
                       <span className="fw-semibold">
                         {summary.fulfilled_pos_count ?? 0}
@@ -154,19 +147,12 @@ const SupplierOrder = ({
                   </div>
                 </CardBody>
               </Card>
-
-              {/* {renderCardTooltip(
-      "pos-issued-card",
-      `${summary.active_suppliers_count ?? 0} active suppliers`
-    )} */}
             </Col>
 
-            {/* 2. Order Fill Rate */}
             <Col className="d-flex">
               <Card
                 id="order-fill-rate-card"
                 className="card-animate w-100 h-80"
-                
               >
                 <CardBody className="p-1 d-flex flex-column">
                   <p className="font-medium mb-0">Order Fill Rate</p>
@@ -191,14 +177,8 @@ const SupplierOrder = ({
                   </div>
                 </CardBody>
               </Card>
-
-              {/* {renderCardTooltip(
-      "order-fill-rate-card",
-      `Fulfilled: ${summary.fulfilled_pos_count ?? 0} | Partial: ${summary.partial_pos_count ?? 0} | Outstanding: ${summary.outstanding_pos_count ?? 0}`
-    )} */}
             </Col>
 
-            {/* 3. Value Fill Rate */}
             <Col className="d-flex">
               <Card
                 id="value-fill-rate-card"
@@ -224,20 +204,11 @@ const SupplierOrder = ({
                         KES {formatAmount(summary.total_received_value_kes)}
                       </span>
                     </p>
-                    {/* <p className="text-muted mb-0">
-    Outstanding: <span className="fw-semibold">{summary.outstanding_pos_count ?? 0}</span>
-  </p> */}
                   </div>
                 </CardBody>
               </Card>
-
-              {/* {renderCardTooltip(
-      "value-fill-rate-card",
-      `Ordered: KES ${formatAmount(summary.total_ordered_value_kes)} | Received: KES ${formatAmount(summary.total_received_value_kes)}`
-    )} */}
             </Col>
 
-            {/* 4. Backorder Value */}
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-1 d-flex flex-column">
@@ -252,7 +223,6 @@ const SupplierOrder = ({
               </Card>
             </Col>
 
-            {/* 5. Average Delivery Lead */}
             <Col className="d-flex">
               <Card id="delivery-lead-card" className="card-animate w-100 h-80">
                 <CardBody className="p-1 d-flex flex-column">
@@ -267,32 +237,20 @@ const SupplierOrder = ({
                     <p className="text-muted mb-0">
                       Min Days:{" "}
                       <span className="fw-semibold">
-                      {summary.min_delivery_lead_days}
+                        {summary.min_delivery_lead_days}
                       </span>
                     </p>
                     <p className="text-muted mb-0">
                       Max Days:{" "}
                       <span className="fw-semibold">
-                      {summary.max_delivery_lead_days}
+                        {summary.max_delivery_lead_days}
                       </span>
                     </p>
-                    {/* <p className="text-muted mb-0">
-On_Time Del:  <span className="fw-semibold">KES {formatPercent(summary.on_time_delivery_rate_perc)}</span>
- </p> */}
-                    {/* <p className="text-muted mb-0">
-    Outstanding: <span className="fw-semibold">{summary.outstanding_pos_count ?? 0}</span>
-  </p> */}
                   </div>
                 </CardBody>
               </Card>
-
-              {/* {renderCardTooltip(
-      "delivery-lead-card",
-      `Minimum: ${summary.min_delivery_lead_days ?? 0} days | Maximum: ${summary.max_delivery_lead_days ?? 0} days | On-time delivery: ${formatPercent(summary.on_time_delivery_rate_perc)}`
-    )} */}
             </Col>
 
-            {/* 6. Average Outstanding */}
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-1 d-flex flex-column">
@@ -315,7 +273,6 @@ On_Time Del:  <span className="fw-semibold">KES {formatPercent(summary.on_time_d
             </Col>
           </Row>
         )}
-       
       </React.Fragment>
     </div>
   );

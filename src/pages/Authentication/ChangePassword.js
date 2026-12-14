@@ -110,12 +110,6 @@ const ChangePassword = () => {
         }
     }, [success, navigate]);
 
-    // useEffect(() => {
-    //     if (!authUser) {
-    //         navigate("/login");
-    //     }
-    // }, [authUser, navigate]);
-
     return (
         <ParticlesAuth>
             <div className="auth-page-content py-5">
@@ -169,8 +163,7 @@ const ChangePassword = () => {
                                                 validation.handleSubmit();
                                                 return false;
                                             }}
-                                        >
-                                            {/* Email */}
+                                        >                                          
 
                                             <div className="mb-3">
                                                 <Label>Email</Label>
@@ -180,8 +173,6 @@ const ChangePassword = () => {
                                                     disabled
                                                 />
                                             </div>
-
-                                            {/* Customer ID */}
 
                                             <div className="mb-3">
                                                 <Label>Customer ID</Label>
@@ -193,8 +184,6 @@ const ChangePassword = () => {
                                                     disabled
                                                 />
                                             </div>
-
-                                            {/* Current Password */}
 
                                             <div className="mb-3">
                                                 <Label>
@@ -253,8 +242,6 @@ const ChangePassword = () => {
                                                 </InputGroup>
                                             </div>
 
-                                            {/* New Password */}
-
                                             <div className="mb-3">
                                                 <Label>New Password</Label>
 
@@ -309,8 +296,6 @@ const ChangePassword = () => {
                                                     </FormFeedback>
                                                 </InputGroup>
                                             </div>
-
-                                            {/* Confirm Password */}
 
                                             <div className="mb-4">
                                                 <Label>

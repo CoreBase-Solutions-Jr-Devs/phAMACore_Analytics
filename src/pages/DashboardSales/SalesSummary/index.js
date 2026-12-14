@@ -15,7 +15,6 @@ import SummaryTable from "./SummaryTable";
 import useSalesAnalytics from "../../../Components/Hooks/useSalesAnalytics";
 import { getKPISalesTransactions } from "../../../slices/dashboardSales/thunk";
 import { clearSalesSummaryData } from "../../../slices/dashboardSales/SalesSummary/reducer";
-// import { groupBy } from "lodash";
 
 const SalesSummary = () => {
   const dispatch = useDispatch();
@@ -92,7 +91,6 @@ const SalesSummary = () => {
 
   useEffect(() => {
     return () => {
-      console.log("[SalesSummary] Unmounting — clearSalesData dispatched");
       dispatch(clearSalesSummaryData());
     };
   }, [dispatch]);
@@ -115,7 +113,6 @@ const SalesSummary = () => {
         endDate: filters.endDate,
         branchcode: filters.branch,
         GroupBy: "PERIODIC_BREAKDOWN",
-        // IncludeCollections: 1,
       }),
     );
   };
@@ -180,24 +177,7 @@ const SalesSummary = () => {
             </div>
           </div>
         </div>
-        {/* <Row>
-          <Col xl={12}>
-            <SummaryCards
-              totalSalesIncl={totalSalesIncl}
-              netSales={netSales}
-              totalTax={totalTax}
-              clientsServed={clientsServed}
-              averageMargin={averageMargin}
-              averageBasket={averageBasket}
-              bestMonthName={bestMonthName}
-              bestMonthSales={bestMonthSales}
-              selectedBranchName={selectedBranchName}
-              loading={loading}
-              error={error}
-              rightClickBtn={toggleRightColumn}
-            />
-          </Col>
-        </Row> */}
+ 
         <Row>
           <Col xl={12}>
             <SummaryTable

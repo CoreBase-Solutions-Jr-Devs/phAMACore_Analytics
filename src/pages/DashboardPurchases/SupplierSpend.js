@@ -29,20 +29,22 @@ const formatPercentage = (value) => `${Number(value ?? 0).toFixed(2)}%`;
 
 const SupplierSpend = ({ supplierData, error, loading }) => {
   const hasData = Array.isArray(supplierData) && supplierData.length > 0;
-const [globalFilter, setGlobalFilter] = useState("");
+  const [globalFilter, setGlobalFilter] = useState("");
 
-const filteredData = useMemo(() => {
-  const search = globalFilter.trim().toLowerCase();
-  const data = supplierData || [];
+  const filteredData = useMemo(() => {
+    const search = globalFilter.trim().toLowerCase();
+    const data = supplierData || [];
 
-  if (!search) return data;
+    if (!search) return data;
 
-  return data.filter((item) =>
-    Object.values(item).some((value) =>
-      String(value ?? "").toLowerCase().includes(search)
-    )
-  );
-}, [supplierData, globalFilter]);
+    return data.filter((item) =>
+      Object.values(item).some((value) =>
+        String(value ?? "")
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
+  }, [supplierData, globalFilter]);
 
   const columns = [
     {
@@ -211,10 +213,10 @@ const filteredData = useMemo(() => {
               emptyMessage="No supplier spend data available"
               isGlobalFilter={true}
               isColumnFilter={false}
-               globalFilter={globalFilter}
-  onGlobalFilterChange={setGlobalFilter}
+              globalFilter={globalFilter}
+              onGlobalFilterChange={setGlobalFilter}
               customPageSize={10}
-                 searchInputWidth="450px"
+              searchInputWidth="450px"
               pageSizeOptions={[5, 10, 20, 30, 50]}
               showPagination={true}
               showPageSize={true}

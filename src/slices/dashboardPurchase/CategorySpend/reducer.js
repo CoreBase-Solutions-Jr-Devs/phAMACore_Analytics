@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPIPurchases } from "../thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -10,15 +11,16 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
- KPICategory: [],
-  // loading: false,
-         loading:  {
-kpiPurchases: false,
+  KPICategory: [],
+  loading: {
+    kpiPurchases: false,
   },
-       error:  {
-kpiPurchases: null,
+  error: {
+    kpiPurchases: null,
   },
+
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -26,8 +28,6 @@ kpiPurchases: null,
       new Date(new Date().getFullYear(), new Date().getMonth(), 1),
     ),
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-    // groupBy: "SUMMARY",
-    // topN: 0,
   },
 };
 
@@ -257,8 +257,6 @@ const CategorySpendSlice = createSlice({
         state.KPIPurchases = result;
 
         switch (groupBy) {
-        
-
           case "CATEGORY":
             state.KPICategory = result;
             break;
@@ -272,11 +270,9 @@ const CategorySpendSlice = createSlice({
         state.loading.kpiPurchases = false;
         state.error.kpiPurchases = getErrorMessage(
           action,
-          "Error loading KPI Purchases"
+          "Error loading KPI Purchases",
         );
-      })
-
-;
+      });
   },
 });
 

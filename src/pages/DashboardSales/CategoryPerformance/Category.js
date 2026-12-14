@@ -275,7 +275,7 @@ const handleExportExcel = () => {
                        <p className="text-muted mb-0">
                      Unique Clients:{" "}
                       <span className="fw-semibold"> 
-                        {Number(categoryTotals?.total_line_items ?? 0)}
+                        {Number(categoryTotals?.unique_clients ?? 0)}
                       </span>
                     </p>                
                   </div>              

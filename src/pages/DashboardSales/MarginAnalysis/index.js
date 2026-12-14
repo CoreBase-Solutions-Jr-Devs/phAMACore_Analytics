@@ -122,7 +122,6 @@ const handleMarginBandSelect = (band) => {
       dispatch(
         getMarginAnalysis({
           ...params,
-        // MarginBand: "",
               MarginBand: selectedMarginBand === "ALL" ? "" : selectedMarginBand,
 
           groupBy: "DRILLDOWN",
@@ -166,7 +165,6 @@ const handleMarginBandSelect = (band) => {
   dispatch(
     getMarginAnalysis({
       ...params,
-        // MarginBand: "",
       MarginBand: selectedMarginBand === "ALL" ? "" : selectedMarginBand,
 
       groupBy: "DRILLDOWN",

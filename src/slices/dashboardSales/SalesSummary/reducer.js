@@ -1,35 +1,30 @@
 import { createSlice } from "@reduxjs/toolkit";
-import {
-
-  getKPISalesTransactions,
-
-} from "../thunk";
+import { getKPISalesTransactions } from "../thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
 
 const initialState = {
-
   salesPeriodicBreakdown: [],
-    loading:  {
-    kpiSalesTransactions: false,  
+  loading: {
+    kpiSalesTransactions: false,
   },
   error: {
     kpiSalesTransactions: null,
   },
+
   filters: {
     branchcode: "",
-     dateRange: "Month To Yesterday",
-  startDate: formatDMY(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
-  endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
-
-   
+    dateRange: "Month To Yesterday",
+    startDate: formatDMY(
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    ),
+    endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
   },
 };
 
 const salesSummarySlice = createSlice({
   name: "salesSummary",
   initialState,
-
   reducers: {
     setBranch: (state, action) => {
       state.filters.branch = action.payload;
@@ -54,16 +49,6 @@ const salesSummarySlice = createSlice({
           state.filters.endDate = formatDMY(y);
           break;
         }
-
-        // case "Last 7 Days": {
-        //   const end = new Date();
-        //   const start = new Date();
-        //   start.setDate(end.getDate() - 7);
-
-        //   state.filters.startDate = formatDMY(start);
-        //   state.filters.endDate = formatDMY(end);
-        //   break;
-        // }
 
         case "This Week": {
           const today = new Date();
@@ -166,7 +151,7 @@ const salesSummarySlice = createSlice({
           break;
         }
 
-         case "Month To Yesterday": {
+        case "Month To Yesterday": {
           const today = new Date();
 
           const start = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -179,20 +164,20 @@ const salesSummarySlice = createSlice({
 
           break;
         }
-        
+
         case "Year To Yesterday": {
-  const today = new Date();
+          const today = new Date();
 
-  const start = new Date(today.getFullYear(), 0, 1);
+          const start = new Date(today.getFullYear(), 0, 1);
 
-  const yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
+          const yesterday = new Date(today);
+          yesterday.setDate(today.getDate() - 1);
 
-  state.filters.startDate = formatDMY(start);
-  state.filters.endDate = formatDMY(yesterday);
+          state.filters.startDate = formatDMY(start);
+          state.filters.endDate = formatDMY(yesterday);
 
-  break;
-}
+          break;
+        }
 
         case "Custom":
           state.filters.dateRange = "Custom";
@@ -217,7 +202,7 @@ const salesSummarySlice = createSlice({
 
   extraReducers: (builder) => {
     builder
- 
+
       // ------------------------------------------
       // KPI SALES TRANSACTIONS
       // ------------------------------------------
@@ -233,11 +218,8 @@ const salesSummarySlice = createSlice({
 
         const GroupBy = action.meta.arg?.GroupBy;
         const result = action.payload?.result || action.payload || [];
-        
 
         switch (GroupBy) {
-      
-
           case "PERIODIC_BREAKDOWN":
             state.salesPeriodicBreakdown = result;
             break;
@@ -251,16 +233,14 @@ const salesSummarySlice = createSlice({
         state.loading.kpiSalesTransactions = false;
         state.error.kpiSalesTransactions = getErrorMessage(
           action,
-          "Error loading KPI sales transactions"
+          "Error loading KPI sales transactions",
         );
-      })
-      ;
+      });
   },
 });
 
 export const {
   setBranch,
-  // setBranches,
   setDateRange,
   setStartDate,
   setEndDate,

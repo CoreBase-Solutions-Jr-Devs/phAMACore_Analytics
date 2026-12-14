@@ -10,13 +10,11 @@ import {
   setStartDate,
   setEndDate,
 } from "../../../slices/dashboardSales/SalesBreakdown/reducer";
-// import Customer from "./Customer";
 import Breakdown from "./Breakdown";
 import Performance from "./Performance";
 import useSalesAnalytics from "../../../Components/Hooks/useSalesAnalytics";
 import { getKPISalesTransactions } from "../../../slices/dashboardSales/thunk";
 import { clearSalesBreakdownData } from "../../../slices/dashboardSales/SalesBreakdown/reducer";
-// import { groupBy } from "lodash";
 
 const SalesBreakdown = () => {
   const dispatch = useDispatch();
@@ -79,20 +77,11 @@ const SalesBreakdown = () => {
       groupBy: "CHANNEL",
     };
 
-    console.log(
-      "%c[SalesBreakdown] Initial API request",
-      "color: blue; font-weight: bold;",
-      params,
-    );
-
-    console.trace("[SalesBreakdown] Dispatch call stack");
-
     dispatch(getKPISalesTransactions(params));
   }, [dispatch]);
 
   useEffect(() => {
     return () => {
-      console.log("[SalesBreakdown] Unmounting — clearSalesData dispatched");
       dispatch(clearSalesBreakdownData());
     };
   }, [dispatch]);
@@ -115,7 +104,6 @@ const SalesBreakdown = () => {
         endDate: filters.endDate,
         branchcode: filters.branch,
         groupBy: "CHANNEL",
-        // IncludeCollections: 1,
       }),
     );
   };
@@ -140,7 +128,6 @@ const SalesBreakdown = () => {
             zIndex: 100,
             width: "100%",
             marginTop: "-15px",
-            // backgroundColor: "#",
           }}
         >
           <div className="d-flex align-items-center flex-wrap gap-2">
@@ -189,7 +176,6 @@ const SalesBreakdown = () => {
               OTHER_ACCOUNT={OTHER_ACCOUNT}
               RETURN={RETURN}
               TOTAL={TOTAL}
-              // performanceSummary={performanceSummary}
               selectedBranchName={selectedBranchName}
               loading={loading.kpiSalesTransactions}
               error={error.kpiSalesTransactions}

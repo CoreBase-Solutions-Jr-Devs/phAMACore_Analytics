@@ -1,9 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { toast } from "react-toastify";
-
-import {
-  getKPIBestPricePerSupplier as getKPIBestPricePerSupplierApi,
-} from "../../../helpers/fakebackend_helper";
+import { getKPIBestPricePerSupplier as getKPIBestPricePerSupplierApi } from "../../../helpers/fakebackend_helper";
 
 export const getKPIBestPricePerSupplier = createAsyncThunk(
   "powerbi/getKPIBestPricePerSupplier",
@@ -21,5 +18,3 @@ export const getKPIBestPricePerSupplier = createAsyncThunk(
     }
   },
 );
-
-

@@ -23,7 +23,7 @@ const SupplierReturnsSummaryCards = ({
       maximumFractionDigits: 2,
     });
   const formatPercent = (value) => `${Number(value ?? 0).toFixed(2)}%`;
-  // Excel Export
+
 const renderCardTooltip = (id, content) => (
   <UncontrolledTooltip
     target={id}
@@ -31,15 +31,6 @@ const renderCardTooltip = (id, content) => (
     autohide={false}
   >
     <div
-      // style={{
-      //   width: "250px",
-      // //  maxWidth: "300px",
-      //  height: "100%",
-      //   padding: "2px",
-      //   // whiteSpace: "normal",
-      //   // textAlign: "left",
-      //   // lineHeight: "1.6",
-      // }}
     >
       {content}
     </div>
@@ -162,12 +153,6 @@ const summary = SupplierReturnsSummaryData || {};
       </CardBody>
     </Card>
 
-    {/* {renderCardTooltip(
-      "return-value-card",
-      `Excluding Tax: KES ${formatAmount(
-        summary.total_return_value_excl ?? 0
-      )}`
-    )} */}
   </Col>
 
   <Col className="d-flex">
@@ -200,10 +185,6 @@ const summary = SupplierReturnsSummaryData || {};
         </h5>
 
       <div className="mb-0 mt-auto">
-  {/* <p className="text-muted mb-0">
-    Line items: <span className="fw-semibold">{summary.total_line_items_returned ?? 0}</span>
-  </p> */}
-
   <p className="text-muted mb-0">
     Distinct SKUs:{" "}
     <span className="fw-semibold">
@@ -213,16 +194,8 @@ const summary = SupplierReturnsSummaryData || {};
 </div>
       </CardBody>
     </Card>
-
-    {/* {renderCardTooltip(
-      "debit-notes-card",
-      `${summary.total_line_items_returned ?? 0} line items | ${
-        summary.distinct_skus_returned ?? 0
-      } distinct SKUs`
-    )} */}
   </Col>
 
-  {/* 2. Suppliers Affected */}
   <Col className="d-flex">
     <Card className="card-animate w-100 h-80">
       <CardBody className="p-1 d-flex flex-column">
@@ -239,7 +212,6 @@ const summary = SupplierReturnsSummaryData || {};
     </Card>
   </Col>
 
-  {/* 3. Units Returned */}
   <Col className="d-flex">
     <Card className="card-animate w-100 h-80">
       <CardBody className="p-1 d-flex flex-column">
@@ -259,8 +231,7 @@ const summary = SupplierReturnsSummaryData || {};
   <Col className="d-flex">
     <Card
       id="supplier-return-rate-card"
-      className="card-animate w-100 h-80"
-      
+      className="card-animate w-100 h-80"    
     >
       <CardBody className="p-1 d-flex flex-column">
         <p className="font-medium mb-0">Return Rate</p>
@@ -274,17 +245,9 @@ const summary = SupplierReturnsSummaryData || {};
         </p>
       </CardBody>
     </Card>
-
-    {/* {renderCardTooltip(
-      "supplier-return-rate-card",
-      summary.action_insight || "Supplier return rate is above the 3.0% benchmark."
-    )} */}
   </Col>
-
 </Row>
-
         )}
-
       </React.Fragment>
     </div>
   );

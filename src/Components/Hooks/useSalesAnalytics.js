@@ -162,17 +162,11 @@ const useSalesAnalytics = (
     group: item.group,
     sub_Group: item.sub_Group,
   }));
-  // const overdue = Array.isArray(kpiOverdueAccounts) ? kpiOverdueAccounts : [];
+
  const overdueDetailAccounts = kpiOverdueAccountsDetail || [];
    const overdueSummaryAccounts = kpiOverdueAccountsSummary || [];
  const overdueAgeingAccounts = kpiOverdueAccountsAging || [];
-// console.log("OVERDUE DETAIL ACCOUNTS:", overdueDetailAccounts);
-// console.log("OVERDUE SUMMARY ACCOUNTS:", overdueSummaryAccounts);
-// console.log("OVERDUE AGEING ACCOUNTS:", overdueAgeingAccounts);
 
-// console.log("DETAIL FIRST ROW:", overdueDetailAccounts[0]);
-// console.log("SUMMARY FIRST ROW:", overdueSummaryAccounts[0]);
-// console.log("AGEING FIRST ROW:", overdueAgeingAccounts[0]);
   const currentReceivables = overdueAgeingAccounts.reduce(
     (sum, item) => sum + Number(item.current_0_30 || 0),
     0,
@@ -212,37 +206,9 @@ const useSalesAnalytics = (
       actionInsight: customer.action_insight,
     }));
 
-  /* -------------------------------------------------------
-   * Top 5 best-selling products.
-   * ------------------------------------------------------*/
-  const topProducts = useMemo(() => {
-    const totals = {};
-
-    sales.forEach((item) => {
-      const key = item.item_Name;
-
-      if (!totals[key]) {
-        totals[key] = {
-          name: item.item_Name,
-          qty: 0,
-        };
-      }
-
-      totals[key].qty += Number(item.quantity_Sold || 0);
-    });
-
-    return Object.values(totals)
-      .sort((a, b) => b.qty - a.qty)
-      .slice(0, 5)
-      .map((item) => ({
-        ...item,
-        qty: Math.round(item.qty),
-      }));
-  }, [sales]);
-
+  
   /* -------------------------------------------------------
    * Monthly Revenue Chart
- 
    * ------------------------------------------------------*/
   const monthlyChart = useMemo(() => {
     const data = salesComparativeYTD || [];
@@ -294,49 +260,7 @@ const useSalesAnalytics = (
       grossProfit: data.map((item) => Number(item.current_year_gp) || 0),
       CostOfGoods: data.map((item) => Number(item.current_year_cogs) || 0),
     };
-  }, [salesComparativeMTD]);
-
-  const topProductsData = sales.reduce((acc, item) => {
-    const name = item.item_Name || "UNKNOWN PRODUCT";
-
-    const qty = Number(item.quantity_Sold || 0);
-
-    if (!acc[name]) {
-      acc[name] = {
-        name: name,
-        qty: 0,
-      };
-    }
-
-    acc[name].qty += qty;
-
-    return acc;
-  }, {});
-
-  const bottomProductsData = sales.reduce((acc, item) => {
-    const name = item.item_Name || "UNKNOWN PRODUCT";
-
-    const qty = Number(item.quantity_Sold || 0);
-
-    if (!acc[name]) {
-      acc[name] = {
-        name: name,
-        qty: 0,
-      };
-    }
-
-    acc[name].qty += qty;
-
-    return acc;
-  }, {});
-
-  const bottomProducts = Object.values(bottomProductsData)
-    .sort((a, b) => a.qty - b.qty)
-    .slice(0, 5)
-    .map((item) => ({
-      ...item,
-      qty: Math.round(item.qty),
-    }));
+  }, [salesComparativeMTD])
 
   const marginBands = Array.isArray(marginAnalysisBand)
     ? marginAnalysisBand
@@ -391,7 +315,7 @@ const useSalesAnalytics = (
   const marginDrilldownAbove45 = getMarginDrilldown(">45%");
 
   // -------------------------------------------------------
-  // CUSTOMER MEMBER ANALYSIS — SUMMARY
+  // CUSTOMER MEMBER ANALYSIS
   // -------------------------------------------------------
   const memberSummary = customerMemberAnalysisSummary?.[0] || {};
 
@@ -605,8 +529,8 @@ const useSalesAnalytics = (
     branchCategories,
     salesmanData,
     customerData,
-    topProducts,
-    bottomProducts,
+    // topProducts,
+    // bottomProducts,
     monthlyChart,
     monthToDateChart,
     marginDrilldown,

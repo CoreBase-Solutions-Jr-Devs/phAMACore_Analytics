@@ -84,8 +84,8 @@ const SupplierReturns = () => {
     [], // LastYearActualSpend
 
     [], // kpiOverdueAccountsSummary,
-   [], // kpiOverdueAccountsDetail,
-   [], // kpiOverdueAccountsAging,
+    [], // kpiOverdueAccountsDetail,
+    [], // kpiOverdueAccountsAging,
 
     [], // KPISupplierOrderFillRateSummary
     [], // KPISupplierOrderFillRateSupplierOFR
@@ -232,7 +232,6 @@ const SupplierReturns = () => {
               zIndex: 100,
               width: "100%",
               marginTop: "-15px",
-              // backgroundColor: "#",
             }}
           >
             <div className="d-flex align-items-center flex-wrap gap-2">

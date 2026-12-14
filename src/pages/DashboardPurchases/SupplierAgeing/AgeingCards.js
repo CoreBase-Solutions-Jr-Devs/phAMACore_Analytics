@@ -128,8 +128,7 @@ const AgeingCards = ({
               </Card>
             </Col>
           </Row>
-         
-                   
+        
                      </>
                    )}
        

@@ -1,21 +1,15 @@
 const BRANCHES_CACHE_KEY = "phAMACore_cached_branches";
 const ACTIVE_BRANCH_PREFIX = "phAMACore_active_branch_";
 
-/**
- * Strips company prefixes from branch names (e.g. "AXCESS PHARMACY - SYOKIMAU MSA RD" -> "SYOKIMAU MSA RD").
- * Handles various dash/colon/pipe separators and extra spacing.
- */
 export const cleanBranchName = (rawName) => {
   if (!rawName || typeof rawName !== "string") return rawName || "";
   const trimmed = rawName.trim();
   if (!trimmed) return "";
 
-  // Match "[Company Name] - [Branch Name]" where separator is preceded or followed by whitespace
   const match = trimmed.match(/^.+?(?:\s+[-–—:|]\s*|\s*[-–—:|]\s+)(.+)$/);
   if (match && match[1]) {
     return match[1].trim();
   }
-
   return trimmed;
 };
 
@@ -23,10 +17,6 @@ const isLocalStorageAvailable = () => {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
 };
 
-/**
- * Persists an array or map of branch objects into localStorage.
- * Handles different branch API key variants (branchCode, bcode, branch_ID, branchName, brancH_NAME, branch_name).
- */
 export const saveCachedBranches = (branches) => {
   if (!branches || !isLocalStorageAvailable()) return;
   try {
@@ -49,9 +39,6 @@ export const saveCachedBranches = (branches) => {
   }
 };
 
-/**
- * Retrieves the cached branch map { [branchCode]: branchName } from localStorage.
- */
 export const getCachedBranchesMap = () => {
   if (!isLocalStorageAvailable()) return {};
   try {
@@ -68,18 +55,12 @@ export const getCachedBranchesMap = () => {
   }
 };
 
-/**
- * Retrieves the cached branch name for a specific branch code.
- */
 export const getCachedBranchName = (branchCode) => {
   if (branchCode == null) return "";
   const map = getCachedBranchesMap();
   return cleanBranchName(map[String(branchCode)] || "");
 };
 
-/**
- * Saves the active/selected branch code for a specific section (e.g., 'sales', 'stock', 'purchase').
- */
 export const saveActiveBranch = (section, branchCode) => {
   if (!section || !isLocalStorageAvailable()) return;
   try {
@@ -93,9 +74,6 @@ export const saveActiveBranch = (section, branchCode) => {
   }
 };
 
-/**
- * Gets the active/selected branch code for a specific section from localStorage.
- */
 export const getActiveBranch = (section) => {
   if (!section || !isLocalStorageAvailable()) return null;
   try {
@@ -106,18 +84,10 @@ export const getActiveBranch = (section) => {
   }
 };
 
-/**
- * Resolves the display branch name given a branch code, checking:
- * 1. Primary branches array from Redux
- * 2. Fallback transaction items array (sales, purchase orders, etc.)
- * 3. LocalStorage branch cache
- * 4. Fallback string `Branch ${branchCode}`
- */
 export const resolveBranchName = (branchCode, branchesList = [], fallbackList = []) => {
   if (branchCode == null) return "";
   const codeNum = Number(branchCode);
 
-  // 1. Primary branches list
   if (Array.isArray(branchesList) && branchesList.length > 0) {
     const match = branchesList.find(
       (b) => Number(b?.branchCode ?? b?.bcode ?? b?.branch_ID) === codeNum
@@ -125,13 +95,11 @@ export const resolveBranchName = (branchCode, branchesList = [], fallbackList = 
     const rawName = match?.branchName ?? match?.brancH_NAME ?? match?.branch_name;
     if (rawName) {
       const name = cleanBranchName(rawName);
-      // Refresh cache
       saveCachedBranches([{ branchCode: codeNum, branchName: name }]);
       return name;
     }
   }
 
-  // 2. Fallback transaction list
   if (Array.isArray(fallbackList) && fallbackList.length > 0) {
     const match = fallbackList.find(
       (item) => Number(item?.branch_ID ?? item?.branchcode ?? item?.branchCode) === codeNum
@@ -139,13 +107,11 @@ export const resolveBranchName = (branchCode, branchesList = [], fallbackList = 
     const rawName = match?.brancch_Name ?? match?.branch_name ?? match?.branchName;
     if (rawName) {
       const name = cleanBranchName(rawName);
-      // Refresh cache
       saveCachedBranches([{ branchCode: codeNum, branchName: name }]);
       return name;
     }
   }
 
-  // 3. Persistent LocalStorage cache
   const cached = getCachedBranchName(codeNum);
   if (cached) {
     return cleanBranchName(cached);

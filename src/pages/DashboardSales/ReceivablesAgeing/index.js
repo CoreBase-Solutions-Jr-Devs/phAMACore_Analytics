@@ -26,10 +26,10 @@ const ReceivablesAgeing = () => {
   const toggleRightColumn = () => setRightColumn((prev) => !prev);
   const [selectedBranchName, setSelectedBranchName] = useState("All Branches");
   const {
-    //  kpiOverdueAccounts = [], 
+
     kpiOverdueAccountsSummary = [],
-  kpiOverdueAccountsDetail = [],
-  kpiOverdueAccountsAging = [],
+    kpiOverdueAccountsDetail = [],
+    kpiOverdueAccountsAging = [],
     filters,
     loading,
     error,
@@ -37,20 +37,20 @@ const ReceivablesAgeing = () => {
 
   const {
     overdueAgeingAccounts,
-     overdueSummaryAccounts,
+    overdueSummaryAccounts,
     overdueDetailAccounts,
- currentReceivables,
-  overdue31To60,
-  overdue61To90,
-  overdue91To120,
-  overdue120Plus,
-  overdueDebtorsCount,
-  topDebtors,
+    currentReceivables,
+    overdue31To60,
+    overdue61To90,
+    overdue91To120,
+    overdue120Plus,
+    overdueDebtorsCount,
+    topDebtors,
   } = useSalesAnalytics(
     [], // sales
-         kpiOverdueAccountsSummary,
-  kpiOverdueAccountsDetail,
-  kpiOverdueAccountsAging,
+    kpiOverdueAccountsSummary,
+    kpiOverdueAccountsDetail,
+    kpiOverdueAccountsAging,
     [], // salesType
     [], // salesBranch
     [], // salesBranch_Type
@@ -83,39 +83,39 @@ const ReceivablesAgeing = () => {
   );
 
   useEffect(() => {
-             const params = {
-          clientid: 1,
-          //  mode: "AGING",
-           accountType: "CUSTOMER",
-  branchcode: filters.branch,
-           dateFrom: filters.startDate,
-           dateTo: filters.endDate,
-           periodFrom: getPeriod(filters.startDate),
-           periodTo: getPeriod(filters.endDate),
-           includeZeroBal: false,
-  };
+    const params = {
+      clientid: 1,
+      //  mode: "AGING",
+      accountType: "CUSTOMER",
+      branchcode: filters.branch,
+      dateFrom: filters.startDate,
+      dateTo: filters.endDate,
+      periodFrom: getPeriod(filters.startDate),
+      periodTo: getPeriod(filters.endDate),
+      includeZeroBal: false,
+    };
 
     dispatch(
-    getKPIOverdueAccounts({
-      ...params,
-      mode: "AGING",
-    }),
-  );
+      getKPIOverdueAccounts({
+        ...params,
+        mode: "AGING",
+      }),
+    );
 
-  dispatch(
-    getKPIOverdueAccounts({
-      ...params,
-      mode: "SUMMARY",
-    }),
-  );
+    dispatch(
+      getKPIOverdueAccounts({
+        ...params,
+        mode: "SUMMARY",
+      }),
+    );
 
-  dispatch(
-    getKPIOverdueAccounts({
-      ...params,
-      mode: "DETAIL",
-    }),
-  );
-   }, [dispatch]);
+    dispatch(
+      getKPIOverdueAccounts({
+        ...params,
+        mode: "DETAIL",
+      }),
+    );
+  }, [dispatch]);
 
   useEffect(() => {
     return () => {
@@ -134,51 +134,38 @@ const ReceivablesAgeing = () => {
   }, []);
 
   const handleApplyFilters = () => {
-    // dispatch(
-    //      getKPIOverdueAccounts({
-    //        clientid: 1,
-    //        mode: "AGING",
-    //        accountType: "CUSTOMER",
-    //        branchcode: filters.branch,
-    //        dateFrom: filters.startDate,
-    //        dateTo: filters.endDate,
-    //        periodFrom: getPeriod(filters.startDate),
-    //        periodTo: getPeriod(filters.endDate),
-    //        includeZeroBal: false,
-    //      }),
-    //    );
-       const params = {
-          clientid: 1,
-          //  mode: "AGING",
-           accountType: "CUSTOMER",
-  branchcode: filters.branch,
-           dateFrom: filters.startDate,
-           dateTo: filters.endDate,
-           periodFrom: getPeriod(filters.startDate),
-           periodTo: getPeriod(filters.endDate),
-           includeZeroBal: false,
-  };
+    const params = {
+      clientid: 1,
+      //  mode: "AGING",
+      accountType: "CUSTOMER",
+      branchcode: filters.branch,
+      dateFrom: filters.startDate,
+      dateTo: filters.endDate,
+      periodFrom: getPeriod(filters.startDate),
+      periodTo: getPeriod(filters.endDate),
+      includeZeroBal: false,
+    };
 
     dispatch(
-    getKPIOverdueAccounts({
-      ...params,
-      mode: "AGING",
-    }),
-  );
+      getKPIOverdueAccounts({
+        ...params,
+        mode: "AGING",
+      }),
+    );
 
-  dispatch(
-    getKPIOverdueAccounts({
-      ...params,
-      mode: "SUMMARY",
-    }),
-  );
+    dispatch(
+      getKPIOverdueAccounts({
+        ...params,
+        mode: "SUMMARY",
+      }),
+    );
 
-  dispatch(
-    getKPIOverdueAccounts({
-      ...params,
-      mode: "DETAIL",
-    }),
-  );
+    dispatch(
+      getKPIOverdueAccounts({
+        ...params,
+        mode: "DETAIL",
+      }),
+    );
   };
 
   document.title = "Performance Summary| phAMACore Analytics";
@@ -242,32 +229,30 @@ const ReceivablesAgeing = () => {
         </div>
         <Row>
           <Col xl={12}>
-           <ReceivablesAgeingCards
-
-                 currentReceivables={currentReceivables}
-      overdue31To60={overdue31To60}
-      overdue61To90={overdue61To90}
-      overdue91To120={overdue91To120}
-      overdue120Plus={overdue120Plus}
-      loading={loading.kpiOverdueAccounts}
-      error={
-        typeof error?.kpiOverdueAccounts === "string"
-          ? error.kpiOverdueAccounts
-          : null
-      }
-    />
-
+            <ReceivablesAgeingCards
+              currentReceivables={currentReceivables}
+              overdue31To60={overdue31To60}
+              overdue61To90={overdue61To90}
+              overdue91To120={overdue91To120}
+              overdue120Plus={overdue120Plus}
+              loading={loading.kpiOverdueAccounts}
+              error={
+                typeof error?.kpiOverdueAccounts === "string"
+                  ? error.kpiOverdueAccounts
+                  : null
+              }
+            />
           </Col>
         </Row>
         <Row>
           <Col xl={12}>
             <ReceivablesAgeingTable
-                  ageing={overdueAgeingAccounts}
-                  summary={overdueSummaryAccounts}
-                  detail={overdueDetailAccounts}
-                  loading={loading.kpiOverdueAccounts}
-                  error={error.kpiOverdueAccounts}
-                />
+              ageing={overdueAgeingAccounts}
+              summary={overdueSummaryAccounts}
+              detail={overdueDetailAccounts}
+              loading={loading.kpiOverdueAccounts}
+              error={error.kpiOverdueAccounts}
+            />
           </Col>
           <FilterActions
             branch={filters.branch}

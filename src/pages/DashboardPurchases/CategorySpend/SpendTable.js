@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, CardHeader, Alert } from "reactstrap";
 import { exportToExcel } from "../../../helpers/export_helper";
@@ -15,8 +14,7 @@ const formatAmount = (value) =>
     maximumFractionDigits: 2,
   });
 
-const formatPercentage = (value) =>
-  `${Number(value ?? 0).toFixed(2)}%`;
+const formatPercentage = (value) => `${Number(value ?? 0).toFixed(2)}%`;
 
 const getBadgeColor = (percentage) => {
   if (percentage == null || Number.isNaN(Number(percentage))) {
@@ -35,25 +33,8 @@ const getBadgeColor = (percentage) => {
 };
 
 const SpendTable = ({ data = [], error, loading }) => {
-    const [globalFilter, setGlobalFilter] = useState("");
+  const [globalFilter, setGlobalFilter] = useState("");
   const columns = [
-    // {
-    //   header: "Rank",
-    //   accessorKey: "rank_pos",
-    //     meta: {
-    //     sticky: "group",
-    //     thStyle: {
-    //       width: `${RANK_WIDTH}px`,
-    //       minWidth: `${RANK_WIDTH}px`,
-    //       maxWidth: `${RANK_WIDTH}px`,
-    //     },
-    //     tdStyle: {
-    //       width: `${RANK_WIDTH}px`,
-    //       minWidth: `${RANK_WIDTH}px`,
-    //       maxWidth: `${RANK_WIDTH}px`,
-    //     },
-    //   },
-    // },
     {
       header: "Item Group",
       accessorKey: "item_group",
@@ -130,9 +111,7 @@ const SpendTable = ({ data = [], error, loading }) => {
       accessorKey: "purchase_returns_excl",
       enableSorting: true,
       cell: ({ getValue }) => (
-        <span className="text-danger">
-          {formatAmount(getValue())}
-        </span>
+        <span className="text-danger">{formatAmount(getValue())}</span>
       ),
     },
     {
@@ -169,26 +148,27 @@ const SpendTable = ({ data = [], error, loading }) => {
       header: "Net Units",
       accessorKey: "net_units_received",
       enableSorting: true,
-      cell: ({ getValue }) =>
-        Number(getValue() ?? 0).toLocaleString("en-KE"),
+      cell: ({ getValue }) => Number(getValue() ?? 0).toLocaleString("en-KE"),
     },
   ];
 
-   const filteredData = useMemo(() => {
+  const filteredData = useMemo(() => {
     const search = globalFilter.trim().toLowerCase();
 
     if (!search) return data || [];
 
     return (data || []).filter((item) =>
       Object.values(item).some((value) =>
-        String(value ?? "").toLowerCase().includes(search)
-      )
+        String(value ?? "")
+          .toLowerCase()
+          .includes(search),
+      ),
     );
   }, [data, globalFilter]);
 
   const handleExportExcel = () => {
-   const rows = (filteredData || []).map((item) => ({
-          Rank: item.rank_pos,
+    const rows = (filteredData || []).map((item) => ({
+      Rank: item.rank_pos,
       "Item Group": item.item_group,
       Subgroup: item.item_subgroup,
       "Gross Purchases Excl.": item.gross_purchases_excl,
@@ -202,26 +182,21 @@ const SpendTable = ({ data = [], error, loading }) => {
       "Spend Share (%)": item.spend_share_perc,
     }));
 
-    const todayStr = new Date()
-      .toLocaleDateString("en-GB")
-      .replace(/\//g, "-");
+    const todayStr = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
 
     exportToExcel(rows, `Spend_By_Category_${todayStr}`);
   };
 
   return (
-    <Card
-      className="card-height-100"
-      id="purchases-category-spend-card"
-    >
- <CardHeader className="d-flex justify-content-between align-items-center flex-wrap pb-1 gap-2">
-              <div>
-                <h5 className="card-title mb-1 ">
-          Spend by Category
-        </h5>
- <p className="text-muted mb-0">
-Overview of purchasing spend, returns, and net expenditure by product category.        </p>
-</div>
+    <Card className="card-height-100" id="purchases-category-spend-card">
+      <CardHeader className="d-flex justify-content-between align-items-center flex-wrap pb-1 gap-2">
+        <div>
+          <h5 className="card-title mb-1 ">Spend by Category</h5>
+          <p className="text-muted mb-0">
+            Overview of purchasing spend, returns, and net expenditure by
+            product category.{" "}
+          </p>
+        </div>
         <CardExportButtons
           targetId="purchases-category-spend-card"
           title="Spend by Category"
@@ -240,14 +215,14 @@ Overview of purchasing spend, returns, and net expenditure by product category. 
 
         <TanstackTable
           columns={columns}
- data={filteredData}
-           loading={loading}
+          data={filteredData}
+          loading={loading}
           error={error}
           emptyMessage="No category data available"
           searchInputWidth="450px"
           isGlobalFilter={true}
           isColumnFilter={false}
-            globalFilter={globalFilter}
+          globalFilter={globalFilter}
           onGlobalFilterChange={setGlobalFilter}
           customPageSize={10}
           pageSizeOptions={[5, 10, 20, 30, 50]}

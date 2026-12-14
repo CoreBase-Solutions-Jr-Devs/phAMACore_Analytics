@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Card, CardBody, Row, Col } from "reactstrap";
 import { useSelector } from "react-redux";
@@ -14,18 +13,14 @@ const Category = ({
   loading,
   rightClickBtn,
 }) => {
-
   const formatAmount = (value) =>
     Number(value || 0).toLocaleString("en-KE", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
 
-  // Excel Export
   const handleExportExcel = () => {
-    const todayStr = new Date()
-      .toLocaleDateString("en-GB")
-      .replace(/\//g, "-");
+    const todayStr = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
 
     const fileName = `Category_Performance_Key_Metrics_${todayStr}`;
 
@@ -81,7 +76,7 @@ const Category = ({
         metadata,
         sections,
       },
-      fileName
+      fileName,
     );
   };
 
@@ -92,8 +87,6 @@ const Category = ({
   return (
     <div>
       <React.Fragment>
-      
-
         {loading ? (
           <div className="text-center py-5">
             <div
@@ -111,80 +104,64 @@ const Category = ({
             className="g-2 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4"
             id="category-performance-widgets"
           >
-            {/* Gross Purchases */}
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-2 d-flex flex-column">
                   <div>
-                    <p className="font-medium mb-0">
-                      Gross Purchases
-                    </p>
+                    <p className="font-medium mb-0">Gross Purchases</p>
 
                     <h5 className="mt-2 ff-secondary fw-semibold text-secondary">
                       KES {formatAmount(categoryTotals.grossPurchases)}
                     </h5>
 
-                    <p className="mb-0 text-muted mt-auto">
-                      Including Tax
-                    </p>
+                    <p className="mb-0 text-muted mt-auto">Including Tax</p>
                   </div>
                 </CardBody>
               </Card>
             </Col>
 
-            {/* Purchase Returns */}
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-2 d-flex flex-column">
                   <div>
-                    <p className="font-medium mb-0">
-                      Purchase Returns
-                    </p>
+                    <p className="font-medium mb-0">Purchase Returns</p>
 
                     <h5 className="mt-2 ff-secondary fw-semibold text-warning">
                       KES {formatAmount(categoryTotals.purchaseReturns)}
                     </h5>
 
-                    <p className="mb-0 text-muted mt-auto">
-                      Excluding Tax
-                    </p>
+                    <p className="mb-0 text-muted mt-auto">Excluding Tax</p>
                   </div>
                 </CardBody>
               </Card>
             </Col>
 
-            {/* Net Purchases */}
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-2 d-flex flex-column">
                   <div>
-                    <p className="font-medium mb-0">
-                      Net Purchases
-                    </p>
+                    <p className="font-medium mb-0">Net Purchases</p>
 
                     <h5 className="mt-2 ff-secondary fw-semibold text-success">
                       KES {formatAmount(categoryTotals.netPurchasesIncl)}
                     </h5>
 
-                    <p className="mb-0 text-muted mt-auto">
-                      Including Tax
-                    </p>
+                    <p className="mb-0 text-muted mt-auto">Including Tax</p>
                   </div>
                 </CardBody>
               </Card>
             </Col>
 
-            {/* Unique Items */}
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-2 d-flex flex-column">
                   <div>
-                    <p className="font-medium mb-0">
-                      Unique Items
-                    </p>
+                    <p className="font-medium mb-0">Unique Items</p>
 
                     <h5 className="mt-2 ff-secondary fw-semibold text-danger">
-                      {Number(categoryTotals.uniqueItems).toLocaleString("en-KE")}
+                      {Number(categoryTotals.uniqueItems).toLocaleString(
+                        "en-KE",
+                      )}
                     </h5>
 
                     <p className="mb-0 text-muted mt-auto">

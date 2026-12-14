@@ -31,10 +31,6 @@ const getBadgeColor = (percentage) => {
     return "bg-warning-subtle text-warning";
   }
 
-  // if (percentage < 0) {
-  //   return "bg-danger-subtle text-danger";
-  // }
-
   if (percentage < 10) {
     return "bg-danger-subtle text-danger-emphasis";
   }
@@ -74,14 +70,12 @@ const [globalFilter, setGlobalFilter] = useState("");
     sourceData.forEach((item) => {
       const branchID = Number(item.branchID);
 
-      // Create the branch only once.
       if (!branches.has(branchID)) {
         const row = {
           branchID,
           branchName: getBranchName(item.branchName, `Branch ${branchID}`),
         };
 
-        // Initialize all monthly values.
         MONTHS.forEach(({ key }) => {
           row[`${key}Sales`] = 0;
           row[`${key}Target`] = 0;
@@ -95,7 +89,6 @@ const [globalFilter, setGlobalFilter] = useState("");
 
       const row = branches.get(branchID);
 
-      // Populate the corresponding month.
       const month = MONTHS.find(
         (entry) => entry.monthNo === Number(item.monthNo),
       );

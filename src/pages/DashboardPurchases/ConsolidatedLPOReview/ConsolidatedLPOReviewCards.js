@@ -23,30 +23,13 @@ const ConsolidatedLPOReviewCards = ({
       maximumFractionDigits: 2,
     });
   const formatPercent = (value) => `${Number(value ?? 0).toFixed(2)}%`;
-  // Excel Export
-const renderCardTooltip = (id, content) => (
-  <UncontrolledTooltip
-    target={id}
-    placement="top"
-    autohide={false}
-  >
-    <div
-      // style={{
-      //   width: "250px",
-      // //  maxWidth: "300px",
-      //  height: "100%",
-      //   padding: "2px",
-      //   // whiteSpace: "normal",
-      //   // textAlign: "left",
-      //   // lineHeight: "1.6",
-      // }}
-    >
-      {content}
-    </div>
-  </UncontrolledTooltip>
-);
+  const renderCardTooltip = (id, content) => (
+    <UncontrolledTooltip target={id} placement="top" autohide={false}>
+      <div>{content}</div>
+    </UncontrolledTooltip>
+  );
 
-const summary = ConsolidatedLPOReviewSummaryData || {};
+  const summary = ConsolidatedLPOReviewSummaryData || {};
 
   const handleExportExcel = () => {
     const todayStr = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
@@ -116,16 +99,15 @@ const summary = ConsolidatedLPOReviewSummaryData || {};
   return (
     <div>
       <React.Fragment>
-     
-       {summary.action_insight && (
-  <Row className="mt-1 g-0">
-    <Col xs="12">
-      <div className="alert alert-info mb-0 mt-0 py-1 w-100">
-        {summary.action_insight}
-      </div>
-    </Col>
-  </Row>
-)}
+        {summary.action_insight && (
+          <Row className="mt-1 g-0">
+            <Col xs="12">
+              <div className="alert alert-info mb-0 mt-0 py-1 w-100">
+                {summary.action_insight}
+              </div>
+            </Col>
+          </Row>
+        )}
         {loading ? (
           <div className="text-center py-5">
             <div
@@ -139,8 +121,8 @@ const summary = ConsolidatedLPOReviewSummaryData || {};
             <p className="text-danger mb-0">{error}</p>
           </div>
         ) : (
-   <Row className="g-2 mb-0 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6">
- <Col className="d-flex">
+          <Row className="g-2 mb-0 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6">
+            <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-1 d-flex flex-column">
                   <p className="font-medium mb-0">Total LPOs</p>
@@ -149,12 +131,11 @@ const summary = ConsolidatedLPOReviewSummaryData || {};
                     {summary.total_lpos_count ?? 0}
                   </h5>
 
-                  <p className="mb-0 text-muted mt-auto">
-                    Purchase Orders
-                  </p>
+                  <p className="mb-0 text-muted mt-auto">Purchase Orders</p>
                 </CardBody>
               </Card>
             </Col>
+
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80">
                 <CardBody className="p-1 d-flex flex-column">
@@ -187,85 +168,91 @@ const summary = ConsolidatedLPOReviewSummaryData || {};
               </Card>
             </Col>
 
-  <Col className="d-flex">
-    <Card className="card-animate w-100 h-80">
-      <CardBody className="p-1 d-flex flex-column">
-        <p className="font-medium mb-0">Class A Value</p>
+            <Col className="d-flex">
+              <Card className="card-animate w-100 h-80">
+                <CardBody className="p-1 d-flex flex-column">
+                  <p className="font-medium mb-0">Class A Value</p>
 
-        <h5 className="mt-1 ff-secondary fw-semibold text-warning">
-         KES {formatAmount(summary.class_a_value_kes)}
-        </h5>
+                  <h5 className="mt-1 ff-secondary fw-semibold text-warning">
+                    KES {formatAmount(summary.class_a_value_kes)}
+                  </h5>
 
-<div className="mb-0 mt-auto">
-  <p className="text-muted mb-0">
-    SKUs: <span className="fw-semibold">{summary.class_a_skus ?? 0}</span>
-  </p>
+                  <div className="mb-0 mt-auto">
+                    <p className="text-muted mb-0">
+                      SKUs:{" "}
+                      <span className="fw-semibold">
+                        {summary.class_a_skus ?? 0}
+                      </span>
+                    </p>
 
-  <p className="text-muted mb-0">
-    Value Share:{" "}
-    <span className="fw-semibold">
-      {formatPercent(summary.class_a_value_share_perc)}
-    </span>
-  </p>
-</div>
-      </CardBody>
-    </Card>
-  </Col>
+                    <p className="text-muted mb-0">
+                      Value Share:{" "}
+                      <span className="fw-semibold">
+                        {formatPercent(summary.class_a_value_share_perc)}
+                      </span>
+                    </p>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
 
- <Col className="d-flex">
-    <Card className="card-animate w-100 h-80">
-      <CardBody className="p-1 d-flex flex-column">
-        <p className="font-medium mb-0">Class B Value</p>
+            <Col className="d-flex">
+              <Card className="card-animate w-100 h-80">
+                <CardBody className="p-1 d-flex flex-column">
+                  <p className="font-medium mb-0">Class B Value</p>
 
-        <h5 className="mt-1 ff-secondary fw-semibold text-warning">
-         KES {formatAmount(summary.class_b_value_kes)}
-        </h5>
+                  <h5 className="mt-1 ff-secondary fw-semibold text-warning">
+                    KES {formatAmount(summary.class_b_value_kes)}
+                  </h5>
 
-<div className="mb-0 mt-auto">
-  <p className="text-muted mb-0">
-    SKUs: <span className="fw-semibold">{summary.class_b_skus ?? 0}</span>
-  </p>
+                  <div className="mb-0 mt-auto">
+                    <p className="text-muted mb-0">
+                      SKUs:{" "}
+                      <span className="fw-semibold">
+                        {summary.class_b_skus ?? 0}
+                      </span>
+                    </p>
 
-  <p className="text-muted mb-0">
-    Value Share:{" "}
-    <span className="fw-semibold">
-      {formatPercent(summary.class_b_value_share_perc)}
-    </span>
-  </p>
-</div>
-      </CardBody>
-    </Card>
-  </Col>
+                    <p className="text-muted mb-0">
+                      Value Share:{" "}
+                      <span className="fw-semibold">
+                        {formatPercent(summary.class_b_value_share_perc)}
+                      </span>
+                    </p>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
 
-  <Col className="d-flex">
-    <Card className="card-animate w-100 h-80">
-      <CardBody className="p-1 d-flex flex-column">
-        <p className="font-medium mb-0">Class C Value</p>
+            <Col className="d-flex">
+              <Card className="card-animate w-100 h-80">
+                <CardBody className="p-1 d-flex flex-column">
+                  <p className="font-medium mb-0">Class C Value</p>
 
-        <h5 className="mt-1 ff-secondary fw-semibold text-warning">
-         KES {formatAmount(summary.class_c_value_kes)}
-        </h5>
+                  <h5 className="mt-1 ff-secondary fw-semibold text-warning">
+                    KES {formatAmount(summary.class_c_value_kes)}
+                  </h5>
 
-<div className="mb-0 mt-auto">
-  <p className="text-muted mb-0">
-    SKUs: <span className="fw-semibold">{summary.class_c_skus ?? 0}</span>
-  </p>
+                  <div className="mb-0 mt-auto">
+                    <p className="text-muted mb-0">
+                      SKUs:{" "}
+                      <span className="fw-semibold">
+                        {summary.class_c_skus ?? 0}
+                      </span>
+                    </p>
 
-  <p className="text-muted mb-0">
-    Value Share:{" "}
-    <span className="fw-semibold">
-      {formatPercent(summary.class_c_value_share_perc)}
-    </span>
-  </p>
-</div>
-      </CardBody>
-    </Card>
-  </Col>
-
-</Row>
-
+                    <p className="text-muted mb-0">
+                      Value Share:{" "}
+                      <span className="fw-semibold">
+                        {formatPercent(summary.class_c_value_share_perc)}
+                      </span>
+                    </p>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
+          </Row>
         )}
- 
       </React.Fragment>
     </div>
   );

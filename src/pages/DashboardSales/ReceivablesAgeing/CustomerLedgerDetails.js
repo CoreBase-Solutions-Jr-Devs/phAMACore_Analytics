@@ -2,6 +2,8 @@ import { Card, CardBody, Row, Col, Badge, Nav, NavItem, NavLink,  UncontrolledTo
 import React, { useMemo, useState } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 import TanstackTable from "../../../Components/Common/TanstackTable";
+import { exportToExcel } from "../../../helpers/export_helper";
+import CardExportButtons from "../../../Components/Common/CardExportButtons";
 
 const columnHelper = createColumnHelper();
 
@@ -14,65 +16,6 @@ const formatAmount = (value) =>
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString("en-GB") : "-";
 
-// const InsightCell = ({
-//   id,
-//   insight,
-//   customerName,
-//   narration,
-//   transaction,
-//   children,
-// }) => {
-//   return (
-//     <>
-//       <div id={id} className="h-100">
-//         {children}
-//       </div>
-
-//       {insight && (
-//         <UncontrolledTooltip
-//           placement="top"
-//           target={id}
-//           innerClassName="text-start p-3 bg-dark text-white border border-secondary rounded-3"
-//         >
-//           <div className="fw-bold text-white mb-3">
-//             Transaction Overview
-//           </div>
-
-//           {Object.entries({
-//             "Customer Name": customerName,
-            
-//             "Currency Amount": formatAmount(transaction?.curr_amount),
-//             "Currency Code": transaction?.curr_code,
-//             "Currency Name": transaction?.curr_name,
-//             "Exchange Rate": transaction?.exch_rate,
-//             "Period": transaction?.period,
-//             "Narration": narration,
-//           }).map(([label, value]) => (
-//             <div className="mb-2" key={label}>
-//               <div className="text-white-50 small">{label}</div>
-//               <div className="text-white fw-semibold">
-//                 {value ?? "-"}
-//               </div>
-//             </div>
-//           ))}
-
-//           <div
-//             className="rounded p-2 mt-3"
-//             style={{
-//               backgroundColor: "rgba(197, 140, 79, 0.12)",
-//               borderLeft: "4px solid #c58c4f",
-//             }}
-//           >
-//             <div className="text-caramel fw-semibold small mb-1">
-//               Action Insight
-//             </div>
-//             <div className="text-white">{insight}</div>
-//           </div>
-//         </UncontrolledTooltip>
-//       )}
-//     </>
-//   );
-// };
 const TransactionInsight = ({
   id,
   cusname,
@@ -131,11 +74,6 @@ const TransactionInsight = ({
       <div className="text-white">{curr_name || curr_code || "-"}</div>
     </div>
 
-
-   {/* <div>
-      <div className="text-white-50 small">Exchange Rate</div>
-      <div className="text-white">{exch_rate ?? "-"}</div>
-    </div> */}
     <div>
       <div className="text-white-50 small">Narration</div>
       <div className="text-white">{narration || "No narration available"}</div>
@@ -168,23 +106,8 @@ const CustomerLedgerDetails = ({
   loading = false,
   error = null,
 }) => {
-//  const [activeTab, setActiveTab] = useState("all");
 const columns = useMemo(
   () => [
-    // columnHelper.accessor("row_num", {
-    //   header: "Row No.",
-    //   cell: (info) => info.getValue() ?? "-",
-    // }),
-
-    // columnHelper.accessor("cusname", {
-    //   header: "Customer Name",
-    //   cell: (info) => info.getValue() || "-",
-    // }),
-
-    // columnHelper.accessor("account_type", {
-    //   header: "Account Type",
-    //   cell: (info) => info.getValue() || "-",
-    // }),
  columnHelper.accessor("doc_ref", {
   header: "DocRef",
   cell: (info) => {
@@ -194,13 +117,11 @@ const columns = useMemo(
       <TransactionInsight
         id={`transaction-insight-${info.row.index}`}
         reference={row.doc_ref}
-        // cuscode={row.cuscode}
         period={row.period}
         curr_amount={row.curr_amount}
         curr_code={row.curr_code}
         curr_name={row.curr_name}
         exch_rate={row.exch_rate}
-        // pay_mode={row.pay_mode}
         narration={row.narration}
         insight={row.action_insight}
       >
@@ -218,13 +139,11 @@ const columns = useMemo(
      <TransactionInsight
         id={`transaction-insight-${info.row.index}`}
         reference={info.row.original.doc_ref}
-        // cuscode={row.cuscode}
         period={info.row.original.period}
         curr_amount={info.row.original.curr_amount}
         curr_code={info.row.original.curr_code}
         curr_name={info.row.original.curr_name}
         exch_rate={info.row.original.exch_rate}
-        // pay_mode={row.pay_mode}
         narration={info.row.original.narration}
         insight={info.row.original.action_insight}
       >
@@ -244,13 +163,11 @@ columnHelper.accessor("trans_type", {
             <TransactionInsight
         id={`transaction-insight-${info.row.index}`}
         reference={row.doc_ref}
-        // cuscode={row.cuscode}
         period={row.period}
         curr_amount={row.curr_amount}
         curr_code={row.curr_code}
         curr_name={row.curr_name}
         exch_rate={row.exch_rate}
-        // pay_mode={row.pay_mode}
         narration={row.narration}
         insight={row.action_insight}
       >
@@ -262,15 +179,6 @@ columnHelper.accessor("trans_type", {
   },
 }),
 
-    // columnHelper.accessor("source_table", {
-    //   header: "Source Table",
-    //   cell: (info) => info.getValue() || "-",
-    // }),
-
-    // columnHelper.accessor("branch_code", {
-    //   header: "Branch Code",
-    //   cell: (info) => info.getValue() ?? "-",
-    // }),
 columnHelper.accessor("branch_name", {
   header: "Branch",
   cell: (info) => {
@@ -295,11 +203,6 @@ columnHelper.accessor("branch_name", {
     );
   },
 }),
-
-    // columnHelper.accessor("period", {
-    //   header: "Period",
-    //   cell: (info) => info.getValue() || "-",
-    // }),
 
     columnHelper.accessor("pay_mode", {
   header: "PaymentMode",
@@ -330,13 +233,11 @@ columnHelper.accessor("branch_name", {
                         <TransactionInsight
         id={`transaction-insight-${info.row.index}`}
         reference={info.row.original.doc_ref}
-        // cuscode={row.cuscode}
         period={info.row.original.period}
         curr_amount={info.row.original.curr_amount}
         curr_code={info.row.original.curr_code}
         curr_name={info.row.original.curr_name}
         exch_rate={info.row.original.exch_rate}
-        // pay_mode={row.pay_mode}
         narration={info.row.original.narration}
         insight={info.row.original.action_insight}
       >
@@ -353,13 +254,11 @@ columnHelper.accessor("branch_name", {
                               <TransactionInsight
         id={`transaction-insight-${info.row.index}`}
         reference={info.row.original.doc_ref}
-        // cuscode={row.cuscode}
         period={info.row.original.period}
         curr_amount={info.row.original.curr_amount}
         curr_code={info.row.original.curr_code}
         curr_name={info.row.original.curr_name}
         exch_rate={info.row.original.exch_rate}
-        // pay_mode={row.pay_mode}
         narration={info.row.original.narration}
         insight={info.row.original.action_insight}
       >
@@ -376,13 +275,11 @@ columnHelper.accessor("branch_name", {
                                       <TransactionInsight
         id={`transaction-insight-${info.row.index}`}
         reference={info.row.original.doc_ref}
-        // cuscode={row.cuscode}
         period={info.row.original.period}
         curr_amount={info.row.original.curr_amount}
         curr_code={info.row.original.curr_code}
         curr_name={info.row.original.curr_name}
         exch_rate={info.row.original.exch_rate}
-        // pay_mode={row.pay_mode}
         narration={info.row.original.narration}
         insight={info.row.original.action_insight}
       >
@@ -393,69 +290,101 @@ columnHelper.accessor("branch_name", {
       ),
     }),
 
-    // columnHelper.accessor("curr_amount", {
-    //   header: "Currency Amount",
-    //   cell: (info) => formatAmount(info.getValue()),
-    // }),
-
-    // columnHelper.accessor("curr_code", {
-    //   header: "Currency Code",
-    //   cell: (info) => info.getValue() || "-",
-    // }),
-
-    // columnHelper.accessor("curr_name", {
-    //   header: "Currency Name",
-    //   cell: (info) => info.getValue() || "-",
-    // }),
-
-    // columnHelper.accessor("exch_rate", {
-    //   header: "Exchange Rate",
-    //   cell: (info) => Number(info.getValue() ?? 0).toFixed(4),
-    // }),
-
-    // columnHelper.accessor("narration", {
-    //   header: "Narration",
-    //   cell: (info) => (
-    //     <span className="text-muted">
-    //       {info.getValue() || "-"}
-    //     </span>
-    //   ),
-    // }),
-
-    // columnHelper.accessor("action_insight", {
-    //   header: "Action Insight",
-    //   cell: (info) => (
-    //     <span className="text-muted">
-    //       {info.getValue() || "-"}
-    //     </span>
-    //   ),
-    // }),
   ],
   [],
 );
 
-// const filteredTransactions = useMemo(() => {
-//   switch (activeTab) {
-//     case "invoices":
-//       return transactions.filter((item) =>
-//         item.trans_type?.toUpperCase().includes("INVOICE")
-//       );
+const handleExportExcel = () => {
+  const transactionColumns = {
+    "Document Reference": "",
+    "Transaction Date": "",
+    "Transaction Type": "",
+    Branch: "",
+    "Payment Mode": "",
+    "Debit (KES)": "",
+    "Credit (KES)": "",
+    "Running Balance (KES)": "",
+    "Currency Amount": "",
+    "Currency Code": "",
+    "Currency Name": "",
+    "Exchange Rate": "",
+    Period: "",
+    Narration: "",
+    "Action Insight": "",
+  };
 
-//     case "creditNotes":
-//       return transactions.filter((item) =>
-//         item.trans_type?.toUpperCase().includes("CREDIT")
-//       );
+  const summaryData = [
+    ["Total Invoiced", summary?.total_invoiced],
+    ["Credit Notes", summary?.total_credit_notes],
+    ["Total Journals", summary?.total_journals],
+    ["Net Invoiced", summary?.net_invoiced],
+    ["Total Settled", summary?.total_settled],
+    ["Current Balance", summary?.current_balance],
+    ["Days Since Last Payment", summary?.days_since_last_payment ?? "-"],
+    ["Transactions", summary?.transaction_count ?? transactions.length],
+  ];
 
-//     case "receipts":
-//       return transactions.filter((item) =>
-//         item.trans_type?.toUpperCase().includes("RECEIPT")
-//       );
+  const transactionData = transactions.map((item) => ({
+    ...transactionColumns,
+    "Document Reference": item.doc_ref || "-",
+    "Transaction Date": formatDate(item.trans_date),
+    "Transaction Type": item.trans_type || "-",
+    Branch:
+      item.branch_name?.replace(/^AXCESS PHARMACY\s*-\s*/i, "") || "-",
+    "Payment Mode": item.pay_mode || "-",
+    "Debit (KES)": Number(item.debit || 0),
+    "Credit (KES)": Number(item.credit || 0),
+    "Running Balance (KES)": Number(item.running_balance || 0),
+    "Currency Amount": Number(item.curr_amount || 0),
+    "Currency Code": item.curr_code || "-",
+    "Currency Name": item.curr_name || "-",
+    "Exchange Rate": Number(item.exch_rate || 0),
+    Period: item.period || "-",
+    Narration: item.narration || "-",
+    "Action Insight": item.action_insight || "-",
+  }));
 
-//     default:
-//       return transactions;
-//   }
-// }, [transactions, activeTab]);
-//   if (!summary) return null;
+  const exportData = [
+    {
+      Section: "CUSTOMER LEDGER SUMMARY",
+      Metric: "",
+      Amount: "",
+      ...transactionColumns,
+    },
+
+    ...summaryData.map(([metric, amount]) => ({
+      Section: "SUMMARY",
+      Metric: metric,
+      Amount: amount,
+      ...transactionColumns,
+    })),
+
+    {
+      Section: "",
+      Metric: "",
+      Amount: "",
+      ...transactionColumns,
+    },
+
+    {
+      Section: "CUSTOMER LEDGER TRANSACTIONS",
+      Metric: "",
+      Amount: "",
+      ...transactionColumns,
+    },
+
+    ...transactionData.map((item) => ({
+      Section: "TRANSACTION",
+      Metric: "",
+      Amount: "",
+      ...item,
+    })),
+  ];
+
+  const today = new Date().toISOString().split("T")[0];
+
+  exportToExcel(exportData, `Customer_Ledger_${today}`);
+};
 
   return (
     <div className="bg-light p-3 border-top">
@@ -552,72 +481,30 @@ columnHelper.accessor("branch_name", {
   </div>
 </div>
 
-      <div className="d-flex justify-content-between align-items-center flex-wrap pb-1 gap-2">
+     <div className="d-flex justify-content-between align-items-center flex-wrap pb-1 gap-2">
   <div>
     <h5 className="card-title mb-1">
       Customer Ledger Transaction Details
     </h5>
     <p className="text-muted mb-0">
-      Review customer invoices, credit notes, receipts and running balances
+      Review customer invoices, receipts and running balances
       to track account activity and outstanding amounts.
     </p>
   </div>
-      </div>
+
+ <CardExportButtons
+  title="Customer Ledger Transaction Details"
+  targetId="customer-ledger-widgets"
+  onExport={handleExportExcel}
+/>
+</div>
 
       {error && (
         <div className="alert alert-danger">
           {typeof error === "string" ? error : error.message}
         </div>
       )}
-{/* <Nav tabs className="nav-tabs-custom mb-3">
-  <NavItem>
-    <NavLink
-      className={activeTab === "all" ? "active" : ""}
-      onClick={() => setActiveTab("all")}
-    >
-      All ({transactions.length})
-    </NavLink>
-  </NavItem>
 
-  <NavItem>
-    <NavLink
-      className={activeTab === "invoices" ? "active" : ""}
-      onClick={() => setActiveTab("invoices")}
-    >
-      Invoices (
-      {transactions.filter((item) =>
-        item.trans_type?.toUpperCase().includes("INVOICE")
-      ).length}
-      )
-    </NavLink>
-  </NavItem>
-
-  <NavItem>
-    <NavLink
-      className={activeTab === "creditNotes" ? "active" : ""}
-      onClick={() => setActiveTab("creditNotes")}
-    >
-      Credit Notes (
-      {transactions.filter((item) =>
-        item.trans_type?.toUpperCase().includes("CREDIT")
-      ).length}
-      )
-    </NavLink>
-  </NavItem>
-
-  <NavItem>
-    <NavLink
-      className={activeTab === "receipts" ? "active" : ""}
-      onClick={() => setActiveTab("receipts")}
-    >
-      Receipts (
-      {transactions.filter((item) =>
-        item.trans_type?.toUpperCase().includes("RECEIPT")
-      ).length}
-      )
-    </NavLink>
-  </NavItem>
-</Nav> */}
 <TanstackTable
   columns={columns}
   data={transactions}

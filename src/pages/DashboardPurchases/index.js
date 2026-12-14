@@ -8,12 +8,9 @@ import StoreVisits from "./StoreVisits";
 import SalesByLocations from "./SalesByLocations";
 import YearToDatePurchases from "./YearToDatePurchases";
 import MonthToDatePurchases from "./MonthToDatePurchases";
-import SupplierSpendBottom from "./SupplierSpendBottom";
-// import FilterActions from "./FilterActions";
+// import SupplierSpendBottom from "./SupplierSpendBottom";
 import SupplierSpend from "./SupplierSpend";
-
 import BreadCrumb from "../../Components/Common/BreadCrumb";
-// import RecentActivity from "./RecentActivity";
 import {
   getActualSpend,
   getLastYearActualSpend,
@@ -31,7 +28,6 @@ import {
   setStartDate,
   setEndDate,
 } from "../../slices/dashboardPurchase/reducer";
-// import { getKPIOverdueAccounts } from "../../slices/dashboardSales/thunk";
 import { clearPurchasesData } from "../../slices/dashboardPurchase/reducer";
 import usePurchases from "../../Components/Hooks/usePurchases";
 import {
@@ -41,14 +37,7 @@ import {
 } from "../../helpers/date_helper";
 import { getKPIConsolidatedLPOReview } from "../../slices/dashboardPurchase/ConsolidatedLPOReview/thunk";
 
-const KPI_GROUP_BYS = [
-  "SUMMARY",
-
-  "SUPPLIER",
-  "BRANCH",
-  // "MONTHLY",
-  "TYPE",
-];
+const KPI_GROUP_BYS = ["SUMMARY", "SUPPLIER", "BRANCH", "TYPE"];
 
 const LEAD_TIME_GROUP_BYS = [
   "SUMMARY",
@@ -63,7 +52,6 @@ const MAVERICK_SPEND_GROUP_BYS = [
   "SUPPLIER",
   "BRANCH",
   "OFF_PO_INVOICES",
-  // "PO_PRICE_VARIANCE",
 ];
 
 const DashboardPurchases = () => {
@@ -97,7 +85,6 @@ const DashboardPurchases = () => {
     KPIMaverickSpendOffPOInvoices = [],
     KPIMaverickSpendPOPriceVariance = [],
 
-    // Price Alerts
     KPIPriceAlerts = [],
     KPIPriceAlertsSummary = [],
     KPIPriceAlertsItems = [],
@@ -179,9 +166,9 @@ const DashboardPurchases = () => {
 
     LastYearActualSpend,
 
-   [], //kpiOverdueAccountsSummary,
-   [], //kpiOverdueAccountsDetail,
-   [], //kpiOverdueAccountsAging,
+    [], //kpiOverdueAccountsSummary,
+    [], //kpiOverdueAccountsDetail,
+    [], //kpiOverdueAccountsAging,
 
     [], //KPISupplierOrderFillRateSummary,
     [], //KPISupplierOrderFillRateSupplierOFR,
@@ -529,17 +516,17 @@ const DashboardPurchases = () => {
                 maverickSpendSummary={maverickSpendSummary}
                 maverickSpendPercentage={maverickSpendPercentage}
                 selectedBranchName={selectedBranchName}
-               error={
-  typeof error?.kpiPurchases === "string"
-    ? error.kpiPurchases
-    : typeof error?.leadTime === "string"
-      ? error.leadTime
-      : typeof error?.priceAlerts === "string"
-        ? error.priceAlerts
-        : typeof error?.maverickSpend === "string"
-          ? error.maverickSpend
-          : null
-}
+                error={
+                  typeof error?.kpiPurchases === "string"
+                    ? error.kpiPurchases
+                    : typeof error?.leadTime === "string"
+                      ? error.leadTime
+                      : typeof error?.priceAlerts === "string"
+                        ? error.priceAlerts
+                        : typeof error?.maverickSpend === "string"
+                          ? error.maverickSpend
+                          : null
+                }
                 loading={{
                   purchases: loading.kpiPurchases,
                   leadTime: loading.leadTime,
@@ -581,9 +568,9 @@ const DashboardPurchases = () => {
               <YearToDatePurchases
                 categories={actualSpendChart.categories}
                 series={actualSpendChart.series}
-                 grossPurchases={actualSpendChart.grossPurchases}
-  purchaseReturns={actualSpendChart.purchaseReturns}
-  returnRate={actualSpendChart.returnRate}
+                grossPurchases={actualSpendChart.grossPurchases}
+                purchaseReturns={actualSpendChart.purchaseReturns}
+                returnRate={actualSpendChart.returnRate}
                 formatAmount={formatAmount}
                 loading={loading.actualSpend}
                 error={error.actualSpend}

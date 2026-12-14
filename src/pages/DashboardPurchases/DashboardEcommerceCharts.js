@@ -184,43 +184,6 @@ const currentMonthExists = categories.includes(currentMonth);
   },
 },
   };
-//     tooltip: {
-//   x: {
-//     formatter: (value, { dataPointIndex }) => {
-//       return categories[dataPointIndex];
-//     },
-//   },
-//   y: {
-//     formatter: (val) => Number(val || 0).toLocaleString("en-KE"),
-//   },
-// },
-
-// annotations: {
-//   xaxis: currentMonthExists
-//     ? [
-//         {
-//           x: currentMonth,
-//           borderColor: "#C68E45",
-//           strokeDashArray: 2,
-//           borderWidth: 2,
-//           label: {
-//             text: "currentMonth",
-//             position: "top",
-//             orientation: "horizontal",
-//             borderColor: "#C68E45",
-//              padding: "2px 6px",
-//                 borderRadius: "4px",
-//             style: {
-//               color: "#fff",
-//               background: "#C68E45",
-//               fontSize: "11px",
-//             },
-//           },
-//         },
-//       ]
-//     : [],
-// },
-  // };
 
   return (
     <ReactApexChart
@@ -314,31 +277,6 @@ tooltip: {
       Number(val || 0).toLocaleString("en-KE"),
   },
 },
-// annotations: {
-//   xaxis: todayExists
-//     ? [
-//         {
-//           x: today,
-//           borderColor: "#C68E45",
-//           strokeDashArray: 2,
-//           borderWidth: 2,
-
-//           label: {
-//             text: "Today",
-//             position: "top",
-//             orientation: "horizontal",
-//             borderColor: "#C68E45",
-//             padding: 2,
-//             style: {
-//               color: "#fff",
-//               background: "#C68E45",
-//               fontSize: "11px",
-//             },
-//           },
-//         },
-//       ]
-//     : [],
-// },
   };
 
   return (

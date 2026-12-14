@@ -99,7 +99,6 @@ const TopCustomers = ({ data = [], loading, error }) => {
       "Sales Excl. (KES)": Number(item.totalSalesExcl || 0),
       "Quantity Sold": item.quantity_Sold || 0,
       "Gross Profit": item.gross_Profit || 0,
-      // "Transaction ID": item.transaction_IDs || "",
       "Invoice Number": item.invoice_Number || "",
       "Invoice Date": item.invoice_Date || "",
     }));

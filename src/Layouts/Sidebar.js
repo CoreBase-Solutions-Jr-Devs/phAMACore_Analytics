@@ -1,15 +1,11 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import SimpleBar from "simplebar-react";
-//import logo
 import logoSm from "../assets/images/logo-sm.png";
 import logoDark from "../assets/images/logo-dark.png";
 import logoLight from "../assets/images/logo-light.png";
-//phAMAcore logo
 import phamacoreLogo from "../assets/images/phamacoreLogo.png";
 import phamacoreImage from "../assets/images/phamacore.png";
-
-//Import Components
 import VerticalLayout from "./VerticalLayouts";
 import TwoColumnLayout from "./TwoColumnLayout";
 import { Container } from "reactstrap";
@@ -27,7 +23,6 @@ const Sidebar = ({ layoutType }) => {
   });
 
   const addEventListenerOnSmHoverMenu = () => {
-    // add listener Sidebar Hover icon on change layout from setting
     if (document.documentElement.getAttribute('data-sidebar-size') === 'sm-hover') {
       document.documentElement.setAttribute('data-sidebar-size', 'sm-hover-active');
     } else if (document.documentElement.getAttribute('data-sidebar-size') === 'sm-hover-active') {

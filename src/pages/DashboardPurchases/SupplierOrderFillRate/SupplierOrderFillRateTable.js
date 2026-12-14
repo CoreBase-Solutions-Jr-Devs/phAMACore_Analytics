@@ -311,20 +311,6 @@ const supplierColumns = useMemo(
         );
       },
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ getValue, row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "supplier-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -551,20 +537,6 @@ const orderColumns = useMemo(
           "order-raised-by"
         ),
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "order-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -586,9 +558,6 @@ const branchColumns = useMemo(
                 ""
               ) || "-"}
             </span>
-            {/* <small className="text-muted">
-              {row.original.branch_id ?? "-"}
-            </small> */}
           </div>,
           row,
           "branch-name"
@@ -714,20 +683,6 @@ const branchColumns = useMemo(
           "branch-delivery-lead"
         ),
     },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1"></i>
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "branch-insight"
-    //     ),
-    // },
   ],
   []
 );
@@ -926,7 +881,6 @@ const handleExportExcel = () => {
   onGlobalFilterChange={setGlobalFilter}
   SearchPlaceholder={currentTable.placeholder}
   customPageSize={10}
-  // searchInputWidth="450px"
   pageSizeOptions={[5, 10, 20, 30, 50]}
   loading={loading}
   error={error}

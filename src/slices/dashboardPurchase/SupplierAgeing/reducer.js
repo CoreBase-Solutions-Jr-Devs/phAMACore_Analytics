@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPIOverdueAccounts } from "../../dashboardSales/SalesAgeing/thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -10,16 +11,17 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
- kpiOverdueAccounts: [],
-   kpiOverdueAccountsSummary: [],
+  kpiOverdueAccounts: [],
+  kpiOverdueAccountsSummary: [],
   kpiOverdueAccountsDetail: [],
   kpiOverdueAccountsAging: [],
   loading: {
-  kpiOverdueAccounts: false,
-},
-     error:  {
-kpiOverdueAccounts: null,
+    kpiOverdueAccounts: false,
+  },
+  error: {
+    kpiOverdueAccounts: null,
   },
   filters: {
     branchcode: "",
@@ -238,7 +240,7 @@ const SupplierAgeingSlice = createSlice({
   extraReducers: (builder) => {
     builder
 
- .addCase(getKPIOverdueAccounts.pending, (state) => {
+      .addCase(getKPIOverdueAccounts.pending, (state) => {
         state.loading.kpiOverdueAccounts = true;
         state.error.kpiOverdueAccounts = null;
       })
@@ -247,40 +249,37 @@ const SupplierAgeingSlice = createSlice({
         state.loading.kpiOverdueAccounts = false;
         state.error.kpiOverdueAccounts = null;
 
-       const mode =
-    action.meta.arg?.mode ?? action.meta.arg?.Mode;
+        const mode = action.meta.arg?.mode ?? action.meta.arg?.Mode;
 
-  const result = action.payload?.result ?? action.payload ?? [];
+        const result = action.payload?.result ?? action.payload ?? [];
 
-  state.kpiOverdueAccounts = result;
+        state.kpiOverdueAccounts = result;
 
- switch (mode) {
-  case "SUMMARY":
-    state.kpiOverdueAccountsSummary = result;
-    break;
+        switch (mode) {
+          case "SUMMARY":
+            state.kpiOverdueAccountsSummary = result;
+            break;
 
-  case "DETAIL":
-    state.kpiOverdueAccountsDetail = result;
-    break;
+          case "DETAIL":
+            state.kpiOverdueAccountsDetail = result;
+            break;
 
-  case "AGING":
-    state.kpiOverdueAccountsAging = result;
-    break;
+          case "AGING":
+            state.kpiOverdueAccountsAging = result;
+            break;
 
-  default:
-    break;
-}
-})
-      
+          default:
+            break;
+        }
+      })
 
       .addCase(getKPIOverdueAccounts.rejected, (state, action) => {
         state.loading.kpiOverdueAccounts = false;
         state.error.kpiOverdueAccounts = getErrorMessage(
           action,
-          "Error loading overdue accounts"
+          "Error loading overdue accounts",
         );
-      })
-;
+      });
   },
 });
 

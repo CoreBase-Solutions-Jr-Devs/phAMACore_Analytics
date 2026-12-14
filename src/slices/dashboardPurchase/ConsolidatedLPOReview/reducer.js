@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPIConsolidatedLPOReview } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -10,18 +11,19 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
   KPIConsolidatedLPOReview: [],
- KPIConsolidatedLPOReviewConsolidatedList: [],
+  KPIConsolidatedLPOReviewConsolidatedList: [],
   KPIConsolidatedLPOReviewSummary: [],
- KPIConsolidatedLPOReviewSupplier: [],
- KPIConsolidatedLPOReviewBranch: [],
+  KPIConsolidatedLPOReviewSupplier: [],
+  KPIConsolidatedLPOReviewBranch: [],
   KPIConsolidatedLPOReviewDrilldown: [],
-     loading: {
-  kpiConsolidatedLPOReview: false,
-},
-      error:  {
-kpiConsolidatedLPOReview: null,
+  loading: {
+    kpiConsolidatedLPOReview: false,
+  },
+  error: {
+    kpiConsolidatedLPOReview: null,
   },
   filters: {
     branchcode: "",
@@ -237,7 +239,7 @@ const ConsolidatedLPOReviewSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-    builder 
+    builder
       // ------------------------------------------
       // KPI CONSOLIDATED LPO REVIEW
       // ------------------------------------------
@@ -258,19 +260,19 @@ const ConsolidatedLPOReviewSlice = createSlice({
         state.KPIConsolidatedLPOReview = result;
 
         switch (groupBy) {
-                 case "CONSOLIDATED_LIST":
+          case "CONSOLIDATED_LIST":
             state.KPIConsolidatedLPOReviewConsolidatedList = result;
             break;
-             case "SUMMARY":
+          case "SUMMARY":
             state.KPIConsolidatedLPOReviewSummary = result;
             break;
-                         case "SUPPLIER":
+          case "SUPPLIER":
             state.KPIConsolidatedLPOReviewSupplier = result;
             break;
-                         case "BRANCH":
+          case "BRANCH":
             state.KPIConsolidatedLPOReviewBranch = result;
             break;
-                          case "ITEM_DRILLDOWN":
+          case "ITEM_DRILLDOWN":
             state.KPIConsolidatedLPOReviewDrilldown = result;
             break;
           default:
@@ -281,12 +283,10 @@ const ConsolidatedLPOReviewSlice = createSlice({
       .addCase(getKPIConsolidatedLPOReview.rejected, (state, action) => {
         state.loading.kpiConsolidatedLPOReview = false;
         state.error.kpiConsolidatedLPOReview = getErrorMessage(
-    action,
-    "Error loading KPI Consolidated LPO Review"
-  );
-      })
-
-;
+          action,
+          "Error loading KPI Consolidated LPO Review",
+        );
+      });
   },
 });
 

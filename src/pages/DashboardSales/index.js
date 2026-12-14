@@ -2,15 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Col, Container, Row } from "reactstrap";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-
 import Widget from "./Widget";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 import BranchPerformance from "./BranchPerfomance";
-import TopProducts from "./TopProducts";
-import BottomProducts from "./BottomProducts";
 import SalesRevenueAnalysis from "./SalesmanRevenue";
-// import ReceivablesAgeing from "../DashboardSales/ReceivableAgeing/index";
-import TopCustomers from "./TopCustomers";
 import YearToDateSales from "./YearToDateSales";
 import MonthToDateSales from "./MonthToDateSales";
 import FilterActions from "../../Components/Common/FilterActions";
@@ -23,7 +18,6 @@ import {
 import {
   getSalesTransactions,
   getKPISalesTransactions,
-  // getKPIOverdueAccounts,
 } from "../../slices/dashboardSales/thunk";
 import { getPeriod } from "../../helpers/date_helper";
 import { clearSalesData } from "../../slices/dashboardSales/reducer";
@@ -32,9 +26,7 @@ import useSalesAnalytics from "../../Components/Hooks/useSalesAnalytics";
 const DashboardSales = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
   const { branchId } = useParams();
-
   const [rightColumn, setRightColumn] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
 
@@ -44,20 +36,16 @@ const DashboardSales = () => {
 
   const {
     sales = [],
-
     kpiSales = [],
     kpiOverdueAccounts = [],
     overdueSummary = [],
     overdueCustomers = [],
     overdueCategories = [],
-
     salesType = [],
     salesBranch = [],
     salesBranch_Type = [],
-
     salesComparativeMTD = [],
     salesComparativeYTD = [],
-
     filters,
     error,
     loading,
@@ -86,24 +74,22 @@ const DashboardSales = () => {
     overdue120Plus,
     topDebtors,
     creditNotes,
-    overdueDebtorsCount,
-    bottomProducts,
+    overdueDebtorsCount,  
     salesmanData,
     customerData,
-    topProducts,
     monthlyChart,
     monthToDateChart,
   } = useSalesAnalytics(
-    sales, 
-        [], // kpiOverdueAccountsSummary,
-     [], // kpiOverdueAccountsDetail,
-  [], // kpiOverdueAccountsAging,
+    sales,
+    [], // kpiOverdueAccountsSummary,
+    [], // kpiOverdueAccountsDetail,
+    [], // kpiOverdueAccountsAging,
     salesType,
     salesBranch,
-    salesBranch_Type, 
+    salesBranch_Type,
     [], // salesChannel
-    salesComparativeYTD, 
-    salesComparativeMTD, 
+    salesComparativeYTD,
+    salesComparativeMTD,
     [], // salesMonthly
     [], // salesDaily
     [], // salesPeriodicBreakdown
@@ -126,7 +112,7 @@ const DashboardSales = () => {
     [], // salesTargetSummary
     [], // salesTargetBranch
     [], // salesTargetMONTHLY_PIVOT
-    filters, 
+    filters,
   );
 
   useEffect(() => {
@@ -180,20 +166,6 @@ const DashboardSales = () => {
         groupBy: "COMPARATIVE_YTD",
       }),
     );
-
-    // dispatch(
-    //   getKPIOverdueAccounts({
-    //     clientid: 1,
-    //     mode: "AGING",
-    //     accountType: "CUSTOMER",
-    //     branchcode: filters.branch,
-    //     dateFrom: filters.startDate,
-    //     dateTo: filters.endDate,
-    //     periodFrom: getPeriod(filters.startDate),
-    //     periodTo: getPeriod(filters.endDate),
-    //     includeZeroBal: false,
-    //   }),
-    // );
   }, [dispatch]);
 
   useEffect(() => {
@@ -263,20 +235,6 @@ const DashboardSales = () => {
         groupBy: "COMPARATIVE_YTD",
       }),
     );
-
-    // dispatch(
-    //   getKPIOverdueAccounts({
-    //     clientid: 1,
-    //     mode: "AGING",
-    //     accountType: "CUSTOMER",
-    //     branchcode: filters.branch,
-    //     dateFrom: filters.startDate,
-    //     dateTo: filters.endDate,
-    //     periodFrom: getPeriod(filters.startDate),
-    //     periodTo: getPeriod(filters.endDate),
-    //     includeZeroBal: "false",
-    //   }),
-    // );
   };
 
   document.title = "Sales Dashboard | phAMACore Analytics";
@@ -299,7 +257,6 @@ const DashboardSales = () => {
             zIndex: 100,
             width: "100%",
             marginTop: "-15px",
-            // backgroundColor: "#",
           }}
         >
           <div className="d-flex align-items-center flex-wrap gap-2">
@@ -355,22 +312,21 @@ const DashboardSales = () => {
               overdueDebtorsCount={overdueDebtorsCount}
               creditNotesPercentage={creditNotesPercentage}
               creditNotes={creditNotes}
-              // revenueChange={revenueChange}
               cashInvoices={cashInvoices}
-              // branchMap={branchMap}
               selectedBranchName={selectedBranchName}
               rightClickBtn={toggleRightColumn}
               loading={{
                 kpiSalesTransactions: loading.kpiSalesTransactions,
                 kpiOverdueAccounts: loading.kpiOverdueAccounts,
               }}
-error={
-  typeof error?.kpiSalesTransactions === "string"
-    ? error.kpiSalesTransactions
-    : typeof error?.kpiOverdueAccounts === "string"
-      ? error.kpiOverdueAccounts
-      : null
-}            />
+              error={
+                typeof error?.kpiSalesTransactions === "string"
+                  ? error.kpiSalesTransactions
+                  : typeof error?.kpiOverdueAccounts === "string"
+                    ? error.kpiOverdueAccounts
+                    : null
+              }
+            />
           </Col>
         </Row>
 

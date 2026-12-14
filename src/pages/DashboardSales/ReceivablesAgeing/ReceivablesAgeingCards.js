@@ -4,9 +4,7 @@ import { exportToExcel } from "../../../helpers/export_helper";
 import CardExportButtons from "../../../Components/Common/CardExportButtons";
 
 const ReceivableAgeingCards = ({
-  // kpiOverdueAccounts = [],
   topDebtors = [],
-  // formatAmount,
   currentReceivables,
   overdue1To30,
   overdue31To60,
@@ -166,14 +164,6 @@ const ReceivableAgeingCards = ({
               </Card>
             </Col>
           </Row>
-          {/* 
-              <div>
-                <ReceivablesAgeingTable
-                  data={kpiOverdueAccounts}
-                  loading={loading}
-                  error={error}
-                />
-              </div> */}
         </>
       )}
     </React.Fragment>

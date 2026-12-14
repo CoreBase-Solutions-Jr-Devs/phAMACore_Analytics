@@ -3,17 +3,11 @@ import { Link } from 'react-router-dom';
 import PropTypes from "prop-types";
 import { Collapse, Container } from 'reactstrap';
 import withRouter from '../../Components/Common/withRouter';
-
 import logoSm from "../../assets/images/logo-sm.png";
 import phamacoreImage from "../../assets/images/phamacore.png";
-//i18n
 import { withTranslation } from "react-i18next";
-
-// Import Data
 import navdata from "../LayoutMenuData";
 import VerticalLayout from "../VerticalLayouts";
-
-//SimpleBar
 import SimpleBar from "simplebar-react";
 
 const TwoColumnLayout = (props) => {
@@ -22,7 +16,6 @@ const TwoColumnLayout = (props) => {
         item.classList.add("active");
         let parentCollapseDiv = item.closest(".collapse.menu-dropdown");
         if (parentCollapseDiv) {
-            // to set aria expand true remaining
             parentCollapseDiv.classList.add("show");
             parentCollapseDiv.parentElement.children[0].classList.add("active");
             parentCollapseDiv.parentElement.children[0].setAttribute("aria-expanded", "true");
@@ -48,7 +41,7 @@ const TwoColumnLayout = (props) => {
         const pathName = process.env.PUBLIC_URL + path;
         const ul = document.getElementById("navbar-nav");
         const items = ul.getElementsByTagName("a");
-        let itemsArray = [...items]; // converts NodeList to Array
+        let itemsArray = [...items]; 
         removeActivation(itemsArray);
         let matchingMenuItem = itemsArray.find((x) => {
             return x.pathname === pathName;
@@ -109,7 +102,6 @@ const TwoColumnLayout = (props) => {
         });
     };
 
-    // Resize sidebar
     const [isMenu, setIsMenu] = useState("twocolumn");
     const windowResizeHover = () => {
         initMenu();
@@ -128,7 +120,6 @@ const TwoColumnLayout = (props) => {
         if (props.layoutType === 'twocolumn') {
             window.addEventListener('resize', windowResizeHover);
 
-            // remove classname when component will unmount
             return function cleanupListener() {
                 window.removeEventListener('resize', windowResizeHover);
             };
@@ -186,8 +177,7 @@ const TwoColumnLayout = (props) => {
                                                 className="menu-dropdown"
                                                 isOpen={item.stateVariables}
                                                 id={item.id}>
-                                                <ul className="nav nav-sm flex-column">
-                                                    {/* subItems  */}
+                                                <ul className="nav nav-sm flex-column">                                             
                                                     {item.subItems && ((item.subItems || []).map((subItem, key) => (
                                                         <React.Fragment key={key}>
                                                             {!subItem.isChildItem ? (
@@ -217,7 +207,6 @@ const TwoColumnLayout = (props) => {
                                                                     </Link>
                                                                     <Collapse className="menu-dropdown" isOpen={subItem.stateVariables} id={item.id}>
                                                                         <ul className="nav nav-sm flex-column">
-                                                                            {/* child subItems  */}
                                                                             {subItem.childItems && (
                                                                                 (subItem.childItems || []).map((childItem, key) => (
                                                                                     <React.Fragment key={key}>

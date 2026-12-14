@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getMarginAnalysis } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -10,6 +11,7 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
   marginAnalysis: [],
   marginAnalysisBand: [],
@@ -59,16 +61,6 @@ const marginAnalysisSlice = createSlice({
           state.filters.endDate = formatDMY(y);
           break;
         }
-
-        // case "Last 7 Days": {
-        //   const end = new Date();
-        //   const start = new Date();
-        //   start.setDate(end.getDate() - 7);
-
-        //   state.filters.startDate = formatDMY(start);
-        //   state.filters.endDate = formatDMY(end);
-        //   break;
-        // }
 
         case "This Week": {
           const today = new Date();
@@ -238,7 +230,6 @@ const marginAnalysisSlice = createSlice({
         const groupBy = action.meta.arg?.groupBy;
         const result = action.payload?.result || action.payload || [];
 
-        // Store the latest margin analysis result
         state.marginAnalysis = result;
 
         switch (groupBy) {
@@ -271,7 +262,6 @@ const marginAnalysisSlice = createSlice({
 
 export const {
   setBranch,
-  // setBranches,
   setDateRange,
   setStartDate,
   setEndDate,

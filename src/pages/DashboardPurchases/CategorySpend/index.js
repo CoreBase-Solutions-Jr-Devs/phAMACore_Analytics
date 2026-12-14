@@ -163,7 +163,6 @@ const CategorySpend = () => {
               zIndex: 100,
               width: "100%",
               marginTop: "-15px",
-              // backgroundColor: "#",
             }}
           >
             <div className="d-flex align-items-center flex-wrap gap-2">
@@ -219,7 +218,6 @@ const CategorySpend = () => {
             <Col>
               <SpendTable
                 data={spendByCategory}
-                // totalSpend={totalSpend}
                 error={error.kpiPurchases}
                 loading={loading.kpiPurchases}
               />

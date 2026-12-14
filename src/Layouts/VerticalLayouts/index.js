@@ -2,9 +2,7 @@ import React, { useEffect, useCallback } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import { Collapse } from "reactstrap";
-// Import Data
 import navdata from "../LayoutMenuData";
-//i18n
 import { withTranslation } from "react-i18next";
 import withRouter from "../../Components/Common/withRouter";
 import { useSelector } from "react-redux";
@@ -13,10 +11,6 @@ import { createSelector } from "reselect";
 const VerticalLayout = (props) => {
   const navData = navdata().props.children;
   const path = props.router.location.pathname;
-
-  /*
- layout settings
- */
 
   const selectLayoutState = (state) => state.Layout;
   const selectLayoutProperties = createSelector(
@@ -27,12 +21,11 @@ const VerticalLayout = (props) => {
       layoutType: layout.layoutType,
     }),
   );
-  // Inside your component
+ 
   const { leftsidbarSizeType, sidebarVisibilitytype, layoutType } = useSelector(
     selectLayoutProperties,
   );
 
-  //vertical and semibox resize events
   const resizeSidebarMenu = useCallback(() => {
     var windowSize = document.documentElement.clientWidth;
     if (windowSize >= 1025) {
@@ -53,11 +46,7 @@ const VerticalLayout = (props) => {
           layoutType === "vertical" ||
           layoutType === "twocolumn") &&
         document.querySelector(".hamburger-icon")
-      ) {
-        //     document.querySelector(".hamburger-icon").classList.remove("open");
-        // } else {
-        //     document.querySelector(".hamburger-icon").classList.add("open");
-        // }
+      ) {        
         var hamburgerIcon = document.querySelector(".hamburger-icon");
         if (hamburgerIcon !== null) {
           hamburgerIcon.classList.remove("open");
@@ -102,7 +91,7 @@ const VerticalLayout = (props) => {
       const pathName = process.env.PUBLIC_URL + path;
       const ul = document.getElementById("navbar-nav");
       const items = ul.getElementsByTagName("a");
-      let itemsArray = [...items]; // converts NodeList to Array
+      let itemsArray = [...items]; 
       removeActivation(itemsArray);
       let matchingMenuItem = itemsArray.find((x) => {
         return x.pathname === pathName;
@@ -121,7 +110,6 @@ const VerticalLayout = (props) => {
     let parentCollapseDiv = item.closest(".collapse.menu-dropdown");
 
     if (parentCollapseDiv) {
-      // to set aria expand true remaining
       parentCollapseDiv.classList.add("show");
       parentCollapseDiv.parentElement.children[0].classList.add("active");
       parentCollapseDiv.parentElement.children[0].setAttribute(
@@ -182,12 +170,10 @@ const VerticalLayout = (props) => {
   };
 
   return (
-    <React.Fragment>
-      {/* menu Items */}
+    <React.Fragment>     
       {(navData || []).map((item, key) => {
         return (
           <React.Fragment key={key}>
-            {/* Main Header */}
             {item["isHeader"] ? (
               <li className="menu-title">
                 <span data-key="t-menu">{props.t(item.label)} </span>
@@ -220,7 +206,6 @@ const VerticalLayout = (props) => {
                   id={item.id}
                 >
                   <ul className="nav nav-sm flex-column">
-                    {/* subItems  */}
                     {item.subItems &&
                       (item.subItems || []).map((subItem, key) => (
                         <React.Fragment key={key}>
@@ -296,7 +281,6 @@ const VerticalLayout = (props) => {
                                 id={subItem.id}
                               >
                                 <ul className="nav nav-sm flex-column">
-                                  {/* child subItms  */}
                                   {subItem.childItems &&
                                     (subItem.childItems || []).map(
                                       (childItem, key) => (

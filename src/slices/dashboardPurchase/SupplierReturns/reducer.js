@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPISupplierReturns } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -10,6 +11,7 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
   KPISupplierReturns: [],
   KPISupplierReturnsSummary: [],
@@ -18,12 +20,15 @@ const initialState = {
   KPISupplierReturnsBranch: [],
   KPISupplierReturnsSKU: [],
   KPISupplierReturnsReason: [],
+
   loading: {
     kpiSupplierReturns: false,
   },
-   error:  {
-kpiSupplierReturns: null,
+
+  error: {
+    kpiSupplierReturns: null,
   },
+
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -33,6 +38,7 @@ kpiSupplierReturns: null,
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
   },
 };
+
 const SupplierReturnsSlice = createSlice({
   name: "supplierReturns",
 
@@ -286,7 +292,7 @@ const SupplierReturnsSlice = createSlice({
         state.loading.kpiSupplierReturns = false;
         state.error.kpiSupplierReturns = getErrorMessage(
           action,
-          "Error loading kpi supplier returns"
+          "Error loading kpi supplier returns",
         );
       });
   },

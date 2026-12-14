@@ -131,7 +131,6 @@ const CategoryPerformance = () => {
             zIndex: 100,
             width: "100%",
             marginTop: "-15px",
-            // backgroundColor: "#",
           }}
         >
           <div className="d-flex align-items-center flex-wrap gap-2">
@@ -175,7 +174,7 @@ const CategoryPerformance = () => {
         <Row>
           <Col xl={12}>
             <Category
-              categoryPerformance={categoryTotals}
+              categoryPerformance={categoryPerformance}
               categoryAvgOrderValue={categoryAvgOrderValue}
               categoryGrossMargin={categoryGrossMargin}
               loading={loading.kpiSalesTransactions}
@@ -191,8 +190,7 @@ const CategoryPerformance = () => {
               categoryPerformance={categoryPerformance}
               selectedBranchName={selectedBranchName}
               loading={loading.kpiSalesTransactions}
-              error={error.kpiSalesTransactions}
-              // rightClickBtn={toggleRightColumn}
+              error={error.kpiSalesTransactions}             
             />
           </Col>
           <FilterActions

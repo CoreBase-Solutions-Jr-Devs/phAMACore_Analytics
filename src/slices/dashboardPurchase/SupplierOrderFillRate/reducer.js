@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPISupplierOrderFillRate } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -10,18 +11,21 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
   KPISupplierOrderFillRate: [],
- KPISupplierOrderFillRateSummary: [],
+  KPISupplierOrderFillRateSummary: [],
   KPISupplierOrderFillRateSupplierOFR: [],
- KPISupplierOrderFillRateOrderDrilldown: [],
- KPISupplierOrderFillRateBranch: [],
-    loading: {
-  kpiSupplierOrderFillRate: false,
-},
-   error:  {
-kpiSupplierOrderFillRate: null,
+  KPISupplierOrderFillRateOrderDrilldown: [],
+  KPISupplierOrderFillRateBranch: [],
+  loading: {
+    kpiSupplierOrderFillRate: false,
   },
+
+  error: {
+    kpiSupplierOrderFillRate: null,
+  },
+
   filters: {
     branchcode: "",
     dateRange: "Month To Yesterday",
@@ -31,6 +35,7 @@ kpiSupplierOrderFillRate: null,
     endDate: formatDMY(new Date(new Date().setDate(new Date().getDate() - 1))),
   },
 };
+
 const SupplierOrderFillRateSlice = createSlice({
   name: "supplierOrderFillRate",
 
@@ -236,7 +241,7 @@ const SupplierOrderFillRateSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-    builder 
+    builder
       // ------------------------------------------
       // KPI SUPPLIER ORDER FILL RATE
       // ------------------------------------------
@@ -257,16 +262,16 @@ const SupplierOrderFillRateSlice = createSlice({
         state.KPISupplierOrderFillRate = result;
 
         switch (groupBy) {
-                 case "SUMMARY":
+          case "SUMMARY":
             state.KPISupplierOrderFillRateSummary = result;
             break;
-             case "SUPPLIER_OFR":
+          case "SUPPLIER_OFR":
             state.KPISupplierOrderFillRateSupplierOFR = result;
             break;
-                         case "ORDER_DRILLDOWN":
+          case "ORDER_DRILLDOWN":
             state.KPISupplierOrderFillRateOrderDrilldown = result;
             break;
-                         case "BRANCH":
+          case "BRANCH":
             state.KPISupplierOrderFillRateBranch = result;
             break;
           default:
@@ -278,10 +283,9 @@ const SupplierOrderFillRateSlice = createSlice({
         state.loading.kpiSupplierOrderFillRate = false;
         state.error.kpiSupplierOrderFillRate = getErrorMessage(
           action,
-          "Error loading supplier order fill rate"
+          "Error loading supplier order fill rate",
         );
-      })
-;
+      });
   },
 });
 

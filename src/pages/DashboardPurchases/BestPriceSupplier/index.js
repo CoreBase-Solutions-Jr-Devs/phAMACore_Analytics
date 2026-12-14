@@ -21,14 +21,11 @@ const BestPriceSupplier = () => {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
   const [rightColumn, setRightColumn] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
-
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
   };
-
   const [selectedBranchName, setSelectedBranchName] = useState("All Branches");
 
   const {
@@ -81,9 +78,9 @@ const BestPriceSupplier = () => {
 
     [], // LastYearActualSpend
 
-   [], //kpiOverdueAccountsSummary,
-   [], //kpiOverdueAccountsDetail,
-   [], //kpiOverdueAccountsAging,
+    [], //kpiOverdueAccountsSummary,
+    [], //kpiOverdueAccountsDetail,
+    [], //kpiOverdueAccountsAging,
 
     [], // KPISupplierOrderFillRateSummary
     [], // KPISupplierOrderFillRateSupplierOFR
@@ -118,7 +115,6 @@ const BestPriceSupplier = () => {
       endDate: filters.endDate,
       TopN: 500,
       IncludeZeroPrice: "false",
-      // status: "All",
     };
     dispatch(
       getKPIBestPricePerSupplier({
@@ -144,12 +140,6 @@ const BestPriceSupplier = () => {
         groupBy: "PROPOSED_VS_HISTORICAL",
       }),
     );
-    //   dispatch(
-    //   getKPISupplierReturns({
-    //     ...params,
-    //     groupBy: "SKU",
-    //   }),
-    // );
   }, [dispatch]);
 
   useEffect(() => {
@@ -176,7 +166,6 @@ const BestPriceSupplier = () => {
       endDate: filters.endDate,
       TopN: 500,
       IncludeZeroPrice: "false",
-      // status: "All",
     };
     dispatch(
       getKPIBestPricePerSupplier({
@@ -224,7 +213,6 @@ const BestPriceSupplier = () => {
               zIndex: 100,
               width: "100%",
               marginTop: "-15px",
-              // backgroundColor: "#",
             }}
           >
             <div className="d-flex align-items-center flex-wrap gap-2">
@@ -293,7 +281,6 @@ const BestPriceSupplier = () => {
                 BestPricePerSupplierProposedHistoricalData={
                   BestPricePerSupplierProposedHistoricalData
                 }
-                // SupplierReturnsReason={SupplierReturnsReasonData}
                 error={error.kpiBestPricePerSupplier}
                 loading={loading.kpiBestPricePerSupplier}
               />

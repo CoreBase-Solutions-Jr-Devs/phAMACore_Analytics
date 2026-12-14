@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState, useEffect } from "react";
 import {
   Card,
@@ -15,8 +14,7 @@ import {
 import TanstackTable from "../../../Components/Common/TanstackTable";
 import { exportToExcel } from "../../../helpers/export_helper";
 import CardExportButtons from "../../../Components/Common/CardExportButtons";
-const formatNumber = (value) =>
-  Number(value ?? 0).toLocaleString("en-KE");
+const formatNumber = (value) => Number(value ?? 0).toLocaleString("en-KE");
 
 const formatAmount = (value) =>
   Number(value ?? 0).toLocaleString("en-KE", {
@@ -24,8 +22,7 @@ const formatAmount = (value) =>
     maximumFractionDigits: 2,
   });
 
-const formatPercent = (value) =>
-  `${Number(value ?? 0).toFixed(2)}%`;
+const formatPercent = (value) => `${Number(value ?? 0).toFixed(2)}%`;
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -49,7 +46,6 @@ const getBadgeColor = (percentage) => {
   return "bg-success-subtle text-success";
 };
 
-
 const getStatusBadge = (status) => {
   const normalized = String(status || "").toUpperCase();
 
@@ -67,11 +63,7 @@ const renderInsightCell = (content, row, prefix) => {
 
   return (
     <>
-      <div
-        id={tooltipId}
-        className="w-100 h-100"
-        style={{ cursor: "default" }}
-      >
+      <div id={tooltipId} className="w-100 h-100" style={{ cursor: "default" }}>
         {content}
       </div>
 
@@ -90,42 +82,42 @@ const BestPricePerSupplierTable = ({
   error = null,
   loading = false,
 }) => {
-const [activeTab, setActiveTab] = useState("supplier");
-const [globalFilter, setGlobalFilter] = useState("");
+  const [activeTab, setActiveTab] = useState("supplier");
+  const [globalFilter, setGlobalFilter] = useState("");
 
-const applySearchFilter = (data = []) => {
-  const search = globalFilter.trim().toLowerCase();
+  const applySearchFilter = (data = []) => {
+    const search = globalFilter.trim().toLowerCase();
 
-  if (!search) return data;
+    if (!search) return data;
 
-  return data.filter((item) =>
-    Object.values(item).some((value) =>
-      String(value ?? "").toLowerCase().includes(search)
-    )
-  );
-};
+    return data.filter((item) =>
+      Object.values(item).some((value) =>
+        String(value ?? "")
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
+  };
   const supplierData = useMemo(() => {
     return [...(BestPricePerSupplierSupplierScorecardData || [])].sort(
-      (a, b) =>
-        Number(b.total_spend_exc || 0) -
-        Number(a.total_spend_exc || 0)
+      (a, b) => Number(b.total_spend_exc || 0) - Number(a.total_spend_exc || 0),
     );
   }, [BestPricePerSupplierSupplierScorecardData]);
 
   const itemMatrixData = useMemo(
     () => BestPricePerSupplierItemMatrixData || [],
-    [BestPricePerSupplierItemMatrixData]
+    [BestPricePerSupplierItemMatrixData],
   );
 
   const bestPriceCatalogData = useMemo(
     () => BestPricePerSupplierBestPriceCatalogData || [],
-    [BestPricePerSupplierBestPriceCatalogData]
+    [BestPricePerSupplierBestPriceCatalogData],
   );
-          
-const proposedHistoricalData = useMemo(
-  () => BestPricePerSupplierProposedHistoricalData || [],
-  [BestPricePerSupplierProposedHistoricalData]
-);
+
+  const proposedHistoricalData = useMemo(
+    () => BestPricePerSupplierProposedHistoricalData || [],
+    [BestPricePerSupplierProposedHistoricalData],
+  );
 
   const supplierColumns = useMemo(
     () => [
@@ -144,23 +136,19 @@ const proposedHistoricalData = useMemo(
               </small>
             </div>,
             row,
-            "scorecard-supplier"
+            "scorecard-supplier",
           ),
       },
-        {
+      {
         header: "MissedSavings(KES)",
         accessorKey: "total_savings_lost_to_premium",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-            <span
-              className={              
-                  "text-warning fw-semibold"               
-              }
-            >
+            <span className={"text-warning fw-semibold"}>
               {formatAmount(getValue())}
             </span>,
             row,
-            "scorecard-savings-lost"
+            "scorecard-savings-lost",
           ),
       },
       {
@@ -172,18 +160,14 @@ const proposedHistoricalData = useMemo(
               {formatAmount(getValue())}
             </span>,
             row,
-            "scorecard-spend"
+            "scorecard-spend",
           ),
       },
       {
         header: "ItemsSupplied",
         accessorKey: "total_items_supplied",
         cell: ({ getValue, row }) =>
-          renderInsightCell(
-            formatNumber(getValue()),
-            row,
-            "scorecard-items"
-          ),
+          renderInsightCell(formatNumber(getValue()), row, "scorecard-items"),
       },
       {
         header: "BestPriceItems",
@@ -194,7 +178,7 @@ const proposedHistoricalData = useMemo(
               {formatNumber(getValue())}
             </span>,
             row,
-            "scorecard-wins"
+            "scorecard-wins",
           ),
       },
       {
@@ -202,11 +186,11 @@ const proposedHistoricalData = useMemo(
         accessorKey: "premium_items_count",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-          <span className="fw-semibold text-danger">
+            <span className="fw-semibold text-danger">
               {formatNumber(getValue())}
             </span>,
             row,
-            "scorecard-premium-items"
+            "scorecard-premium-items",
           ),
       },
       {
@@ -215,10 +199,10 @@ const proposedHistoricalData = useMemo(
         cell: ({ getValue, row }) =>
           renderInsightCell(
             <Badge className={getBadgeColor(Number(getValue()))}>
-        {formatPercent(getValue())}
-      </Badge>,
+              {formatPercent(getValue())}
+            </Badge>,
             row,
-            "scorecard-win-rate"
+            "scorecard-win-rate",
           ),
       },
       {
@@ -226,17 +210,15 @@ const proposedHistoricalData = useMemo(
         accessorKey: "avg_premium_perc_when_higher",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-             <Badge className={getBadgeColor(Number(getValue()))}>
-        {formatPercent(getValue())}
-      </Badge>,
+            <Badge className={getBadgeColor(Number(getValue()))}>
+              {formatPercent(getValue())}
+            </Badge>,
             row,
-            "scorecard-avg-premium"
+            "scorecard-avg-premium",
           ),
       },
-    
-     
     ],
-    []
+    [],
   );
 
   const itemMatrixColumns = useMemo(
@@ -256,13 +238,13 @@ const proposedHistoricalData = useMemo(
               </small>
             </div>,
             row,
-            "matrix-item"
+            "matrix-item",
           ),
       },
       {
         header: "Supplier",
         accessorKey: "supplier_name",
-         meta: { sticky: "sub-group" },
+        meta: { sticky: "sub-group" },
         cell: ({ row }) =>
           renderInsightCell(
             <div className="d-flex flex-column">
@@ -274,20 +256,16 @@ const proposedHistoricalData = useMemo(
               </small>
             </div>,
             row,
-            "matrix-supplier"
+            "matrix-supplier",
           ),
       },
       {
         header: "PackSize",
         accessorKey: "pack_size",
         cell: ({ getValue, row }) =>
-          renderInsightCell(
-            formatNumber(getValue()),
-            row,
-            "matrix-pack-size"
-          ),
+          renderInsightCell(formatNumber(getValue()), row, "matrix-pack-size"),
       },
-    
+
       {
         header: "Suppliers",
         accessorKey: "total_suppliers_for_item",
@@ -295,7 +273,7 @@ const proposedHistoricalData = useMemo(
           renderInsightCell(
             formatNumber(getValue()),
             row,
-            "matrix-suppliers-count"
+            "matrix-suppliers-count",
           ),
       },
       {
@@ -307,7 +285,7 @@ const proposedHistoricalData = useMemo(
               {formatAmount(getValue())}
             </span>,
             row,
-            "matrix-best-unit-price"
+            "matrix-best-unit-price",
           ),
       },
       {
@@ -315,11 +293,11 @@ const proposedHistoricalData = useMemo(
         accessorKey: "latest_unit_price",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-                <span className="fw-semibold text-warning">
-    { formatAmount(getValue())}
-                </span>,      
+            <span className="fw-semibold text-warning">
+              {formatAmount(getValue())}
+            </span>,
             row,
-            "matrix-latest-price"
+            "matrix-latest-price",
           ),
       },
       {
@@ -327,11 +305,11 @@ const proposedHistoricalData = useMemo(
         accessorKey: "market_best_unit_price",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-              <span className="fw-semibold text-info">
- {formatAmount(getValue())}
-              </span>,           
+            <span className="fw-semibold text-info">
+              {formatAmount(getValue())}
+            </span>,
             row,
-            "matrix-market-best"
+            "matrix-market-best",
           ),
       },
       {
@@ -339,11 +317,11 @@ const proposedHistoricalData = useMemo(
         accessorKey: "market_worst_unit_price",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-             <span className="fw-semibold text-success">              
-            {formatAmount(getValue())}
+            <span className="fw-semibold text-success">
+              {formatAmount(getValue())}
             </span>,
             row,
-            "matrix-market-worst"
+            "matrix-market-worst",
           ),
       },
       {
@@ -351,22 +329,18 @@ const proposedHistoricalData = useMemo(
         accessorKey: "premium_over_best_perc",
         cell: ({ getValue, row }) =>
           renderInsightCell(
- <Badge className={getBadgeColor(Number(getValue()))}>        
-       {formatPercent(getValue())}
+            <Badge className={getBadgeColor(Number(getValue()))}>
+              {formatPercent(getValue())}
             </Badge>,
             row,
-            "matrix-premium"
+            "matrix-premium",
           ),
       },
       {
         header: "PiecesPurchased",
         accessorKey: "total_pieces_purchased",
         cell: ({ getValue, row }) =>
-          renderInsightCell(
-            formatNumber(getValue()),
-            row,
-            "matrix-pieces"
-          ),
+          renderInsightCell(formatNumber(getValue()), row, "matrix-pieces"),
       },
       {
         header: "TotalSpend.Exc(KES)",
@@ -377,7 +351,7 @@ const proposedHistoricalData = useMemo(
               {formatAmount(getValue())}
             </span>,
             row,
-            "matrix-spend"
+            "matrix-spend",
           ),
       },
       {
@@ -389,19 +363,19 @@ const proposedHistoricalData = useMemo(
               {formatAmount(getValue())}
             </span>,
             row,
-            "matrix-savings"
+            "matrix-savings",
           ),
       },
-        {
+      {
         header: "PriceRank",
         accessorKey: "price_rank",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-         <Badge className={getBadgeColor(Number(getValue()))}>
+            <Badge className={getBadgeColor(Number(getValue()))}>
               #{getValue() ?? "-"}
             </Badge>,
             row,
-            "matrix-rank"
+            "matrix-rank",
           ),
       },
       {
@@ -409,11 +383,11 @@ const proposedHistoricalData = useMemo(
         accessorKey: "price_status",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-       <Badge className={getBadgeColor(Number(getValue()))}>
+            <Badge className={getBadgeColor(Number(getValue()))}>
               {getValue()?.replace(/_/g, " ") || "-"}
             </Badge>,
             row,
-            "matrix-status"
+            "matrix-status",
           ),
       },
       {
@@ -423,7 +397,7 @@ const proposedHistoricalData = useMemo(
           renderInsightCell(
             formatDate(getValue()),
             row,
-            "matrix-last-purchased"
+            "matrix-last-purchased",
           ),
       },
       // {
@@ -441,7 +415,7 @@ const proposedHistoricalData = useMemo(
       //     ),
       // },
     ],
-    []
+    [],
   );
 
   const catalogColumns = useMemo(
@@ -461,10 +435,10 @@ const proposedHistoricalData = useMemo(
               </small>
             </div>,
             row,
-            "catalog-item"
+            "catalog-item",
           ),
       },
-        {
+      {
         header: "BestSupplier",
         accessorKey: "best_supplier_name",
 
@@ -479,19 +453,17 @@ const proposedHistoricalData = useMemo(
               </small>
             </div>,
             row,
-            "catalog-best-supplier"
+            "catalog-best-supplier",
           ),
       },
-        {
+      {
         header: "Suppliers",
         accessorKey: "total_suppliers_for_item",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-            <span className=" text-info">
-  {formatNumber(getValue())}
-            </span>,         
+            <span className=" text-info">{formatNumber(getValue())}</span>,
             row,
-            "catalog-suppliers"
+            "catalog-suppliers",
           ),
       },
       {
@@ -499,11 +471,9 @@ const proposedHistoricalData = useMemo(
         accessorKey: "pack_size",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-              <span className=" text-danger">
- {formatNumber(getValue())}
-              </span>,           
+            <span className=" text-danger">{formatNumber(getValue())}</span>,
             row,
-            "catalog-pack-size"
+            "catalog-pack-size",
           ),
       },
       {
@@ -515,7 +485,7 @@ const proposedHistoricalData = useMemo(
               {formatAmount(getValue())}
             </span>,
             row,
-            "catalog-best-unit-price"
+            "catalog-best-unit-price",
           ),
       },
       {
@@ -523,11 +493,11 @@ const proposedHistoricalData = useMemo(
         accessorKey: "best_pack_price",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-              <span className="fw-semibold text-success">
- {formatAmount(getValue())}
-              </span>,           
+            <span className="fw-semibold text-success">
+              {formatAmount(getValue())}
+            </span>,
             row,
-            "catalog-best-pack-price"
+            "catalog-best-pack-price",
           ),
       },
       {
@@ -544,7 +514,7 @@ const proposedHistoricalData = useMemo(
               </small>
             </div>,
             row,
-            "catalog-runner-up"
+            "catalog-runner-up",
           ),
       },
       {
@@ -553,10 +523,10 @@ const proposedHistoricalData = useMemo(
         cell: ({ getValue, row }) =>
           renderInsightCell(
             <span className="fw-semibold text-warning">
-  {formatAmount(getValue())}
-            </span>,       
+              {formatAmount(getValue())}
+            </span>,
             row,
-            "catalog-runner-up-price"
+            "catalog-runner-up-price",
           ),
       },
       {
@@ -564,11 +534,11 @@ const proposedHistoricalData = useMemo(
         accessorKey: "runner_up_premium_perc",
         cell: ({ getValue, row }) =>
           renderInsightCell(
-     <Badge className={getBadgeColor(Number(getValue()))}>
+            <Badge className={getBadgeColor(Number(getValue()))}>
               {formatPercent(getValue())}
             </Badge>,
             row,
-            "catalog-runner-up-premium"
+            "catalog-runner-up-premium",
           ),
       },
       // {
@@ -586,233 +556,221 @@ const proposedHistoricalData = useMemo(
       //     ),
       // },
     ],
-    []
+    [],
   );
 
-const proposedHistoricalColumns = useMemo(
-  () => [
-    {
-      header: "LPONumber",
-      accessorKey: "lpo_number",
-      meta: { sticky: "group" },
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          <span className="fw-semibold">
-            {getValue() || "-"}
-          </span>,
-          row,
-          "proposed-lpo"
-        ),
-    },
-    {
-      header: "Item",
-      accessorKey: "item_name",
-      meta: { sticky: "sub-group" },
-      cell: ({ row }) =>
-        renderInsightCell(
-          <div className="d-flex flex-column">
-            <span className="fw-semibold text-dark">
-              {row.original.item_name || "-"}
-            </span>
-            <small className="text-muted">
-              {row.original.item_code || "-"}
-            </small>
-          </div>,
-          row,
-          "proposed-item"
-        ),
-    },
-    {
-      header: "LPODate",
-      accessorKey: "lpo_date",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          formatDate(getValue()),
-          row,
-          "proposed-date"
-        ),
-    },
-    {
-      header: "Branch",
-      accessorKey: "branch_name",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          getValue()?.replace("AXCESS PHARMACY - ", "") || "-",
-          row,
-          "proposed-branch"
-        ),
-    },
-    
-    {
-      header: "ProposedSupplier",
-      accessorKey: "proposed_supplier_name",
-      cell: ({ row }) =>
-        renderInsightCell(
-          <div className="d-flex flex-column">
-            <span className="fw-semibold">
-              {row.original.proposed_supplier_name || "-"}
-            </span>
-            <small className="text-muted">
-              {row.original.proposed_supplier_id || "-"}
-            </small>
-          </div>,
-          row,
-          "proposed-supplier"
-        ),
-    },
-    {
-      header: "Quantity",
-      accessorKey: "proposed_quantity",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          <span className="text-info">
- {formatNumber(getValue())}
-          </span>,        
-          row,
-          "proposed-quantity"
-        ),
-    },
-    {
-      header: "ProposedUnitCost(KES)",
-      accessorKey: "proposed_unit_cost",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          <span className="fw-semibold text-danger">
-            {formatAmount(getValue())}
-          </span>,
-          row,
-          "proposed-unit-cost"
-        ),
-    },
-    {
-      header: "HistoricalBestCost(KES)",
-      accessorKey: "best_historical_unit_cost",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          <span className="fw-semibold text-caramel">
-            {formatAmount(getValue())}
-          </span>,
-          row,
-          "proposed-historical-best"
-        ),
-    },
-    {
-      header: "HistoricalBestSupplier",
-      accessorKey: "best_historical_supplier_name",
-      cell: ({ row }) =>
-        renderInsightCell(
-          <div className="d-flex flex-column">
-            <span className="fw-semibold text-success">
-              {row.original.best_historical_supplier_name || "-"}
-            </span>
-            <small className="text-muted">
-              {row.original.best_historical_supplier_id || "-"}
-            </small>
-          </div>,
-          row,
-          "proposed-historical-supplier"
-        ),
-    },
-    {
-      header: "BestHistoricalDate",
-      accessorKey: "best_historical_date",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          formatDate(getValue()),
-          row,
-          "proposed-historical-date"
-        ),
-    },
-    {
-      header: "LatestHistoricalCost(KES)",
-      accessorKey: "latest_historical_unit_cost",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-            <span className="fw-semibold text-danger">
-    {formatAmount(getValue())}
-            </span>,      
-          row,
-          "proposed-latest-historical"
-        ),
-    },
-    {
-      header: "UnitCostVariance(KES)",
-      accessorKey: "variance_unit_cost",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          <span className="fw-semibold text-secondary">
-            {formatAmount(getValue())}
-          </span>,
-          row,
-          "proposed-variance"
-        ),
-    },
-    {
-      header: "Premium(%)",
-      accessorKey: "premium_over_best_perc",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
- <Badge className={getBadgeColor(Number(getValue()))}>
-              {formatPercent(getValue())}
-          </Badge>,
-          row,
-          "proposed-premium"
-        ),
-    },
-    {
-      header: "PotentialOverspend(KES)",
-      accessorKey: "potential_overspend_kes",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          <span className="fw-semibold text-danger">
-            {formatAmount(getValue())}
-          </span>,
-          row,
-          "proposed-overspend"
-        ),
-    },
-    {
-      header: "PriceVerdict",
-      accessorKey: "price_verdict",
-      cell: ({ getValue, row }) => {
-        const verdict = getValue();
-
-        return renderInsightCell(
-         <Badge className={getBadgeColor(Number(getValue()))}>
-            {verdict?.replace(/_/g, " ") || "-"}
-          </Badge>,
-          row,
-          "proposed-verdict"
-        );
+  const proposedHistoricalColumns = useMemo(
+    () => [
+      {
+        header: "LPONumber",
+        accessorKey: "lpo_number",
+        meta: { sticky: "group" },
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <span className="fw-semibold">{getValue() || "-"}</span>,
+            row,
+            "proposed-lpo",
+          ),
       },
-    },
-    {
-      header: "RaisedBy",
-      accessorKey: "raised_by",
-      cell: ({ getValue, row }) =>
-        renderInsightCell(
-          getValue() || "-",
-          row,
-          "proposed-raised-by"
-        ),
-    },
-    // {
-    //   header: "Insight",
-    //   accessorKey: "action_insight",
-    //   enableSorting: false,
-    //   cell: ({ row }) =>
-    //     renderInsightCell(
-    //       <span className="text-primary">
-    //         <i className="ri-information-line me-1" />
-    //         View Insight
-    //       </span>,
-    //       row,
-    //       "proposed-insight"
-    //     ),
-    // },
-  ],
-  []
-);
+      {
+        header: "Item",
+        accessorKey: "item_name",
+        meta: { sticky: "sub-group" },
+        cell: ({ row }) =>
+          renderInsightCell(
+            <div className="d-flex flex-column">
+              <span className="fw-semibold text-dark">
+                {row.original.item_name || "-"}
+              </span>
+              <small className="text-muted">
+                {row.original.item_code || "-"}
+              </small>
+            </div>,
+            row,
+            "proposed-item",
+          ),
+      },
+      {
+        header: "LPODate",
+        accessorKey: "lpo_date",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(formatDate(getValue()), row, "proposed-date"),
+      },
+      {
+        header: "Branch",
+        accessorKey: "branch_name",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            getValue()?.replace("AXCESS PHARMACY - ", "") || "-",
+            row,
+            "proposed-branch",
+          ),
+      },
+
+      {
+        header: "ProposedSupplier",
+        accessorKey: "proposed_supplier_name",
+        cell: ({ row }) =>
+          renderInsightCell(
+            <div className="d-flex flex-column">
+              <span className="fw-semibold">
+                {row.original.proposed_supplier_name || "-"}
+              </span>
+              <small className="text-muted">
+                {row.original.proposed_supplier_id || "-"}
+              </small>
+            </div>,
+            row,
+            "proposed-supplier",
+          ),
+      },
+      {
+        header: "Quantity",
+        accessorKey: "proposed_quantity",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <span className="text-info">{formatNumber(getValue())}</span>,
+            row,
+            "proposed-quantity",
+          ),
+      },
+      {
+        header: "ProposedUnitCost(KES)",
+        accessorKey: "proposed_unit_cost",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <span className="fw-semibold text-danger">
+              {formatAmount(getValue())}
+            </span>,
+            row,
+            "proposed-unit-cost",
+          ),
+      },
+      {
+        header: "HistoricalBestCost(KES)",
+        accessorKey: "best_historical_unit_cost",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <span className="fw-semibold text-caramel">
+              {formatAmount(getValue())}
+            </span>,
+            row,
+            "proposed-historical-best",
+          ),
+      },
+      {
+        header: "HistoricalBestSupplier",
+        accessorKey: "best_historical_supplier_name",
+        cell: ({ row }) =>
+          renderInsightCell(
+            <div className="d-flex flex-column">
+              <span className="fw-semibold text-success">
+                {row.original.best_historical_supplier_name || "-"}
+              </span>
+              <small className="text-muted">
+                {row.original.best_historical_supplier_id || "-"}
+              </small>
+            </div>,
+            row,
+            "proposed-historical-supplier",
+          ),
+      },
+      {
+        header: "BestHistoricalDate",
+        accessorKey: "best_historical_date",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            formatDate(getValue()),
+            row,
+            "proposed-historical-date",
+          ),
+      },
+      {
+        header: "LatestHistoricalCost(KES)",
+        accessorKey: "latest_historical_unit_cost",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <span className="fw-semibold text-danger">
+              {formatAmount(getValue())}
+            </span>,
+            row,
+            "proposed-latest-historical",
+          ),
+      },
+      {
+        header: "UnitCostVariance(KES)",
+        accessorKey: "variance_unit_cost",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <span className="fw-semibold text-secondary">
+              {formatAmount(getValue())}
+            </span>,
+            row,
+            "proposed-variance",
+          ),
+      },
+      {
+        header: "Premium(%)",
+        accessorKey: "premium_over_best_perc",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <Badge className={getBadgeColor(Number(getValue()))}>
+              {formatPercent(getValue())}
+            </Badge>,
+            row,
+            "proposed-premium",
+          ),
+      },
+      {
+        header: "PotentialOverspend(KES)",
+        accessorKey: "potential_overspend_kes",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(
+            <span className="fw-semibold text-danger">
+              {formatAmount(getValue())}
+            </span>,
+            row,
+            "proposed-overspend",
+          ),
+      },
+      {
+        header: "PriceVerdict",
+        accessorKey: "price_verdict",
+        cell: ({ getValue, row }) => {
+          const verdict = getValue();
+
+          return renderInsightCell(
+            <Badge className={getBadgeColor(Number(getValue()))}>
+              {verdict?.replace(/_/g, " ") || "-"}
+            </Badge>,
+            row,
+            "proposed-verdict",
+          );
+        },
+      },
+      {
+        header: "RaisedBy",
+        accessorKey: "raised_by",
+        cell: ({ getValue, row }) =>
+          renderInsightCell(getValue() || "-", row, "proposed-raised-by"),
+      },
+      // {
+      //   header: "Insight",
+      //   accessorKey: "action_insight",
+      //   enableSorting: false,
+      //   cell: ({ row }) =>
+      //     renderInsightCell(
+      //       <span className="text-primary">
+      //         <i className="ri-information-line me-1" />
+      //         View Insight
+      //       </span>,
+      //       row,
+      //       "proposed-insight"
+      //     ),
+      // },
+    ],
+    [],
+  );
 
   const tabs = [
     {
@@ -837,20 +795,20 @@ const proposedHistoricalColumns = useMemo(
       badgeClass: "bg-info",
     },
     {
-  label: "ProposedHistorical",
-  value: "proposedHistorical",
-  className: "bg-warning-subtle text-warning",
-  activeClass: "bg-warning text-dark",
-  badgeClass: "bg-warning",
-},
+      label: "ProposedHistorical",
+      value: "proposedHistorical",
+      className: "bg-warning-subtle text-warning",
+      activeClass: "bg-warning text-dark",
+      badgeClass: "bg-warning",
+    },
   ];
 
-const tabCounts = {
-  supplier: applySearchFilter(supplierData).length,
-  matrix: applySearchFilter(itemMatrixData).length,
-  catalog: applySearchFilter(bestPriceCatalogData).length,
-  proposedHistorical: applySearchFilter(proposedHistoricalData).length,
-};
+  const tabCounts = {
+    supplier: applySearchFilter(supplierData).length,
+    matrix: applySearchFilter(itemMatrixData).length,
+    catalog: applySearchFilter(bestPriceCatalogData).length,
+    proposedHistorical: applySearchFilter(proposedHistoricalData).length,
+  };
 
   const tableConfig = {
     supplier: {
@@ -881,29 +839,23 @@ const tabCounts = {
       emptyMessage: "No best price catalog records found.",
     },
     proposedHistorical: {
-  title: "Proposed vs Historical Supplier Prices",
-   description: "Proposed LPO prices vs historical best and latest costs.",
+      title: "Proposed vs Historical Supplier Prices",
+      description: "Proposed LPO prices vs historical best and latest costs.",
 
-  columns: proposedHistoricalColumns,
-  data: proposedHistoricalData,
-  placeholder: "Search LPO, items, suppliers...",
-  emptyMessage: "No proposed historical price records found.",
-},
+      columns: proposedHistoricalColumns,
+      data: proposedHistoricalData,
+      placeholder: "Search LPO, items, suppliers...",
+      emptyMessage: "No proposed historical price records found.",
+    },
   };
 
   const currentTable = tableConfig[activeTab];
 
-
-
-const filteredData = useMemo(() => {
-  return applySearchFilter(currentTable?.data || []);
-}, [currentTable?.data, globalFilter]);
+  const filteredData = useMemo(() => {
+    return applySearchFilter(currentTable?.data || []);
+  }, [currentTable?.data, globalFilter]);
   const toolbarContent = (
-    <Nav
-      pills
-      className="nav-tabs-custom flex-wrap gap-1"
-      role="tablist"
-    >
+    <Nav pills className="nav-tabs-custom flex-wrap gap-1" role="tablist">
       {tabs.map((tab) => {
         const isActive = activeTab === tab.value;
 
@@ -943,113 +895,103 @@ const filteredData = useMemo(() => {
       })}
     </Nav>
   );
-const handleExportExcel = () => {
-  const rows = (filteredData || []).map((item) => {
-    if (activeTab === "supplier") {
-      return {
-        "Supplier ID": item.supplier_id,
-        "Supplier Name": item.supplier_name,
-        "Items Supplied": item.total_items_supplied,
-        "Best Price Wins": item.best_price_items_count,
-        "Premium Items": item.premium_items_count,
-        "Win Rate (%)": item.price_competitiveness_win_rate_perc,
-        "Average Premium (%)": item.avg_premium_perc_when_higher,
-        "Savings Lost (KES)": item.total_savings_lost_to_premium,
-        "Total Spend (KES)": item.total_spend_exc,
-        "Action Insight": item.action_insight,
-      };
-    }
+  const handleExportExcel = () => {
+    const rows = (filteredData || []).map((item) => {
+      if (activeTab === "supplier") {
+        return {
+          "Supplier ID": item.supplier_id,
+          "Supplier Name": item.supplier_name,
+          "Items Supplied": item.total_items_supplied,
+          "Best Price Wins": item.best_price_items_count,
+          "Premium Items": item.premium_items_count,
+          "Win Rate (%)": item.price_competitiveness_win_rate_perc,
+          "Average Premium (%)": item.avg_premium_perc_when_higher,
+          "Savings Lost (KES)": item.total_savings_lost_to_premium,
+          "Total Spend (KES)": item.total_spend_exc,
+          "Action Insight": item.action_insight,
+        };
+      }
 
-    if (activeTab === "matrix") {
+      if (activeTab === "matrix") {
+        return {
+          "Item Code": item.item_code,
+          "Item Name": item.item_name,
+          "Supplier ID": item.supplier_id,
+          "Supplier Name": item.supplier_name,
+          "Pack Size": item.pack_size,
+          "Price Rank": item.price_rank,
+          "Total Suppliers": item.total_suppliers_for_item,
+          "Best Unit Price (KES)": item.best_unit_price,
+          "Latest Unit Price (KES)": item.latest_unit_price,
+          "Market Best (KES)": item.market_best_unit_price,
+          "Market Worst (KES)": item.market_worst_unit_price,
+          "Premium (%)": item.premium_over_best_perc,
+          "Pieces Purchased": item.total_pieces_purchased,
+          "Total Spend (KES)": item.total_spend_exc,
+          "Potential Savings (KES)": item.potential_savings_realizable,
+          "Price Status": item.price_status,
+          "Last Purchased": item.last_purchased_date,
+          "Action Insight": item.action_insight,
+        };
+      }
+
+      if (activeTab === "proposedHistorical") {
+        return {
+          "LPO Number": item.lpo_number,
+          "LPO Date": item.lpo_date,
+          Branch: item.branch_name,
+          "Proposed Supplier ID": item.proposed_supplier_id,
+          "Proposed Supplier": item.proposed_supplier_name,
+          "Item Code": item.item_code,
+          "Item Name": item.item_name,
+          "Pack Size": item.pack_size,
+          "Proposed Quantity": item.proposed_quantity,
+          "Proposed Qty WP": item.proposed_qty_wp,
+          "Proposed Pack Cost (KES)": item.proposed_pack_cost,
+          "Proposed Unit Cost (KES)": item.proposed_unit_cost,
+          "Proposed Total Cost (KES)": item.proposed_total_cost,
+          "Historical Best Unit Cost (KES)": item.best_historical_unit_cost,
+          "Historical Best Supplier": item.best_historical_supplier_name,
+          "Historical Best Date": item.best_historical_date,
+          "Latest Historical Unit Cost (KES)": item.latest_historical_unit_cost,
+          "Unit Cost Variance (KES)": item.variance_unit_cost,
+          "Premium (%)": item.premium_over_best_perc,
+          "Potential Overspend (KES)": item.potential_overspend_kes,
+          "Price Verdict": item.price_verdict,
+          "Raised By": item.raised_by,
+          "Action Insight": item.action_insight,
+        };
+      }
       return {
         "Item Code": item.item_code,
         "Item Name": item.item_name,
-        "Supplier ID": item.supplier_id,
-        "Supplier Name": item.supplier_name,
         "Pack Size": item.pack_size,
-        "Price Rank": item.price_rank,
         "Total Suppliers": item.total_suppliers_for_item,
+        "Best Supplier ID": item.best_supplier_id,
+        "Best Supplier Name": item.best_supplier_name,
         "Best Unit Price (KES)": item.best_unit_price,
-        "Latest Unit Price (KES)": item.latest_unit_price,
-        "Market Best (KES)": item.market_best_unit_price,
-        "Market Worst (KES)": item.market_worst_unit_price,
-        "Premium (%)": item.premium_over_best_perc,
-        "Pieces Purchased": item.total_pieces_purchased,
-        "Total Spend (KES)": item.total_spend_exc,
-        "Potential Savings (KES)": item.potential_savings_realizable,
-        "Price Status": item.price_status,
-        "Last Purchased": item.last_purchased_date,
+        "Best Pack Price (KES)": item.best_pack_price,
+        "Runner-up Supplier ID": item.runner_up_supplier_id,
+        "Runner-up Supplier Name": item.runner_up_supplier_name,
+        "Runner-up Unit Price (KES)": item.runner_up_unit_price,
+        "Runner-up Premium (%)": item.runner_up_premium_perc,
         "Action Insight": item.action_insight,
       };
-    }
+    });
 
-    if (activeTab === "proposedHistorical") {
-  return {
-    "LPO Number": item.lpo_number,
-    "LPO Date": item.lpo_date,
-    "Branch": item.branch_name,
-    "Proposed Supplier ID": item.proposed_supplier_id,
-    "Proposed Supplier": item.proposed_supplier_name,
-    "Item Code": item.item_code,
-    "Item Name": item.item_name,
-    "Pack Size": item.pack_size,
-    "Proposed Quantity": item.proposed_quantity,
-    "Proposed Qty WP": item.proposed_qty_wp,
-    "Proposed Pack Cost (KES)": item.proposed_pack_cost,
-    "Proposed Unit Cost (KES)": item.proposed_unit_cost,
-    "Proposed Total Cost (KES)": item.proposed_total_cost,
-    "Historical Best Unit Cost (KES)": item.best_historical_unit_cost,
-    "Historical Best Supplier": item.best_historical_supplier_name,
-    "Historical Best Date": item.best_historical_date,
-    "Latest Historical Unit Cost (KES)": item.latest_historical_unit_cost,
-    "Unit Cost Variance (KES)": item.variance_unit_cost,
-    "Premium (%)": item.premium_over_best_perc,
-    "Potential Overspend (KES)": item.potential_overspend_kes,
-    "Price Verdict": item.price_verdict,
-    "Raised By": item.raised_by,
-    "Action Insight": item.action_insight,
+    const todayStr = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+
+    exportToExcel(rows, `Best_Price_Per_Supplier_${activeTab}_${todayStr}`);
   };
-}
-    return {
-      "Item Code": item.item_code,
-      "Item Name": item.item_name,
-      "Pack Size": item.pack_size,
-      "Total Suppliers": item.total_suppliers_for_item,
-      "Best Supplier ID": item.best_supplier_id,
-      "Best Supplier Name": item.best_supplier_name,
-      "Best Unit Price (KES)": item.best_unit_price,
-      "Best Pack Price (KES)": item.best_pack_price,
-      "Runner-up Supplier ID": item.runner_up_supplier_id,
-      "Runner-up Supplier Name": item.runner_up_supplier_name,
-      "Runner-up Unit Price (KES)": item.runner_up_unit_price,
-      "Runner-up Premium (%)": item.runner_up_premium_perc,
-      "Action Insight": item.action_insight,
-    };
-  });
-
-  const todayStr = new Date()
-    .toLocaleDateString("en-GB")
-    .replace(/\//g, "-");
-
-  exportToExcel(
-    rows,
-    `Best_Price_Per_Supplier_${activeTab}_${todayStr}`
-  );
-};
   return (
-    <Card
-      className="card-height-100"
-      id="best-price-per-supplier-card"
-    >
- <CardHeader className="d-flex justify-content-between align-items-center flex-wrap pb-1 gap-2">
+    <Card className="card-height-100" id="best-price-per-supplier-card">
+      <CardHeader className="d-flex justify-content-between align-items-center flex-wrap pb-1 gap-2">
         <div>
-          <h5 className="card-title mb-1">
-            Best Price Per Supplier
-          </h5>
+          <h5 className="card-title mb-1">Best Price Per Supplier</h5>
 
           <p className="text-muted mb-0">
-            Analyze supplier price competitiveness, compare item prices,
-            and identify the best supplier for each SKU.
+            Analyze supplier price competitiveness, compare item prices, and
+            identify the best supplier for each SKU.
           </p>
         </div>
 
@@ -1069,23 +1011,23 @@ const handleExportExcel = () => {
           </Alert>
         )}
 
-     <TanstackTable
-  columns={currentTable.columns}
-  data={filteredData}
-  tableTabs={toolbarContent}
-  isGlobalFilter={true}
-  globalFilter={globalFilter}
-  onGlobalFilterChange={setGlobalFilter}
-  SearchPlaceholder={currentTable.placeholder}
-  // searchInputWidth="450px"
-  customPageSize={10}
-  pageSizeOptions={[5, 10, 20, 30, 50]}
-  tableClass="table align-middle table-hover table-bordered table-striped"
-  theadClass="table-light"
-  loading={loading}
-  error={error}
-  emptyMessage={currentTable.emptyMessage}
-/>
+        <TanstackTable
+          columns={currentTable.columns}
+          data={filteredData}
+          tableTabs={toolbarContent}
+          isGlobalFilter={true}
+          globalFilter={globalFilter}
+          onGlobalFilterChange={setGlobalFilter}
+          SearchPlaceholder={currentTable.placeholder}
+          // searchInputWidth="450px"
+          customPageSize={10}
+          pageSizeOptions={[5, 10, 20, 30, 50]}
+          tableClass="table align-middle table-hover table-bordered table-striped"
+          theadClass="table-light"
+          loading={loading}
+          error={error}
+          emptyMessage={currentTable.emptyMessage}
+        />
       </CardBody>
     </Card>
   );

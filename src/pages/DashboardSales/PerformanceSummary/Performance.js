@@ -149,9 +149,6 @@ const Performance = ({
                   </p>
                 </CardBody>
               </Card>
-              {/* <UncontrolledTooltip placement="top" target="netSalesInsight">
-                {actionInsight}
-              </UncontrolledTooltip> */}
             </Col>
 
             <Col className="d-flex">
@@ -190,9 +187,6 @@ const Performance = ({
                   </div>
                 </CardBody>
               </Card>
-              {/* <UncontrolledTooltip placement="top" target="netSalesInsight">
-                {actionInsight}
-              </UncontrolledTooltip> */}
             </Col>
             <Col className="d-flex">
               <Card className="card-animate w-100 h-80" id="netSalesInsight">
@@ -219,12 +213,8 @@ const Performance = ({
                   </p>
                 </CardBody>
               </Card>
-              {/* <UncontrolledTooltip placement="top" target="netSalesInsight">
-                {actionInsight}
-              </UncontrolledTooltip> */}
             </Col>
          
-            {/* Target Performance */}
             <Col className="d-flex">
               <Card
                 className="card-animate w-100 h-80"
@@ -277,43 +267,10 @@ const Performance = ({
                   </p>
                 </CardBody>
               </Card>
-              {/* <UncontrolledTooltip placement="top" target="netSalesInsight">
-                {actionInsight}
-              </UncontrolledTooltip> */}
-            </Col>
-            
-            {/* Sales Including Tax */}
-            {/* <Col className="d-flex">
-              <Card className="card-animate w-100 h-80" id="salesInclCard">
-                <CardBody className="p-2 d-flex flex-column">
-                  <div>
-                    <p className="font-medium mb-0">Sales Incl. Tax</p>
-
-                    <h5 className="mt-2 ff-secondary fw-semibold text-info">
-                      KES{" "}
-                      {Number(
-                        performanceSummary?.actualSalesIncl ?? 0,
-                      ).toLocaleString("en-KE")}
-                    </h5>
-                  </div>
-
-                  <p className="mb-0 text-muted mt-auto">
-                    Total sales including VAT
-                  </p>
-                </CardBody>
-              </Card>
-            </Col> */}
+            </Col>                       
           </Row>
         )}
-        {/* {performanceSummary?.action_insight && (
-          <Row className="mt-1 g-0">
-            <Col xs="12">
-              <div className="alert alert-info mb-0 mt-0 py-1 w-100">
-                {performanceSummary.action_insight}
-              </div>
-            </Col>
-          </Row>
-        )} */}
+       
       </React.Fragment>
     </div>
   );

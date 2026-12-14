@@ -116,10 +116,10 @@ const ConsolidatedLPOReviewTable = ({
   ConsolidatedLPOReviewDrilldown,
   ConsolidatedLPOReviewBranch,
   ConsolidatedLPOReviewSupplier,
-  // SupplierReturnsReason,
   loading = false,
   error = null,
 }) => {
+
  const [activeTab, setActiveTab] = useState("ConsolidatedList");
 const [selectedABCClass, setSelectedABCClass] = useState("ALL");
 const [globalFilter, setGlobalFilter] = useState("");
@@ -336,20 +336,6 @@ const tabCounts = useMemo(() => {
             "supplier-class-c-share",
           ),
       },
-      // {
-      //   header: "Insight",
-      //   accessorKey: "action_insight",
-      //   enableSorting: false,
-      //   cell: ({ row }) =>
-      //     renderInsightCell(
-      //       <span className="text-primary">
-      //         <i className="ri-information-line me-1"></i>
-      //         View Insight
-      //       </span>,
-      //       row,
-      //       "supplier-lpo-insight"
-      //     ),
-      // },
     ],
     [],
   );
@@ -518,20 +504,6 @@ const tabCounts = useMemo(() => {
         cell: ({ getValue, row }) =>
           renderInsightCell(getValue() || "-", row, "drilldown-raised-by"),
       },
-      // {
-      //   header: "Insight",
-      //   accessorKey: "action_insight",
-      //   enableSorting: false,
-      //   cell: ({ row }) =>
-      //     renderInsightCell(
-      //       <span className="text-primary">
-      //         <i className="ri-information-line me-1"></i>
-      //         View Insight
-      //       </span>,
-      //       row,
-      //       "drilldown-lpo-insight"
-      //     ),
-      // },
     ],
     [],
   );
@@ -551,9 +523,6 @@ const tabCounts = useMemo(() => {
                   "",
                 ) || "-"}
               </span>
-              {/* <small className="text-muted">
-              {row.original.branch_id ?? "-"}
-            </small> */}
             </div>,
             row,
             "branch-name",
@@ -665,20 +634,6 @@ const tabCounts = useMemo(() => {
             "branch-class-c-share",
           ),
       },
-      // {
-      //   header: "Insight",
-      //   accessorKey: "action_insight",
-      //   enableSorting: false,
-      //   cell: ({ row }) =>
-      //     renderInsightCell(
-      //       <span className="text-primary">
-      //         <i className="ri-information-line me-1"></i>
-      //         View Insight
-      //       </span>,
-      //       row,
-      //       "branch-lpo-insight"
-      //     ),
-      // },
     ],
     [],
   );
@@ -711,9 +666,7 @@ const tabCounts = useMemo(() => {
               <span className="fw-semibold text-dark">
                 {getValue()?.replace(/^AXCESS PHARMACY\s*-\s*/i, "") || "-"}
               </span>
-              {/* <small className="text-muted">
-              {row.original.branch_id ?? "-"}
-            </small> */}
+
             </div>,
             row,
             "lpo-branch",
@@ -882,17 +835,6 @@ const tabCounts = useMemo(() => {
             "lpo-date",
           ),
       },
-      // {
-      //   header: "ExpectedDelivery",
-      //   accessorKey: "expected_delivery_date",
-      //   cell: ({ getValue, row }) =>
-      //     renderInsightCell(
-      //       <span className="text-muted">{formatDate(getValue())}</span>,
-      //       row,
-      //       "lpo-expected-delivery",
-      //     ),
-      // },
-
       {
         header: "RaisedBy",
         accessorKey: "raised_by",
@@ -910,20 +852,6 @@ const tabCounts = useMemo(() => {
             "lpo-status",
           ),
       },
-      // {
-      //   header: "Insight",
-      //   accessorKey: "action_insight",
-      //   enableSorting: false,
-      //   cell: ({ row }) =>
-      //     renderInsightCell(
-      //       <span className="text-primary">
-      //         <i className="ri-information-line me-1"></i>
-      //         View Insight
-      //       </span>,
-      //       row,
-      //       "lpo-insight"
-      //     ),
-      // },
     ],
     [],
   );
@@ -1079,7 +1007,6 @@ const filteredData = useMemo(() => {
       return {
         "LPO Number": item.lpo_number,
         "LPO Date": item.lpo_date,
-        // "Expected Delivery Date": item.expected_delivery_date,
         "Branch ID": item.branch_id,
         "Branch Name": item.branch_name,
         "Supplier ID": item.supplier_id,
@@ -1157,8 +1084,6 @@ const filteredData = useMemo(() => {
   globalFilter={globalFilter}
 onGlobalFilterChange={setGlobalFilter}
   SearchPlaceholder={currentTable.placeholder}
-
-  // searchInputWidth="350px"
   customPageSize={10}
   pageSizeOptions={[5, 10, 20, 30, 50]}
   tableClass="table align-middle table-hover table-bordered table-striped"

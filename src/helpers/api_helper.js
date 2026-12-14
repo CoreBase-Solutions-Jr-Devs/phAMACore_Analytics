@@ -33,30 +33,27 @@ if (connectionDb) {
   PowerBIAPI.defaults.headers.common["connectiondb"] = connectionDb;
 }
 
-// Helper to attach connectiondb header or query param without overwriting
 const applyConnectionDb = (config) => {
   if (!connectionDb) return config;
 
   config.headers = config.headers || {};
 
-  // 1. Check if caller already supplied connectiondb in headers (case-insensitive)
   const hasConnectionDbHeader = Object.keys(config.headers).some(
-    (key) => key.toLowerCase() === "connectiondb"
+    (key) => key.toLowerCase() === "connectiondb",
   );
   if (!hasConnectionDbHeader) {
     config.headers.connectiondb = connectionDb;
   }
 
-  // 2. Check if endpoint expects connectiondb as a query param
-  // (e.g. /api/PowerBI/SalesTransactions vs /api/PowerBI/PowerBISalesTransactions)
   const url = config.url || "";
   const isPowerBIHeaderEndpoint = /\/api\/PowerBi\/PowerBI/i.test(url);
-  const isParamEndpoint = !isPowerBIHeaderEndpoint && /\/api\/PowerBi\//i.test(url);
+  const isParamEndpoint =
+    !isPowerBIHeaderEndpoint && /\/api\/PowerBi\//i.test(url);
 
   if (isParamEndpoint) {
     config.params = config.params || {};
     const hasConnectionDbParam = Object.keys(config.params).some(
-      (key) => key.toLowerCase() === "connectiondb"
+      (key) => key.toLowerCase() === "connectiondb",
     );
     if (!hasConnectionDbParam) {
       config.params.connectiondb = connectionDb;
@@ -71,54 +68,67 @@ const applyConnectionDb = (config) => {
 // ============================
 
 export const getClientId = (explicitId) => {
-  // If caller explicitly passed a non-default ID, respect it as integer
-  if (explicitId !== undefined && explicitId !== null && explicitId !== "" && Number(explicitId) !== 1) {
+  if (
+    explicitId !== undefined &&
+    explicitId !== null &&
+    explicitId !== "" &&
+    Number(explicitId) !== 1
+  ) {
     const parsed = parseInt(explicitId, 10);
     if (!isNaN(parsed)) return parsed;
   }
 
-  // 1. Try logged-in user session (authUser in localStorage)
   try {
     const user = getLoggedinUser();
     const userClientId =
-      user?.clientid ?? user?.clientId ?? user?.ClientID ?? user?.client_id ??
-      user?.clientPin ?? user?.user?.clientid ?? user?.user?.clientId;
+      user?.clientid ??
+      user?.clientId ??
+      user?.ClientID ??
+      user?.client_id ??
+      user?.clientPin ??
+      user?.user?.clientid ??
+      user?.user?.clientId;
 
-    if (userClientId !== undefined && userClientId !== null && userClientId !== "") {
+    if (
+      userClientId !== undefined &&
+      userClientId !== null &&
+      userClientId !== ""
+    ) {
       const parsed = parseInt(userClientId, 10);
       if (!isNaN(parsed)) return parsed;
     }
-  } catch (e) {
-    // ignore
-  }
+  } catch (e) {}
 
-  // 2. Try explicit localStorage item
   try {
     const stored =
-      localStorage.getItem("clientId") || localStorage.getItem("clientid") || localStorage.getItem("client_id");
+      localStorage.getItem("clientId") ||
+      localStorage.getItem("clientid") ||
+      localStorage.getItem("client_id");
 
     if (stored) {
       const parsed = parseInt(stored, 10);
       if (!isNaN(parsed)) return parsed;
     }
-  } catch (e) {
-    // ignore
-  }
+  } catch (e) {}
 
-  // 3. Try environment variable or config
-  const envId = process.env.REACT_APP_CLIENT_ID || process.env.REACT_APP_CLIENTID || api?.CLIENT_ID;
+  const envId =
+    process.env.REACT_APP_CLIENT_ID ||
+    process.env.REACT_APP_CLIENTID ||
+    api?.CLIENT_ID;
 
   if (envId !== undefined && envId !== null && envId !== "") {
     const parsed = parseInt(envId, 10);
     if (!isNaN(parsed)) return parsed;
   }
 
-  // 4. If explicitId was 1, return integer 1
-  if (explicitId !== undefined && explicitId !== null && !isNaN(parseInt(explicitId, 10))) {
+  if (
+    explicitId !== undefined &&
+    explicitId !== null &&
+    !isNaN(parseInt(explicitId, 10))
+  ) {
     return parseInt(explicitId, 10);
   }
 
-  // 5. Default fallback integer
   return 1;
 };
 
@@ -133,10 +143,9 @@ export const setClientId = (id) => {
 };
 
 const applyClientId = (config) => {
-  // 1. If config.params is present, find clientid or attach it
   if (config.params) {
     const clientKey = Object.keys(config.params).find(
-      (k) => k.toLowerCase() === "clientid"
+      (k) => k.toLowerCase() === "clientid",
     );
     if (clientKey) {
       config.params[clientKey] = getClientId(config.params[clientKey]);
@@ -144,18 +153,23 @@ const applyClientId = (config) => {
       config.params.clientid = getClientId();
     }
   } else {
-    // For PowerBI GET requests or requests that use query params, ensure clientid exists as integer
     const url = config.url || "";
-    if (/\/api\/PowerBi\//i.test(url) || (config.method && config.method.toLowerCase() === "get")) {
+    if (
+      /\/api\/PowerBi\//i.test(url) ||
+      (config.method && config.method.toLowerCase() === "get")
+    ) {
       config.params = config.params || {};
       config.params.clientid = getClientId();
     }
   }
 
-  // 2. If body data is an object with clientid, also ensure integer
-  if (config.data && typeof config.data === "object" && !(config.data instanceof FormData)) {
+  if (
+    config.data &&
+    typeof config.data === "object" &&
+    !(config.data instanceof FormData)
+  ) {
     const dataClientKey = Object.keys(config.data).find(
-      (k) => k.toLowerCase() === "clientid"
+      (k) => k.toLowerCase() === "clientid",
     );
     if (dataClientKey) {
       config.data[dataClientKey] = getClientId(config.data[dataClientKey]);
@@ -186,7 +200,7 @@ API.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 API.interceptors.response.use(
@@ -208,13 +222,12 @@ API.interceptors.response.use(
     return Promise.reject({
       message: "Network error or server did not respond.",
     });
-  }
+  },
 );
 
 // ============================
 // AUTH API
 // ============================
-
 
 AuthAPI.interceptors.request.use(
   (config) => {
@@ -239,7 +252,7 @@ AuthAPI.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 AuthAPI.interceptors.response.use(
@@ -257,18 +270,14 @@ AuthAPI.interceptors.response.use(
       return Promise.reject(data);
     }
 
-   console.log("Axios Error:", error);
-console.log("Response:", error.response);
-console.log("Request:", error.request);
+    if (error.response) {
+      return Promise.reject(error.response.data);
+    }
 
-if (error.response) {
-  return Promise.reject(error.response.data);
-}
-
-return Promise.reject({
-  message: error.message,
-});
-  }
+    return Promise.reject({
+      message: error.message,
+    });
+  },
 );
 
 // ============================
@@ -298,7 +307,7 @@ PowerBIAPI.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 PowerBIAPI.interceptors.response.use(
@@ -313,7 +322,7 @@ PowerBIAPI.interceptors.response.use(
     return Promise.reject({
       message: "Network error or server did not respond.",
     });
-  }
+  },
 );
 
 // ============================

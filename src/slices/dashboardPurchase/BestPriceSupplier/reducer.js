@@ -2,6 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { getKPIBestPricePerSupplier } from "./thunk";
 
 const formatDMY = (date) => date.toLocaleDateString("en-GB");
+
 const getErrorMessage = (action, fallback) => {
   return (
     action.payload?.message ||
@@ -10,17 +11,17 @@ const getErrorMessage = (action, fallback) => {
     fallback
   );
 };
+
 const initialState = {
   KPISupplierPerReturns: [],
- KPIBestPricePerSupplierItemMatrix: [],
+  KPIBestPricePerSupplierItemMatrix: [],
   KPIBestPricePerSupplierSupplierScorecard: [],
- KPIBestPricePerSupplierBestPriceCatalog: [],
- KPIBestPricePerSupplierProposedHistorical: [],
-// KPISupplierReturnsSKU: [],
-// KPISupplierReturnsReason: [],
-     loading: {
-  kpiBestPricePerSupplier: false,
-},
+  KPIBestPricePerSupplierBestPriceCatalog: [],
+  KPIBestPricePerSupplierProposedHistorical: [],
+
+  loading: {
+    kpiBestPricePerSupplier: false,
+  },
   error: {
     kpiBestPricePerSupplier: null,
   },
@@ -238,7 +239,7 @@ const BestPricePerSupplierSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-    builder  
+    builder
       // ------------------------------------------
       // KPI PURCHASES
       // ------------------------------------------
@@ -259,19 +260,19 @@ const BestPricePerSupplierSlice = createSlice({
         state.KPIBestPricePerSupplier = result;
 
         switch (groupBy) {
-                 case "ITEM_MATRIX":
+          case "ITEM_MATRIX":
             state.KPIBestPricePerSupplierItemMatrix = result;
             break;
-             case "SUPPLIER_SCORECARD":
+          case "SUPPLIER_SCORECARD":
             state.KPIBestPricePerSupplierSupplierScorecard = result;
             break;
-                         case "BEST_PRICE_CATALOG":
+          case "BEST_PRICE_CATALOG":
             state.KPIBestPricePerSupplierBestPriceCatalog = result;
             break;
-                         case "PROPOSED_VS_HISTORICAL":
+          case "PROPOSED_VS_HISTORICAL":
             state.KPIBestPricePerSupplierProposedHistorical = result;
             break;
-                  
+
           default:
             break;
         }
@@ -281,11 +282,9 @@ const BestPricePerSupplierSlice = createSlice({
         state.loading.kpiBestPricePerSupplier = false;
         state.error.kpiBestPricePerSupplier = getErrorMessage(
           action,
-          "Error loading Best Price Per Supplier"
+          "Error loading Best Price Per Supplier",
         );
-      })
-
-;
+      });
   },
 });
 

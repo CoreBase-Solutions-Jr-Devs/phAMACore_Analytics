@@ -207,7 +207,6 @@ const TopProductsCharts = ({ dataColors, series, categories = [] }) => {
       type: "bar",
       height: 350,
       toolbar: { show: false },
-      // offsetX: 0,
     },
 
     plotOptions: {
@@ -220,19 +219,6 @@ const TopProductsCharts = ({ dataColors, series, categories = [] }) => {
         },
       },
     },
-
-    //   grid: {
-    //     padding: {
-    //       left: 0,
-    //       right: 0,
-    //       top: 0,
-    //       bottom: 0,
-    //     },
-    //   },
-
-    //   stroke: {
-    //     show: false,
-    //   },
 
     colors,
 

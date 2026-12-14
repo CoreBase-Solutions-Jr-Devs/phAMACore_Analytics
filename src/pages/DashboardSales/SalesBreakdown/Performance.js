@@ -98,11 +98,8 @@ const handlePrint = () => {
       className="spinner-border text-primary"
       role="status"
       aria-label="Loading performance metrics"
-    >
-     
-    </div>
-
-   
+    >     
+    </div>   
   </div>
 ) : error ? (
   <div className="text-center py-5">

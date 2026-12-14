@@ -375,13 +375,11 @@ const filteredData = useMemo(() => {
   const search = globalFilter.trim().toLowerCase();
 
   return currentTable.data.filter((item) => {
-    // First apply the selected margin band.
     const matchesBand =
       activeBand === "ALL" || item.margin_band === activeBand;
 
     if (!matchesBand) return false;
 
-    // Then apply the search filter.
     if (!search) return true;
 
     return Object.values(item).some((value) =>

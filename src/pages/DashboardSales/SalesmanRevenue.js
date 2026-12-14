@@ -9,7 +9,6 @@ import {
   Badge,
 } from "reactstrap";
 import { createColumnHelper } from "@tanstack/react-table";
-
 import TanstackTable from "../../Components/Common/TanstackTable";
 import { exportToExcel } from "../../helpers/export_helper";
 import CardExportButtons from "../../Components/Common/CardExportButtons";
@@ -194,42 +193,46 @@ const SalesRevenueAnalysis = ({
   const currentTable = tableConfig[activeTab];
 
   const filteredData = useMemo(() => {
-  const search = globalFilter.trim().toLowerCase();
-  const data = currentTable.data || [];
+    const search = globalFilter.trim().toLowerCase();
+    const data = currentTable.data || [];
 
-  if (!search) return data;
-
-  return data.filter((item) =>
-    Object.values(item).some((value) =>
-      String(value ?? "").toLowerCase().includes(search)
-    )
-  );
-}, [currentTable.data, globalFilter]);
-
-const tabCounts = useMemo(() => {
-  const search = globalFilter.trim().toLowerCase();
-
-  const getCount = (data = []) => {
-    if (!search) return data.length;
+    if (!search) return data;
 
     return data.filter((item) =>
       Object.values(item).some((value) =>
-        String(value ?? "").toLowerCase().includes(search)
-      )
-    ).length;
-  };
+        String(value ?? "")
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
+  }, [currentTable.data, globalFilter]);
 
-  return {
-    salesperson: getCount(salesmanData),
-    customer: getCount(customerData),
-  };
-}, [salesmanData, customerData, globalFilter]);
+  const tabCounts = useMemo(() => {
+    const search = globalFilter.trim().toLowerCase();
+
+    const getCount = (data = []) => {
+      if (!search) return data.length;
+
+      return data.filter((item) =>
+        Object.values(item).some((value) =>
+          String(value ?? "")
+            .toLowerCase()
+            .includes(search),
+        ),
+      ).length;
+    };
+
+    return {
+      salesperson: getCount(salesmanData),
+      customer: getCount(customerData),
+    };
+  }, [salesmanData, customerData, globalFilter]);
 
   const toolbarContent = (
     <Nav pills className="nav-tabs-custom flex-wrap gap-1" role="tablist">
       {tabs.map((tab) => {
         const isActive = activeTab === tab.value;
-       const count = tabCounts[tab.value];
+        const count = tabCounts[tab.value];
 
         return (
           <NavItem key={tab.value}>
@@ -303,11 +306,15 @@ const tabCounts = useMemo(() => {
   return (
     <Card className="card-height-100" id="sales-revenue-tabs-card">
       <CardHeader className="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-1">
-     <div>
-    <h4 className="card-title mb-1">Sales Revenue by Salesperson and Customer</h4>
-    <p className="text-muted mb-0 fs-6">
- Track sales revenue, quantities and gross profit across salespeople and customers.    </p>
-</div>
+        <div>
+          <h4 className="card-title mb-1">
+            Sales Revenue by Salesperson and Customer
+          </h4>
+          <p className="text-muted mb-0 fs-6">
+            Track sales revenue, quantities and gross profit across salespeople
+            and customers.{" "}
+          </p>
+        </div>
         <CardExportButtons
           targetId="sales-revenue-tabs-card"
           title="Sales Revenue Details"
@@ -315,7 +322,7 @@ const tabCounts = useMemo(() => {
         />
       </CardHeader>
 
-      <CardBody  className="mb-0">
+      <CardBody className="mb-0">
         <TanstackTable
           columns={currentTable.columns}
           data={filteredData}
@@ -323,10 +330,9 @@ const tabCounts = useMemo(() => {
           loading={loading}
           error={error}
           isGlobalFilter={true}
-            globalFilter={globalFilter}
-  onGlobalFilterChange={setGlobalFilter}
+          globalFilter={globalFilter}
+          onGlobalFilterChange={setGlobalFilter}
           isColumnFilter={false}
-          // searchInputWidth="450px"
           customPageSize={10}
           pageSizeOptions={[5, 10, 20, 30, 50]}
           showPagination={true}
